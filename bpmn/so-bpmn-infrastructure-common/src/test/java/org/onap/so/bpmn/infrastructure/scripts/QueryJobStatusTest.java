@@ -86,6 +86,22 @@ public class QueryJobStatusTest {
     }
 
     @Test
+    public void literalNullInputIsStoredAsNullAndSentAsJsonNull() {
+        variables.put("esrInfo", "null");
+        variables.put("serviceInfo", "null");
+
+        script.preProcessRequest(execution);
+
+        assertNull(variables.get("esrInfo"));
+        assertNull(variables.get("serviceInfo"));
+        JSONObject request = new JSONObject((String) variables.get("NSSMF_AdapterRequest"));
+        assertTrue(request.has("esrInfo"));
+        assertTrue(request.isNull("esrInfo"));
+        assertTrue(request.has("serviceInfo"));
+        assertTrue(request.isNull("serviceInfo"));
+    }
+
+    @Test
     public void invalidPreprocessingInputsBecomeWorkflowErrors() {
         for (String name : new String[] {"esrInfo", "serviceInfo"}) {
             Object original = variables.put(name, "not-json");

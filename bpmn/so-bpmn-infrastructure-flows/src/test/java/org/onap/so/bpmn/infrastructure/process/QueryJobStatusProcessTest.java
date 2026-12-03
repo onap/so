@@ -38,6 +38,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import javax.script.ScriptEngineManager;
 import org.camunda.bpm.engine.HistoryService;
 import org.camunda.bpm.engine.ManagementService;
 import org.camunda.bpm.engine.ProcessEngine;
@@ -45,6 +46,7 @@ import org.camunda.bpm.engine.ProcessEngineConfiguration;
 import org.camunda.bpm.engine.RuntimeService;
 import org.camunda.bpm.engine.history.HistoricVariableInstance;
 import org.camunda.bpm.engine.impl.cfg.ProcessEngineConfigurationImpl;
+import org.camunda.bpm.engine.impl.scripting.engine.DefaultScriptEngineResolver;
 import org.camunda.bpm.engine.runtime.Job;
 import org.camunda.bpm.engine.runtime.ProcessInstance;
 import org.camunda.connect.plugin.impl.ConnectProcessEnginePlugin;
@@ -77,6 +79,8 @@ public class QueryJobStatusProcessTest {
         configuration.setHistory(ProcessEngineConfiguration.HISTORY_FULL);
         configuration.setEnforceHistoryTimeToLive(false);
         configuration.setJobExecutorActivate(false);
+        configuration.setEnableFetchScriptEngineFromProcessApplication(false);
+        configuration.setScriptEngineResolver(new DefaultScriptEngineResolver(new ScriptEngineManager(null)));
         configuration.setProcessEnginePlugins(Collections.singletonList(new ConnectProcessEnginePlugin()));
         engine = configuration.buildProcessEngine();
         runtimeService = engine.getRuntimeService();
@@ -106,7 +110,7 @@ public class QueryJobStatusProcessTest {
     }
 
     @Test
-    public void finishedJobExecutesAllProductionScriptsAndCompletesWithoutATimer() {
+    public void finishedJobExecutesAllJavaTasksAndCompletesWithoutATimer() {
         respondWith("finished");
 
         ProcessInstance process = start();
@@ -158,7 +162,7 @@ public class QueryJobStatusProcessTest {
         ProcessInstance process = start();
         Job timer = waitingTimer(process);
         runtimeService.setVariable(process.getId(), "startTime", 0L);
-        runtimeService.setVariable(process.getId(), "timeout", 1L);
+        runtimeService.setVariable(process.getId(), "timeout", 1);
 
         managementService.executeJob(timer.getId());
 
