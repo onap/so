@@ -53,13 +53,10 @@
       <bpmn:incoming>Flow_1b392qs</bpmn:incoming>
       <bpmn:outgoing>Flow_1ptk2a3</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:scriptTask id="Activity_1n4rk7m" name="Prepare Completion" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_1n4rk7m" name="Prepare Completion" camunda:class="org.onap.so.bpmn.infrastructure.scripts.ServiceLevelUpgrade$PrepareCompletion">
       <bpmn:incoming>Flow_05aa7gj</bpmn:incoming>
       <bpmn:outgoing>Flow_0frhsd0</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def serviceLevelUpgrade = new ServiceLevelUpgrade()
-serviceLevelUpgrade.prepareCompletion(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:callActivity id="Activity_1lz38px" name="Complete Process" calledElement="CompleteMsoProcess">
       <bpmn:extensionElements>
         <camunda:in source="requestId" target="CMSO_request_id" />
@@ -72,13 +69,10 @@ serviceLevelUpgrade.prepareCompletion(execution)</bpmn:script>
         <bpmn:outgoing>Flow_0iayg6u</bpmn:outgoing>
         <bpmn:errorEventDefinition id="ErrorEventDefinition_1d67w55" />
       </bpmn:startEvent>
-      <bpmn:scriptTask id="Activity_1k2f3ha" name="Prepare FalloutHandler" scriptFormat="groovy">
+      <bpmn:serviceTask id="Activity_1k2f3ha" name="Prepare FalloutHandler" camunda:class="org.onap.so.bpmn.infrastructure.scripts.GenericPnfSoftwareUpgrade$PrepareFalloutHandler">
         <bpmn:incoming>Flow_0iayg6u</bpmn:incoming>
         <bpmn:outgoing>Flow_0lb7zv5</bpmn:outgoing>
-        <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def pnfSwUpgrade = new GenericPnfSoftwareUpgrade()
-pnfSwUpgrade.prepareFalloutHandler(execution)</bpmn:script>
-      </bpmn:scriptTask>
+      </bpmn:serviceTask>
       <bpmn:callActivity id="Activity_0ai3z2q" name="Call FalloutHandler" calledElement="FalloutHandler">
         <bpmn:incoming>Flow_0lb7zv5</bpmn:incoming>
         <bpmn:outgoing>Flow_1peoyur</bpmn:outgoing>
@@ -180,13 +174,10 @@ pnfSwUpgrade.prepareFalloutHandler(execution)</bpmn:script>
       <bpmn:incoming>Flow_19tmp99</bpmn:incoming>
       <bpmn:outgoing>Flow_0g6gkgx</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:scriptTask id="Activity_0o2rrag" name="Send Response" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_0o2rrag" name="Send Response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.GenericPnfSoftwareUpgrade$SendResponse">
       <bpmn:incoming>Flow_0l67uzl</bpmn:incoming>
       <bpmn:outgoing>Flow_05aa7gj</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def pnfSwUpgrade = new GenericPnfSoftwareUpgrade()
-pnfSwUpgrade.sendResponse(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_05aa7gj" sourceRef="Activity_0o2rrag" targetRef="Activity_1n4rk7m" />
   </bpmn:process>
   <bpmn:error id="Error_01a8p43" name="MSOWorkflowException" errorCode="MSOWorkflowException" />

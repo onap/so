@@ -22,6 +22,11 @@ package org.onap.so.bpmn.infrastructure.process;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 import com.sun.net.httpserver.HttpServer;
 import java.io.InputStream;
 import java.net.InetSocketAddress;
@@ -36,12 +41,14 @@ import org.camunda.bpm.engine.ProcessEngine;
 import org.camunda.bpm.engine.ProcessEngineConfiguration;
 import org.camunda.bpm.engine.impl.cfg.ProcessEngineConfigurationImpl;
 import org.camunda.bpm.engine.runtime.ProcessInstance;
+import org.camunda.bpm.engine.delegate.DelegateExecution;
 import org.camunda.bpm.model.bpmn.Bpmn;
 import org.camunda.bpm.model.bpmn.instance.ScriptTask;
 import org.json.JSONObject;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+import org.onap.so.bpmn.infrastructure.scripts.DoScaleVFCNetworkServiceInstance;
 
 public class VfcNetworkServiceProcessTest {
     private static final String CREATE_RESOURCE = "CreateVFCNSResource";
@@ -79,6 +86,10 @@ public class VfcNetworkServiceProcessTest {
                     status = 202;
                     response = "{\"jobId\":\"terminate-job\"}";
                     break;
+                case "/vfc/rest/v1/vfcadapter/ns/ns-1/scale":
+                    response = "{\"jobId\":\"scale-job\"}";
+                    break;
+                case "/vfc/rest/v1/vfcadapter/jobs/scale-job":
                 case "/jobs/instantiate-job":
                     response = "{\"responseDescriptor\":{\"status\":\"finished\"}}";
                     break;
@@ -137,6 +148,31 @@ public class VfcNetworkServiceProcessTest {
                 adapter.stop(0);
             }
         }
+    }
+
+    @Test
+    public void scalingReadsBothResponsesAfterDiagnosticLogging() {
+        DelegateExecution execution = mock(DelegateExecution.class);
+        Map<String, Object> variables = new HashMap<>();
+        variables.put("reqBody", "{\"nsScaleParameters\":{\"nsInstanceId\":\"ns-1\"},"
+                + "\"nsOperationKey\":{\"nodeTemplateUUID\":\"node-1\"}}");
+        variables.put("serviceId", "service-1");
+        when(execution.getVariable(anyString())).thenAnswer(call -> variables.get(call.getArgument(0)));
+        doAnswer(call -> {
+            variables.put(call.getArgument(0), call.getArgument(1));
+            return null;
+        }).when(execution).setVariable(anyString(), any());
+
+        var processor = new DoScaleVFCNetworkServiceInstance();
+        processor.setHost(endpoint);
+        processor.scaleNetworkService(execution);
+
+        assertEquals("scale-job", variables.get("jobId"));
+        assertEquals("finished", variables.get("operationStatus"));
+        assertEquals(
+                List.of("POST /vfc/rest/v1/vfcadapter/ns/ns-1/scale", "POST /vfc/rest/v1/vfcadapter/jobs/scale-job"),
+                calls);
+        assertEquals("node-1", new JSONObject(bodies.get(1)).getString("nodeTemplateUUID"));
     }
 
     @Test

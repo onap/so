@@ -5,20 +5,14 @@
       <bpmn:outgoing>Flow_143ck2k</bpmn:outgoing>
     </bpmn:startEvent>
     <bpmn:sequenceFlow id="Flow_143ck2k" sourceRef="StartEvent_1" targetRef="Activity_0zyhkvj" />
-    <bpmn:scriptTask id="Activity_0zyhkvj" name="Preprocess Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_0zyhkvj" name="Preprocess Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DeAllocateSliceSubnet$PreProcessRequest">
       <bpmn:incoming>Flow_143ck2k</bpmn:incoming>
       <bpmn:outgoing>Flow_0pttfuf</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new DeAllocateSliceSubnet()
-nss.preProcessRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Activity_0c6o2o7" name="Send Sync Response" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Activity_0c6o2o7" name="Send Sync Response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DeAllocateSliceSubnet$SendSyncResponse">
       <bpmn:incoming>Flow_1c1j5i1</bpmn:incoming>
       <bpmn:outgoing>Flow_1kljyhj</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new DeAllocateSliceSubnet()
-nss.sendSyncResponse(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:serviceTask id="Activity_1dykbz9" name="Update Resource Operation Status">
       <bpmn:extensionElements>
         <camunda:connector>
@@ -43,13 +37,10 @@ nss.sendSyncResponse(execution)</bpmn:script>
     </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_0pttfuf" sourceRef="Activity_0zyhkvj" targetRef="Activity_1fj0cge" />
     <bpmn:sequenceFlow id="Flow_1c1j5i1" sourceRef="Activity_1dykbz9" targetRef="Activity_0c6o2o7" />
-    <bpmn:scriptTask id="Activity_1fj0cge" name="Init Resource Operation Status" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_1fj0cge" name="Init Resource Operation Status" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DeAllocateSliceSubnet$PrepareInitOperationStatus">
       <bpmn:incoming>Flow_0pttfuf</bpmn:incoming>
       <bpmn:outgoing>Flow_04jsg9s</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new DeAllocateSliceSubnet()
-nss.prepareInitOperationStatus(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_04jsg9s" sourceRef="Activity_1fj0cge" targetRef="Activity_1dykbz9" />
     <bpmn:exclusiveGateway id="Gateway_1jagvdq" name="Whether Network type">
       <bpmn:incoming>Flow_1kljyhj</bpmn:incoming>

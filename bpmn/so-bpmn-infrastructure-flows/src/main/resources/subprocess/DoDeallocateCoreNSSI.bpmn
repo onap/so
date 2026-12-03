@@ -4,103 +4,67 @@
     <bpmn:startEvent id="StartEvent_1" name="Deallocate Core NSSI Flow">
       <bpmn:outgoing>Flow_0xxq2h8</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:scriptTask id="Activity_0u06qij" name="PreProcess Incoming Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_0u06qij" name="PreProcess Incoming Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeallocateCoreNSSI$PreProcessRequest">
       <bpmn:incoming>Flow_0xxq2h8</bpmn:incoming>
       <bpmn:outgoing>Flow_0g84uy5</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-        def dcnssi= new DoDeallocateCoreNSSI()
-        dcnssi.preProcessRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_0xxq2h8" sourceRef="StartEvent_1" targetRef="Activity_0u06qij" />
-    <bpmn:scriptTask id="Activity_0wswwhj" name="Get Network Service Instance" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_0wswwhj" name="Get Network Service Instance" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeallocateCoreNSSI$GetNetworkServiceInstance">
       <bpmn:incoming>Flow_16bwdkl</bpmn:incoming>
       <bpmn:outgoing>Flow_16192dm</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcnssi= new DoDeallocateCoreNSSI()
-        dcnssi.getNetworkServiceInstance(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:exclusiveGateway id="Gateway_1dqw1bg" name="Is terminateNSSI=true?" default="Flow_0e3yvck">
       <bpmn:incoming>Flow_01q7kcf</bpmn:incoming>
       <bpmn:outgoing>Flow_15ew9rs</bpmn:outgoing>
       <bpmn:outgoing>Flow_0e3yvck</bpmn:outgoing>
     </bpmn:exclusiveGateway>
     <bpmn:sequenceFlow id="Flow_16192dm" sourceRef="Activity_0wswwhj" targetRef="Activity_1anr9ry" />
-    <bpmn:scriptTask id="Activity_1kne6ot" name="Invoke DeleteServiceOrder API" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_1kne6ot" name="Invoke DeleteServiceOrder API" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeallocateCoreNSSI$DeleteServiceOrder">
       <bpmn:incoming>Flow_15ew9rs</bpmn:incoming>
       <bpmn:outgoing>Flow_1b14can</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcnssi= new DoDeallocateCoreNSSI()
-        dcnssi.deleteServiceOrder(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Activity_1anr9ry" name="Get constitute VNF from Network Service Instance" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Activity_1anr9ry" name="Get constitute VNF from Network Service Instance" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeallocateCoreNSSI$GetConstituteVNFFromNetworkServiceInst">
       <bpmn:incoming>Flow_16192dm</bpmn:incoming>
       <bpmn:outgoing>Flow_01q7kcf</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcnssi= new DoDeallocateCoreNSSI()
-        dcnssi.getConstituteVNFFromNetworkServiceInst(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Activity_16wfqhu" name="Get NSSI associated profiles" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Activity_16wfqhu" name="Get NSSI associated profiles" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeallocateCoreNSSI$GetNSSIAssociatedProfiles">
       <bpmn:incoming>Flow_1v68jns</bpmn:incoming>
       <bpmn:outgoing>Flow_0xrq94a</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcnssi= new DoDeallocateCoreNSSI()
-        dcnssi.getNSSIAssociatedProfiles(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Activity_0es9or8" name="Calculate remaining S-NSSAI" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Activity_0es9or8" name="Calculate remaining S-NSSAI" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeallocateCoreNSSI$CalculateSNSSAI">
       <bpmn:incoming>Flow_0xrq94a</bpmn:incoming>
       <bpmn:outgoing>Flow_1qwi2ka</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcnssi= new DoDeallocateCoreNSSI()
-        dcnssi.calculateSNSSAI(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Activity_0mnkgd6" name="Invoke PUT Service Instance API" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Activity_0mnkgd6" name="Invoke PUT Service Instance API" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeallocateCoreNSSI$InvokePUTServiceInstance">
       <bpmn:incoming>Flow_1qwi2ka</bpmn:incoming>
       <bpmn:outgoing>Flow_178myd8</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcnssi= new DoDeallocateCoreNSSI()
-        dcnssi.invokePUTServiceInstance(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Activity_19z90sm" name="Remove the NSSI association with NSI" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Activity_19z90sm" name="Remove the NSSI association with NSI" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeallocateCoreNSSI$RemoveNSSIAssociationWithNSI">
       <bpmn:incoming>Flow_16j7pjk</bpmn:incoming>
       <bpmn:outgoing>Flow_0nvtepd</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcnssi= new DoDeallocateCoreNSSI()
-        dcnssi.removeNSSIAssociationWithNSI(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Activity_1mbtpe6" name="Remove association of slice profile instance with the NSSI&#10;" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Activity_1mbtpe6" name="Remove association of slice profile instance with the NSSI&#10;" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeallocateCoreNSSI$RemoveSPAssociationWithNSSI">
       <bpmn:incoming>Flow_0nvtepd</bpmn:incoming>
       <bpmn:outgoing>Flow_0j8gu83</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcnssi= new DoDeallocateCoreNSSI()
-        dcnssi.removeSPAssociationWithNSSI(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Activity_0tanqh5" name="Delete the slice profile instance" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Activity_0tanqh5" name="Delete the slice profile instance" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeallocateCoreNSSI$DeleteSliceProfileInstance">
       <bpmn:incoming>Flow_0j8gu83</bpmn:incoming>
       <bpmn:outgoing>Flow_009x8vn</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcnssi= new DoDeallocateCoreNSSI()
-        dcnssi.deleteSliceProfileInstance(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:exclusiveGateway id="Gateway_07ygtxz" name="Is terminateNSSI=true?" default="Flow_12nxpx6">
       <bpmn:incoming>Flow_009x8vn</bpmn:incoming>
       <bpmn:outgoing>Flow_12nxpx6</bpmn:outgoing>
       <bpmn:outgoing>Flow_1r39237</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:scriptTask id="Activity_1gcmlps" name=" Delete the NSSI service instance" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_1gcmlps" name=" Delete the NSSI service instance" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeallocateCoreNSSI$DeleteNSSIServiceInstance">
       <bpmn:incoming>Flow_1r39237</bpmn:incoming>
       <bpmn:outgoing>Flow_04hswb4</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcnssi= new DoDeallocateCoreNSSI()
-        dcnssi.deleteNSSIServiceInstance(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Activity_0gs71qq" name="Prepare Update Operation Status" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Activity_0gs71qq" name="Prepare Update Operation Status" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeallocateCoreNSSI$PrepareUpdateResourceOperationStatus">
       <bpmn:incoming>Flow_04hswb4</bpmn:incoming>
       <bpmn:incoming>Flow_12nxpx6</bpmn:incoming>
       <bpmn:outgoing>Flow_15rk73d</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcnssi= new DoDeallocateCoreNSSI()
-        dcnssi.prepareUpdateResourceOperationStatus(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:intermediateThrowEvent id="Event_016dxue" name="Goto No terminate NSSI Subflow">
       <bpmn:incoming>Flow_0e3yvck</bpmn:incoming>
       <bpmn:linkEventDefinition id="LinkEventDefinition_0l191e1" name="NoTerminateNSSISubflow" />
@@ -133,13 +97,10 @@ def dcnssi= new DoDeallocateCoreNSSI()
     <bpmn:sequenceFlow id="Flow_009x8vn" sourceRef="Activity_0tanqh5" targetRef="Gateway_07ygtxz" />
     <bpmn:sequenceFlow id="Flow_12nxpx6" name="no" sourceRef="Gateway_07ygtxz" targetRef="Activity_0gs71qq" />
     <bpmn:sequenceFlow id="Flow_15rk73d" sourceRef="Activity_0gs71qq" targetRef="Activity_1npwfvi" />
-    <bpmn:scriptTask id="Activity_13qnpcn" name="Execute Terminate NSSI Query" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_13qnpcn" name="Execute Terminate NSSI Query" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeallocateCoreNSSI$ExecuteTerminateNSSIQuery">
       <bpmn:incoming>Flow_0g84uy5</bpmn:incoming>
       <bpmn:outgoing>Flow_16bwdkl</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcnssi= new DoDeallocateCoreNSSI()
-        dcnssi.executeTerminateNSSIQuery(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_0g84uy5" sourceRef="Activity_0u06qij" targetRef="Activity_13qnpcn" />
     <bpmn:subProcess id="Activity_14l5j2f" name="Sub-process for FalloutHandler and Rollback" triggeredByEvent="true">
       <bpmn:startEvent id="Event_1blx2tk">
@@ -153,13 +114,10 @@ def dcnssi= new DoDeallocateCoreNSSI()
         <bpmn:incoming>Flow_1vq4jz8</bpmn:incoming>
         <bpmn:outgoing>Flow_139pcs3</bpmn:outgoing>
       </bpmn:serviceTask>
-      <bpmn:scriptTask id="Activity_009mpgu" name="Prepare Resource Operation Status Update" scriptFormat="groovy">
+      <bpmn:serviceTask id="Activity_009mpgu" name="Prepare Resource Operation Status Update" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeallocateCoreNSSI$PrepareFailedOperationStatusUpdate">
         <bpmn:incoming>Flow_0z51qfz</bpmn:incoming>
         <bpmn:outgoing>Flow_1cl22g1</bpmn:outgoing>
-        <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcnssi = new DoDeallocateCoreNSSI()
-dcnssi.prepareFailedOperationStatusUpdate(execution)</bpmn:script>
-      </bpmn:scriptTask>
+      </bpmn:serviceTask>
       <bpmn:serviceTask id="Activity_0ckr2ke" name="Update Resource Operation Status">
         <bpmn:extensionElements>
           <camunda:connector>
@@ -209,14 +167,11 @@ dcnssi.prepareFailedOperationStatusUpdate(execution)</bpmn:script>
       <bpmn:incoming>Flow_15rk73d</bpmn:incoming>
       <bpmn:outgoing>Flow_0pj1yb5</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:scriptTask id="Activity_1a5fd5v" name="Call Get Delete ServiceOrder Progress" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_1a5fd5v" name="Call Get Delete ServiceOrder Progress" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeallocateCoreNSSI$GetDeleteServiceOrderProgress">
       <bpmn:incoming>Flow_1b14can</bpmn:incoming>
       <bpmn:incoming>Flow_0zxtlgn</bpmn:incoming>
       <bpmn:outgoing>Flow_1h8q1h1</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcnssi= new DoDeallocateCoreNSSI()
-dcnssi.getDeleteServiceOrderProgress(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_1h8q1h1" sourceRef="Activity_1a5fd5v" targetRef="Gateway_13cwisg" />
     <bpmn:exclusiveGateway id="Gateway_13cwisg" name="Status = processing" default="Flow_1mrr969">
       <bpmn:incoming>Flow_1h8q1h1</bpmn:incoming>
@@ -224,24 +179,18 @@ dcnssi.getDeleteServiceOrderProgress(execution)</bpmn:script>
       <bpmn:outgoing>Flow_1j1en2h</bpmn:outgoing>
     </bpmn:exclusiveGateway>
     <bpmn:sequenceFlow id="Flow_1mrr969" name="No" sourceRef="Gateway_13cwisg" targetRef="Event_062ulql" />
-    <bpmn:scriptTask id="Activity_1ym1op6" name="Time Delay" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_1ym1op6" name="Time Delay" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeallocateCoreNSSI$TimeDelay">
       <bpmn:incoming>Flow_1j1en2h</bpmn:incoming>
       <bpmn:outgoing>Flow_0zxtlgn</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcnssi= new DoDeallocateCoreNSSI()
-dcnssi.timeDelay(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_1j1en2h" name="Yes" sourceRef="Gateway_13cwisg" targetRef="Activity_1ym1op6">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">#{(execution.getVariable("deleteStatus" ) == "processing" )}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
-    <bpmn:scriptTask id="Activity_07qrjro" name="Call Get PUT Service Instance Progress" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_07qrjro" name="Call Get PUT Service Instance Progress" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeallocateCoreNSSI$GetPUTServiceInstanceProgress">
       <bpmn:incoming>Flow_178myd8</bpmn:incoming>
       <bpmn:incoming>Flow_0att74c</bpmn:incoming>
       <bpmn:outgoing>Flow_0pvh1x9</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcnssi= new DoDeallocateCoreNSSI()
-dcnssi.getPUTServiceInstanceProgress(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_0pvh1x9" sourceRef="Activity_07qrjro" targetRef="Gateway_1yftwt8" />
     <bpmn:sequenceFlow id="Flow_04hswb4" sourceRef="Activity_1gcmlps" targetRef="Activity_0gs71qq" />
     <bpmn:sequenceFlow id="Flow_1r39237" name="yes" sourceRef="Gateway_07ygtxz" targetRef="Activity_1gcmlps">
@@ -253,24 +202,18 @@ dcnssi.getPUTServiceInstanceProgress(execution)</bpmn:script>
       <bpmn:outgoing>Flow_0afgah7</bpmn:outgoing>
     </bpmn:exclusiveGateway>
     <bpmn:sequenceFlow id="Flow_1gxcve5" name="No" sourceRef="Gateway_1yftwt8" targetRef="Event_062ulql" />
-    <bpmn:scriptTask id="Activity_1lafl76" name="Time Delay" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_1lafl76" name="Time Delay" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeallocateCoreNSSI$TimeDelay">
       <bpmn:incoming>Flow_0afgah7</bpmn:incoming>
       <bpmn:outgoing>Flow_0att74c</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcnssi= new DoDeallocateCoreNSSI()
-dcnssi.timeDelay(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_0afgah7" name="Yes" sourceRef="Gateway_1yftwt8" targetRef="Activity_1lafl76">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">#{(execution.getVariable("putStatus" ) == "processing" )}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_0att74c" sourceRef="Activity_1lafl76" targetRef="Activity_07qrjro" />
-    <bpmn:scriptTask id="Activity_03j1rrj" name="PostProcess Incoming Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_03j1rrj" name="PostProcess Incoming Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeallocateCoreNSSI$PostProcessRequest">
       <bpmn:incoming>Flow_0pj1yb5</bpmn:incoming>
       <bpmn:outgoing>Flow_0eigzrb</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-        def dcnssi= new DoDeallocateCoreNSSI()
-        dcnssi.postProcessRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_0pj1yb5" sourceRef="Activity_1npwfvi" targetRef="Activity_03j1rrj" />
     <bpmn:endEvent id="Event_0zbwefx" name="Done">
       <bpmn:incoming>Flow_0eigzrb</bpmn:incoming>
