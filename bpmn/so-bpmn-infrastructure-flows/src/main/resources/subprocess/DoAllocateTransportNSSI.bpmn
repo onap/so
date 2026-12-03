@@ -8,32 +8,23 @@
       <bpmn:outgoing>Flow_071hnt4</bpmn:outgoing>
       <bpmn:linkEventDefinition id="LinkEventDefinition_197u5pe" name="OofTnNssiSelect" />
     </bpmn:intermediateCatchEvent>
-    <bpmn:scriptTask id="ScriptTask_1tc44ge" name="PreProcess Incoming Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_1tc44ge" name="PreProcess Incoming Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.TnAllocateNssi$PreProcessRequest">
       <bpmn:incoming>SequenceFlow_03s744c</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_07e12rt</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def css= new TnAllocateNssi()
-css.preProcessRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="ScriptTask_1jgtb0y" name="Process OOF Selection" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ScriptTask_1jgtb0y" name="Process OOF Selection" camunda:class="org.onap.so.bpmn.infrastructure.scripts.TnAllocateNssi$ProcessOofSelection">
       <bpmn:incoming>SequenceFlow_1cv0wop</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_197cm2e</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def css = new TnAllocateNssi()
-css.processOofSelection(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:exclusiveGateway id="ExclusiveGateway_0elbczl" name="Use Existing TN NSSI?">
       <bpmn:incoming>SequenceFlow_197cm2e</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_12t5exy</bpmn:outgoing>
       <bpmn:outgoing>SequenceFlow_038lb9m</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:scriptTask id="ScriptTask_0l3d1ai" name="Process Decomposition" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_0l3d1ai" name="Process Decomposition" camunda:class="org.onap.so.bpmn.infrastructure.scripts.TnAllocateNssi$ProcessDecomposition">
       <bpmn:incoming>SequenceFlow_1t19ips</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0jrclmc</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def runScript = new TnAllocateNssi()
-runScript.processDecomposition(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:exclusiveGateway id="ExclusiveGateway_18eld2o" name="Is Allocation Successful?" default="SequenceFlow_1c6ka9h">
       <bpmn:incoming>SequenceFlow_0mlrlbv</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1c6ka9h</bpmn:outgoing>
@@ -61,24 +52,18 @@ runScript.processDecomposition(execution)</bpmn:script>
     <bpmn:endEvent id="EndEvent_05h01gx" name="End">
       <bpmn:incoming>Flow_06rrcwf</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:scriptTask id="ScriptTask_1xxag1o" name="Prepare Init Service Operation Status" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_1xxag1o" name="Prepare Init Service Operation Status" camunda:class="org.onap.so.bpmn.infrastructure.scripts.TnAllocateNssi$PrepareStartedJobStatus">
       <bpmn:incoming>SequenceFlow_07e12rt</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0t094g7</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def runScript = new TnAllocateNssi()
-runScript.prepareUpdateJobStatus(execution,"INPROGRESS","10","Allocate TN NSSI started")</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:intermediateThrowEvent id="IntermediateThrowEvent_1ex8ke9" name="Goto OOF TN NSSI Selection">
       <bpmn:incoming>SequenceFlow_0jrclmc</bpmn:incoming>
       <bpmn:linkEventDefinition id="LinkEventDefinition_0de65en" name="OofTnNssiSelect" />
     </bpmn:intermediateThrowEvent>
-    <bpmn:scriptTask id="ScriptTask_1ssh2l9" name="Prepare Update Resource Oper Status((finish)" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_1ssh2l9" name="Prepare Update Resource Oper Status((finish)" camunda:class="org.onap.so.bpmn.infrastructure.scripts.TnAllocateNssi$PrepareFinishedJobStatus">
       <bpmn:incoming>SequenceFlow_0kixzdj</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1qv8qw1</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def runScript = new TnAllocateNssi()
-runScript.prepareUpdateJobStatus(execution,"FINISHED","100","Allocated TN NSSI successfully")</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:callActivity id="CallActivity_1bnkmaz" name="Call Decompose Service" calledElement="DecomposeService">
       <bpmn:extensionElements>
         <camunda:in source="msoRequestId" target="msoRequestId" />
@@ -91,20 +76,14 @@ runScript.prepareUpdateJobStatus(execution,"FINISHED","100","Allocated TN NSSI s
       <bpmn:incoming>SequenceFlow_0q7yc2c</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1t19ips</bpmn:outgoing>
     </bpmn:callActivity>
-    <bpmn:scriptTask id="ScriptTask_0o2r07o" name="Prepare&#10;Decompose&#10;Service&#10;" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_0o2r07o" name="Prepare&#10;Decompose&#10;Service&#10;" camunda:class="org.onap.so.bpmn.infrastructure.scripts.TnAllocateNssi$PrepareDecomposeService">
       <bpmn:incoming>Flow_1k88aak</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0q7yc2c</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def runScript = new TnAllocateNssi()
-runScript.prepareDecomposeService(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="ScriptTask_08wim95" name="Prepare OOF TN NSSI Selection" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ScriptTask_08wim95" name="Prepare OOF TN NSSI Selection" camunda:class="org.onap.so.bpmn.infrastructure.scripts.TnAllocateNssi$PrepareOofSelection">
       <bpmn:incoming>Flow_0nu9t8e</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0h2oree</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def css = new TnAllocateNssi()
-css.prepareOofSelection(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:intermediateCatchEvent id="IntermediateCatchEvent_0pkvfun" name="Allocate TN NSSI">
       <bpmn:outgoing>SequenceFlow_1bevt3a</bpmn:outgoing>
       <bpmn:linkEventDefinition id="LinkEventDefinition_1vlfclx" name="TnAllocateNssi" />
@@ -160,14 +139,10 @@ css.prepareOofSelection(execution)</bpmn:script>
     <bpmn:sequenceFlow id="SequenceFlow_0h2oree" sourceRef="ScriptTask_08wim95" targetRef="Activity_187hs2t" />
     <bpmn:sequenceFlow id="SequenceFlow_1bevt3a" sourceRef="IntermediateCatchEvent_0pkvfun" targetRef="CallActivity_0cxst1i" />
     <bpmn:sequenceFlow id="SequenceFlow_0jrclmc" sourceRef="ScriptTask_0l3d1ai" targetRef="IntermediateThrowEvent_1ex8ke9" />
-    <bpmn:scriptTask id="ScriptTask_19uxoi8" name="Update AAI Status" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_19uxoi8" name="Update AAI Status" camunda:class="org.onap.so.bpmn.infrastructure.scripts.TnAllocateNssi$UpdateAAIOrchStatus">
       <bpmn:incoming>SequenceFlow_0n4xku8</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0kixzdj</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-execution.setVariable("orchestrationStatus", "deactivated")
-def runScript = new TnAllocateNssi()
-runScript.updateAAIOrchStatus(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_0kixzdj" sourceRef="ScriptTask_19uxoi8" targetRef="ScriptTask_1ssh2l9" />
     <bpmn:callActivity id="Activity_187hs2t" name="Handle TN NSSI Selection OOF request" calledElement="DoHandleOofRequest">
       <bpmn:extensionElements>
@@ -242,13 +217,10 @@ runScript.updateAAIOrchStatus(execution)</bpmn:script>
       <bpmn:incoming>Flow_0tz6v1f</bpmn:incoming>
       <bpmn:linkEventDefinition id="LinkEventDefinition_0xfqvfe" name="TnAllocateNssi" />
     </bpmn:intermediateThrowEvent>
-    <bpmn:scriptTask id="Activity_07jtiau" name="prepare Modify Tn NSSI inputs" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_07jtiau" name="prepare Modify Tn NSSI inputs" camunda:class="org.onap.so.bpmn.infrastructure.scripts.TnAllocateNssi$PrepareModifyTnNssiInputs">
       <bpmn:incoming>SequenceFlow_038lb9m</bpmn:incoming>
       <bpmn:outgoing>Flow_10etjmr</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def css = new TnAllocateNssi()
-css.prepareModifyTnNssiInputs(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:callActivity id="Activity_1mw6mcq" name="call DoModifyTransportNSSI" calledElement="DoModifyTransportNSSI">
       <bpmn:extensionElements>
         <camunda:in source="msoRequestId" target="msoRequestId" />
@@ -270,13 +242,10 @@ css.prepareModifyTnNssiInputs(execution)</bpmn:script>
       <bpmn:incoming>Flow_10etjmr</bpmn:incoming>
       <bpmn:outgoing>Flow_01bdm61</bpmn:outgoing>
     </bpmn:callActivity>
-    <bpmn:scriptTask id="Activity_0wllwek" name="prepare query job status" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_0wllwek" name="prepare query job status" camunda:class="org.onap.so.bpmn.infrastructure.scripts.TnAllocateNssi$CreateModifyNssiQueryJobStatus">
       <bpmn:incoming>Flow_01bdm61</bpmn:incoming>
       <bpmn:outgoing>Flow_0tvh0t6</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def css = new TnAllocateNssi()
-css.createModifyNssiQueryJobStatus(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_10etjmr" sourceRef="Activity_07jtiau" targetRef="Activity_1mw6mcq" />
     <bpmn:sequenceFlow id="Flow_01bdm61" sourceRef="Activity_1mw6mcq" targetRef="Activity_0wllwek" />
     <bpmn:callActivity id="Activity_0wx2ah5" name="Query Job status" calledElement="QueryJobStatus">
@@ -293,13 +262,10 @@ css.createModifyNssiQueryJobStatus(execution)</bpmn:script>
       <bpmn:outgoing>Flow_0rt0mvl</bpmn:outgoing>
     </bpmn:callActivity>
     <bpmn:sequenceFlow id="Flow_0tvh0t6" sourceRef="Activity_0wllwek" targetRef="Activity_0wx2ah5" />
-    <bpmn:scriptTask id="Activity_1hhcncj" name="process Job status response" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_1hhcncj" name="process Job status response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.TnAllocateNssi$ProcessModifyJobStatusRsp">
       <bpmn:incoming>Flow_0rt0mvl</bpmn:incoming>
       <bpmn:outgoing>Flow_13ikwvr</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def css = new TnAllocateNssi()
-css.processModifyJobStatusRsp(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_0rt0mvl" sourceRef="Activity_0wx2ah5" targetRef="Activity_1hhcncj" />
     <bpmn:sequenceFlow id="Flow_13ikwvr" sourceRef="Activity_1hhcncj" targetRef="EndEvent_1oouvuh" />
   </bpmn:process>
