@@ -4,18 +4,10 @@
     <bpmn2:startEvent id="StartEvent_1">
       <bpmn2:outgoing>SequenceFlow_1x9usa6</bpmn2:outgoing>
     </bpmn2:startEvent>
-    <bpmn2:scriptTask id="callSniro" name="&#10;Call&#10;Sniro/Oof&#10;" scriptFormat="groovy">
+    <bpmn2:serviceTask id="callSniro" name="&#10;Call&#10;Sniro/Oof&#10;" camunda:class="org.onap.so.bpmn.common.scripts.HomingDelegates$CallAdapter">
       <bpmn2:incoming>SequenceFlow_1x9usa6</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_0lc15i7</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.common.scripts.*
-if(execution.getVariable("homingService") == "oof"){
-  OofHoming oofHoming = new OofHoming()
-  oofHoming.callOof(execution)
-}else{
-  SniroHomingV1 sniroHoming = new SniroHomingV1()
-  sniroHoming.callSniro(execution)
-}]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_1x9usa6" sourceRef="StartEvent_1" targetRef="callSniro" />
     <bpmn2:subProcess id="bpmnErrorSubprocess" name="Error Handling Subprocess" triggeredByEvent="true">
       <bpmn2:endEvent id="EndEvent_07tjq3v">
@@ -49,18 +41,10 @@ if(execution.getVariable("homingService") == "oof"){
       <bpmn2:sequenceFlow id="SequenceFlow_0kamg53" name="" sourceRef="StartEvent_1fbpeuw" targetRef="processJavaException" />
       <bpmn2:sequenceFlow id="SequenceFlow_1o7154s" name="" sourceRef="processJavaException" targetRef="EndEvent_0jbvnr0" />
     </bpmn2:subProcess>
-    <bpmn2:scriptTask id="processSniroHomingSolution" name="&#10;Process Solution&#10;" scriptFormat="groovy">
+    <bpmn2:serviceTask id="processSniroHomingSolution" name="&#10;Process Solution&#10;" camunda:class="org.onap.so.bpmn.common.scripts.HomingDelegates$ProcessSolution">
       <bpmn2:incoming>SequenceFlow_1fipbmk</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_01apjvo</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.common.scripts.*
-if(execution.getVariable("homingService") == "oof"){
-  OofHoming oofHoming = new OofHoming()
-  oofHoming.processHomingSolution(execution)
-}else{
-  SniroHomingV1  sniroHoming = new SniroHomingV1 ()
-  sniroHoming.processHomingSolution(execution)
-}]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:callActivity id="receiveAsyncCallback" name="Receive Async Callback" camunda:modelerTemplate="receiveWorkflowMessage" calledElement="ReceiveWorkflowMessage">
       <bpmn2:extensionElements>
         <camunda:in source="true" target="isDebugLogEnabled" />
