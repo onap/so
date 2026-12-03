@@ -25,7 +25,6 @@
 package org.onap.so.bpmn.infrastructure.scripts;
 
 import static org.apache.commons.lang3.StringUtils.isBlank;
-import groovy.util.Node;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -51,6 +50,7 @@ import org.onap.so.bpmn.core.WorkflowException;
 import org.onap.so.bpmn.core.json.JsonUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.w3c.dom.Element;
 
 public class DoDeleteVfModuleFromVnf extends VfModuleBase {
     private static final Logger logger = LoggerFactory.getLogger(DoDeleteVfModuleFromVnf.class);
@@ -303,8 +303,7 @@ public class DoDeleteVfModuleFromVnf extends VfModuleBase {
         }
         String entries = utils.removeXmlNamespaces(output);
         List<String> policyFqdns = new ArrayList<>();
-        for (Object entry : (List<?>) utils.getMultNodeObjects(entries, "entry")) {
-            Node node = (Node) entry;
+        for (Element node : utils.getElements(entries, "entry")) {
             String key = utils.getChildNodeText(node, "key");
             if (key == null) {
                 continue;

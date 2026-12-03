@@ -19,7 +19,6 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import groovy.lang.Closure;
 import jakarta.ws.rs.NotFoundException;
 import java.net.MalformedURLException;
 import java.util.ArrayList;
@@ -855,7 +854,7 @@ public class DoModifyAccessNSSI extends AbstractServiceTaskProcessor {
     }
 
     private void createRelationshipInAai(DelegateExecution execution, Relationship relationship, String instanceId) {
-        ((Closure<?>) anNssmfUtils.createRelationShipInAAI).call(execution, relationship, instanceId);
+        anNssmfUtils.createRelationShipInAAI(execution, relationship, instanceId);
     }
 
     public static final class PreProcessRequest implements JavaDelegate {

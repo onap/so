@@ -96,9 +96,7 @@ public class TrinityExceptionContractTest {
             assertEquals(values.get(1), variables.item(1).getTextContent());
             assertSame(error, state.get("test_err"));
             assertSame(values, state.get("test_errVariables"));
-            assertEquals("org.codehaus.groovy.runtime.GStringImpl",
-                    state.get("test_ErrorResponse").getClass().getName());
-            assertEquals(response, state.get("test_ErrorResponse").toString());
+            assertEquals(response, state.get("test_ErrorResponse"));
             assertEquals(error.getMsgTxt(), state.get("test_errTxt"));
         }
     }
