@@ -4,21 +4,16 @@
     <bpmn:startEvent id="StartEvent_1" name="Start">
       <bpmn:outgoing>SequenceFlow_0lbtmuu</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:scriptTask id="ScriptTask_0r0a9ga" name="Preprocess Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_0r0a9ga" name="Preprocess Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.HandleOrchestrationTask$PreProcessRequest">
       <bpmn:incoming>SequenceFlow_0lbtmuu</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0uzjpd6</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def hot = new HandleOrchestrationTask()
-hot.preProcessRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:serviceTask id="ServiceTask_1iat8g5" name="Send Orchestration Task Request">
       <bpmn:extensionElements>
         <camunda:connector>
           <camunda:inputOutput>
             <camunda:inputParameter name="url">${url}</camunda:inputParameter>
-            <camunda:inputParameter name="headers">
-              <camunda:script scriptFormat="groovy">execution.getVariable("headerMap")</camunda:script>
-            </camunda:inputParameter>
+            <camunda:inputParameter name="headers">${execution.getVariable("headerMap")}</camunda:inputParameter>
             <camunda:inputParameter name="payload">${payload}</camunda:inputParameter>
             <camunda:inputParameter name="method">${method}</camunda:inputParameter>
             <camunda:outputParameter name="statusCode">${statusCode}</camunda:outputParameter>
@@ -30,13 +25,10 @@ hot.preProcessRequest(execution)</bpmn:script>
       <bpmn:incoming>SequenceFlow_0uzjpd6</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_06rrzml</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:scriptTask id="ScriptTask_119zm52" name="Post Process" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_119zm52" name="Post Process" camunda:class="org.onap.so.bpmn.infrastructure.scripts.HandleOrchestrationTask$PostProcess">
       <bpmn:incoming>SequenceFlow_06rrzml</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1qthzdo</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def hot = new HandleOrchestrationTask()
-hot.postProcess(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_0uzjpd6" sourceRef="ScriptTask_0r0a9ga" targetRef="ServiceTask_1iat8g5" />
     <bpmn:sequenceFlow id="SequenceFlow_06rrzml" sourceRef="ServiceTask_1iat8g5" targetRef="ScriptTask_119zm52" />
     <bpmn:sequenceFlow id="SequenceFlow_0lbtmuu" sourceRef="StartEvent_1" targetRef="ScriptTask_0r0a9ga" />

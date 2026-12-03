@@ -33,42 +33,90 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import com.github.tomakehurst.wiremock.junit.WireMockRule;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import javax.script.ScriptEngineManager;
+import org.camunda.bpm.engine.HistoryService;
+import org.camunda.bpm.engine.ProcessEngine;
+import org.camunda.bpm.engine.ProcessEngineConfiguration;
 import org.camunda.bpm.engine.ProcessEngineException;
+import org.camunda.bpm.engine.RepositoryService;
+import org.camunda.bpm.engine.RuntimeService;
 import org.camunda.bpm.engine.history.HistoricVariableInstance;
+import org.camunda.bpm.engine.impl.cfg.ProcessEngineConfigurationImpl;
+import org.camunda.bpm.engine.impl.scripting.engine.DefaultScriptEngineResolver;
 import org.camunda.bpm.engine.repository.ProcessDefinition;
 import org.camunda.bpm.engine.runtime.ProcessInstance;
+import org.camunda.connect.plugin.impl.ConnectProcessEnginePlugin;
 import org.json.JSONObject;
 import org.junit.After;
+import org.junit.AfterClass;
 import org.junit.Assume;
 import org.junit.Before;
+import org.junit.BeforeClass;
+import org.junit.Rule;
 import org.junit.Test;
-import org.onap.so.BaseBPMNTest;
 import org.onap.so.bpmn.core.WorkflowException;
 
-public class HandleOrchestrationTaskProcessTest extends BaseBPMNTest {
+public class HandleOrchestrationTaskProcessTest {
     private static final String PROCESS = "HandleOrchestrationTask";
+    private static final String BPMN_RESOURCE = "subprocess/HandleOrchestrationTask.bpmn";
     private static final String COLLECTION = "/orchestrationTask/";
     private static final String TASK = COLLECTION + "task-1";
+    private static ProcessEngine engine;
+    private static RepositoryService repositoryService;
+    private static RuntimeService runtimeService;
+    private static HistoryService historyService;
     private final List<String> instances = new ArrayList<>();
 
+    @Rule
+    public WireMockRule wireMockServer = new WireMockRule(0);
+
+    @BeforeClass
+    public static void deployProductionProcess() throws Exception {
+        String name = "orchestration-task-" + UUID.randomUUID();
+        ProcessEngineConfigurationImpl configuration = (ProcessEngineConfigurationImpl) ProcessEngineConfiguration
+                .createStandaloneInMemProcessEngineConfiguration();
+        configuration.setProcessEngineName(name);
+        configuration.setJdbcUrl("jdbc:h2:mem:" + name + ";DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE");
+        configuration.setDatabaseSchemaUpdate(ProcessEngineConfiguration.DB_SCHEMA_UPDATE_CREATE_DROP);
+        configuration.setHistory(ProcessEngineConfiguration.HISTORY_FULL);
+        configuration.setEnforceHistoryTimeToLive(false);
+        configuration.setJobExecutorActivate(false);
+        configuration.setEnableFetchScriptEngineFromProcessApplication(false);
+        configuration.setScriptEngineResolver(new DefaultScriptEngineResolver(new ScriptEngineManager(null)));
+        configuration.setProcessEnginePlugins(Collections.singletonList(new ConnectProcessEnginePlugin()));
+        engine = configuration.buildProcessEngine();
+        repositoryService = engine.getRepositoryService();
+        runtimeService = engine.getRuntimeService();
+        historyService = engine.getHistoryService();
+        try (InputStream definition =
+                HandleOrchestrationTaskProcessTest.class.getClassLoader().getResourceAsStream(BPMN_RESOURCE)) {
+            assertNotNull(definition);
+            repositoryService.createDeployment().addInputStream(BPMN_RESOURCE, definition).deploy();
+        }
+    }
+
+    @AfterClass
+    public static void closeEngine() {
+        if (engine != null) {
+            engine.close();
+        }
+    }
+
     @Before
-    public void configureContracts() throws Exception {
-        Map<String, Object> properties = new HashMap<>();
-        properties.put("so.auth.username", "test");
-        properties.put("so.auth.password", "test");
-        setWorkflowProperties(properties);
+    public void verifyDeployedDefinition() throws Exception {
         wireMockServer.resetAll();
         ProcessDefinition definition = repositoryService.createProcessDefinitionQuery().processDefinitionKey(PROCESS)
                 .latestVersion().singleResult();
         assertNotNull("Missing production orchestration-task process", definition);
-        try (InputStream original =
-                getClass().getClassLoader().getResourceAsStream("subprocess/HandleOrchestrationTask.bpmn");
+        try (InputStream original = getClass().getClassLoader().getResourceAsStream(BPMN_RESOURCE);
                 InputStream deployed = repositoryService.getResourceAsStream(definition.getDeploymentId(),
                         definition.getResourceName())) {
             assertNotNull(original);
@@ -86,7 +134,7 @@ public class HandleOrchestrationTaskProcessTest extends BaseBPMNTest {
     }
 
     @Test
-    public void postUsesTheCollectionAndExecutesTheGroovyHeaderInputScript() {
+    public void postUsesTheCollectionAndSendsHeadersFromTheProcessVariable() {
         wireMockServer.stubFor(post(urlEqualTo(COLLECTION)).willReturn(
                 aResponse().withStatus(201).withHeader("Connection", "close").withBody("{\"taskId\":\"task-1\"}")));
         ProcessInstance process = start(inputs("POST"));
@@ -195,7 +243,9 @@ public class HandleOrchestrationTaskProcessTest extends BaseBPMNTest {
 
     private Map<String, Object> inputs(String method) {
         Map<String, Object> result = new HashMap<>();
-        result.put("mso.adapters.requestDb.endpoint", "http://localhost:" + wireMockPort);
+        result.put("mso.adapters.requestDb.endpoint", "http://localhost:" + wireMockServer.port());
+        result.put("so.auth.username", "test");
+        result.put("so.auth.password", "test");
         result.put("mso-request-id", "request-1");
         result.put("method", method);
         result.put("taskId", "task-1");
