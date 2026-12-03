@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "baseline": {
     "originRevision": "9ab75d74efaf02ae1f74d62d4b1d8b20dc7189d6",
-    "sha256": "971f9e9e5735bff4a6c0107e8c0c874f956c2928edac224ae6330a8b76808289",
+    "sha256": "ec835ba37f3244fe2c22c9db7201c05bf0fbeaa67371946fb3a564e68021a42d",
     "resources": 242,
     "processes": 242,
-    "groovySurfaces": 1303,
+    "groovySurfaces": 1299,
     "detection": "Groovy scriptFormat and explicit language attributes"
   },
   "protectedSurfaces": [],
