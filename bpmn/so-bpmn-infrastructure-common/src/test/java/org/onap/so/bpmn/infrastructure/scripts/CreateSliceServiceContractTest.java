@@ -191,7 +191,7 @@ public class CreateSliceServiceContractTest {
     }
 
     @Test
-    public void taskCreationUsesTheBusinessKeyAndPreservesProfileValueTypes() {
+    public void taskCreationUsesTheBusinessKeyAndPreservesProfileValueTypes() throws Exception {
         variables.put("serviceProfile", profile());
         script.prepareCreateOrchestrationTask(execution);
         assertEquals("task-1", variables.get("orchestrationTaskId"));
@@ -204,7 +204,7 @@ public class CreateSliceServiceContractTest {
     }
 
     @Test
-    public void taskUpdatesAdvanceAnIntegerCounterAndSerializeTheCurrentSelection() {
+    public void taskUpdatesAdvanceAnIntegerCounterAndSerializeTheCurrentSelection() throws Exception {
         variables.put("serviceProfile", profile());
         script.prepareCreateOrchestrationTask(execution);
         variables.put("nsstCount", 0);

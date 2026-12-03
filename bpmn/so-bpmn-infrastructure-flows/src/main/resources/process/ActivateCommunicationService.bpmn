@@ -4,21 +4,15 @@
     <bpmn:startEvent id="StartEvent_1">
       <bpmn:outgoing>SequenceFlow_199lc2s</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:scriptTask id="ScriptTask_08alvv7" name="Pre Process Incoming Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_08alvv7" name="Pre Process Incoming Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.ActivateCommunicationService$PreProcessRequest">
       <bpmn:incoming>SequenceFlow_199lc2s</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0rl5u9x</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def act= new ActivateCommunicationService()
-act.preProcessRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_199lc2s" sourceRef="StartEvent_1" targetRef="ScriptTask_08alvv7" />
-    <bpmn:scriptTask id="ScriptTask_0t2aizp" name="Init Service Operation Status" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_0t2aizp" name="Init Service Operation Status" camunda:class="org.onap.so.bpmn.infrastructure.scripts.ActivateCommunicationService$PrepareInitOperationStatus">
       <bpmn:incoming>SequenceFlow_0cg4k4f</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0xunetn</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def act= new ActivateCommunicationService()
-act.prepareInitOperationStatus(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:serviceTask id="ServiceTask_1h8uywz" name="Init Service Operation Status">
       <bpmn:extensionElements>
         <camunda:connector>
@@ -42,20 +36,14 @@ act.prepareInitOperationStatus(execution)</bpmn:script>
       <bpmn:outgoing>SequenceFlow_07brvnu</bpmn:outgoing>
     </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_0xunetn" sourceRef="ScriptTask_0t2aizp" targetRef="ServiceTask_1h8uywz" />
-    <bpmn:scriptTask id="ScriptTask_1rshcew" name="Send Sync Ack Response" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_1rshcew" name="Send Sync Ack Response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.ActivateCommunicationService$SendSyncResponse">
       <bpmn:incoming>SequenceFlow_07brvnu</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0c01147</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def act= new ActivateCommunicationService()
-act.sendSyncResponse(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="ScriptTask_0soxu97" name="check AAI Orch Status of cs" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ScriptTask_0soxu97" name="check AAI Orch Status of cs" camunda:class="org.onap.so.bpmn.infrastructure.scripts.ActivateCommunicationService$CheckAAIOrchStatus">
       <bpmn:incoming>SequenceFlow_0rl5u9x</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0337wg2</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def act= new ActivateCommunicationService()
-act.checkAAIOrchStatus(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_0rl5u9x" sourceRef="ScriptTask_08alvv7" targetRef="ScriptTask_0soxu97" />
     <bpmn:sequenceFlow id="SequenceFlow_07brvnu" sourceRef="ServiceTask_1h8uywz" targetRef="ScriptTask_1rshcew" />
     <bpmn:intermediateThrowEvent id="IntermediateThrowEvent_1twqa76" name="Goto Call Active Slice">
@@ -72,21 +60,15 @@ act.checkAAIOrchStatus(execution)</bpmn:script>
       <bpmn:outgoing>SequenceFlow_176pwpd</bpmn:outgoing>
       <bpmn:outgoing>SequenceFlow_1r6lo31</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:scriptTask id="ScriptTask_0fbubvu" name="Update Finish Status In AAI&#10;" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_0fbubvu" name="Update Finish Status In AAI&#10;" camunda:class="org.onap.so.bpmn.infrastructure.scripts.ActivateCommunicationService$UpdateFinishStatusInAAI">
       <bpmn:incoming>SequenceFlow_1w1h5vl</bpmn:incoming>
       <bpmn:incoming>SequenceFlow_1r6lo31</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1b8q7l5</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def act= new ActivateCommunicationService()
-act.updateFinishStatusInAAI(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="ScriptTask_1seqo87" name="Prepare Complete Status in requestDB" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ScriptTask_1seqo87" name="Prepare Complete Status in requestDB" camunda:class="org.onap.so.bpmn.infrastructure.scripts.ActivateCommunicationService$PrepareCompleteStatus">
       <bpmn:incoming>SequenceFlow_1b8q7l5</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_103y3rz</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def act= new ActivateCommunicationService()
-act.prepareCompleteStatus(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:serviceTask id="ServiceTask_10gsfd1" name="Update Service Operation Status Completed">
       <bpmn:extensionElements>
         <camunda:connector>
@@ -140,23 +122,17 @@ act.prepareCompleteStatus(execution)</bpmn:script>
       <bpmn:endEvent id="EndEvent_1m9nsoo">
         <bpmn:incoming>SequenceFlow_18sqlo7</bpmn:incoming>
       </bpmn:endEvent>
-      <bpmn:scriptTask id="ScriptTask_003nbzc" name="Send Error Response" scriptFormat="groovy">
+      <bpmn:serviceTask id="ScriptTask_003nbzc" name="Send Error Response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.ActivateCommunicationService$SendSyncError">
         <bpmn:incoming>SequenceFlow_1dkviys</bpmn:incoming>
         <bpmn:outgoing>SequenceFlow_18sqlo7</bpmn:outgoing>
-        <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def act= new ActivateCommunicationService()
-act.sendSyncError(execution)</bpmn:script>
-      </bpmn:scriptTask>
+      </bpmn:serviceTask>
       <bpmn:sequenceFlow id="SequenceFlow_1dkviys" sourceRef="StartEvent_1f90rxc" targetRef="ScriptTask_003nbzc" />
       <bpmn:sequenceFlow id="SequenceFlow_18sqlo7" sourceRef="ScriptTask_003nbzc" targetRef="EndEvent_1m9nsoo" />
     </bpmn:subProcess>
-    <bpmn:scriptTask id="ScriptTask_0zqkikf" name="Prepare Update Operation Status" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_0zqkikf" name="Prepare Update Operation Status" camunda:class="org.onap.so.bpmn.infrastructure.scripts.ActivateCommunicationService$PrepareUpdateOperationStatus">
       <bpmn:incoming>SequenceFlow_176pwpd</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0mruwcs</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def act= new ActivateCommunicationService()
-act.prepareUpdateOperationStatus(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:serviceTask id="ServiceTask_11v60ns" name="Update Service Operation Status processing">
       <bpmn:extensionElements>
         <camunda:connector>
@@ -180,13 +156,10 @@ act.prepareUpdateOperationStatus(execution)</bpmn:script>
       <bpmn:outgoing>SequenceFlow_0f57hgr</bpmn:outgoing>
     </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_0mruwcs" sourceRef="ScriptTask_0zqkikf" targetRef="ServiceTask_11v60ns" />
-    <bpmn:scriptTask id="ScriptTask_0oun39f" name="Pre Request Send To NSMF" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_0oun39f" name="Pre Request Send To NSMF" camunda:class="org.onap.so.bpmn.infrastructure.scripts.ActivateCommunicationService$PreRequestSend2NSMF">
       <bpmn:incoming>SequenceFlow_1om5m6o</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_12ax52p</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def act= new ActivateCommunicationService()
-act.preRequestSend2NSMF(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:serviceTask id="ServiceTask_1pbp58s" name="Send Request To NSMF">
       <bpmn:extensionElements>
         <camunda:connector>
@@ -209,23 +182,17 @@ act.preRequestSend2NSMF(execution)</bpmn:script>
       <bpmn:incoming>SequenceFlow_12ax52p</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1e9r8tc</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:scriptTask id="ScriptTask_167kv01" name="Process NSMF response" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_167kv01" name="Process NSMF response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.ActivateCommunicationService$ProcessNSMFResponse">
       <bpmn:incoming>SequenceFlow_1e9r8tc</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1i6cshg</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def act= new ActivateCommunicationService()
-act.processNSMFResponse(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_12ax52p" sourceRef="ScriptTask_0oun39f" targetRef="ServiceTask_1pbp58s" />
     <bpmn:sequenceFlow id="SequenceFlow_1e9r8tc" sourceRef="ServiceTask_1pbp58s" targetRef="ScriptTask_167kv01" />
     <bpmn:sequenceFlow id="SequenceFlow_1i6cshg" sourceRef="ScriptTask_167kv01" targetRef="ExclusiveGateway_1j8khf8" />
-    <bpmn:scriptTask id="ScriptTask_0iubb84" name="Prepare Call CheckServiceProcessStatus" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_0iubb84" name="Prepare Call CheckServiceProcessStatus" camunda:class="org.onap.so.bpmn.infrastructure.scripts.ActivateCommunicationService$PrepareCallCheckProcessStatus">
       <bpmn:incoming>SequenceFlow_1hsbli0</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_102nqyb</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def act= new ActivateCommunicationService()
-act.prepareCallCheckProcessStatus(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_102nqyb" sourceRef="ScriptTask_0iubb84" targetRef="CallActivity_12eufsa" />
     <bpmn:sequenceFlow id="SequenceFlow_0f57hgr" sourceRef="ServiceTask_11v60ns" targetRef="IntermediateThrowEvent_1u9a1t0" />
     <bpmn:intermediateThrowEvent id="IntermediateThrowEvent_1u9a1t0" name="Goto check processing status">
