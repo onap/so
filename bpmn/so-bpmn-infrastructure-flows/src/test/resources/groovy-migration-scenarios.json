@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "baseline": {
     "originRevision": "9ab75d74efaf02ae1f74d62d4b1d8b20dc7189d6",
-    "sha256": "5636c81712f83be1f1a7f1c219d18f37fb88a385bbf0590a8d66252e71842f44",
-    "resources": 239,
-    "processes": 239,
-    "groovySurfaces": 858,
+    "sha256": "41f415fff7ef630caaa92eb65edab111c9c20f82339251cb8f42e54e385630a6",
+    "resources": 238,
+    "processes": 238,
+    "groovySurfaces": 559,
     "detection": "Groovy scriptFormat and explicit language attributes"
   },
   "protectedSurfaces": [],
@@ -4292,6 +4292,84 @@
       "module": "so-bpmn-infrastructure-flows",
       "processId": "DoCustomDeleteE2EServiceInstanceV2",
       "test": "org.onap.so.bpmn.infrastructure.process.CustomDeleteE2EServiceV2ProcessTest#finishedOperationPostsEncodedServiceIdentityAndStringProgress"
+    },
+    {
+      "id": "networkParentsDeployWithoutScriptTasks",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "CreateNetworkInstance",
+      "test": "org.onap.so.bpmn.infrastructure.process.NetworkLifecycleProcessTest#networkParentsDeployWithoutScriptTasks"
+    },
+    {
+      "id": "updateSubprocessCompletesAndPreservesRollbackPayload",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DoUpdateNetworkInstance",
+      "test": "org.onap.so.bpmn.infrastructure.process.NetworkLifecycleProcessTest#updateSubprocessCompletesAndPreservesRollbackPayload"
+    },
+    {
+      "id": "activationBuildsTheNetworkTopologyRequestAndCompletesItsFinalStep",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "ActivateSDNCNetworkResource",
+      "test": "org.onap.so.bpmn.infrastructure.process.NetworkLifecycleProcessTest#activationBuildsTheNetworkTopologyRequestAndCompletesItsFinalStep"
+    },
+    {
+      "id": "openstackBusinessErrorCopiesTheOriginalRollbackException",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DoCreateNetworkInstanceRollback",
+      "test": "org.onap.so.bpmn.infrastructure.process.NetworkCreationAndRollbackProcessTest#openstackBusinessErrorCopiesTheOriginalRollbackException"
+    },
+    {
+      "id": "missingNetworkCompletesAsSilentSuccess",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DoDeleteNetworkInstance",
+      "test": "org.onap.so.bpmn.infrastructure.process.NetworkCreationAndRollbackProcessTest#missingNetworkCompletesAsSilentSuccess"
+    },
+    {
+      "id": "deleteBuildsRequestRecordsProgressAndAcknowledges",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DeleteSDNCNetworkResource",
+      "test": "org.onap.so.bpmn.infrastructure.process.SdncNetworkResourceProcessTest#deleteBuildsRequestRecordsProgressAndAcknowledges"
+    },
+    {
+      "id": "deactivateBuildsRequestAndRecordsProgress",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DeActivateSDNCNetworkResource",
+      "test": "org.onap.so.bpmn.infrastructure.process.SdncNetworkResourceProcessTest#deactivateBuildsRequestAndRecordsProgress"
+    },
+    {
+      "id": "childCreatesAndConnectsInventoryBeforeRecordingRollbackEligibility",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DoCreateVnf",
+      "test": "org.onap.so.bpmn.infrastructure.process.VnfCreationProcessTest#childCreatesAndConnectsInventoryBeforeRecordingRollbackEligibility"
+    },
+    {
+      "id": "macroCreatesTheBaseAndEachEligibleAddonAndCollectsRollbackData",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DoCreateVnfAndModules",
+      "test": "org.onap.so.bpmn.infrastructure.process.VnfCreationProcessTest#macroCreatesTheBaseAndEachEligibleAddonAndCollectsRollbackData"
+    },
+    {
+      "id": "deletionPreservesTheCascadeFlagAndCompletionPayload",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DeleteVnfInfra",
+      "test": "org.onap.so.bpmn.infrastructure.process.VnfRollbackControlProcessTest#deletionPreservesTheCascadeFlagAndCompletionPayload"
+    },
+    {
+      "id": "deletionSubprocessDeletesOnlyTheRequestedInventoryEntry",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DoDeleteVnf",
+      "test": "org.onap.so.bpmn.infrastructure.process.VnfRollbackControlProcessTest#deletionSubprocessDeletesOnlyTheRequestedInventoryEntry"
+    },
+    {
+      "id": "ordinaryRollbackPreparesInventoryForDeletion",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DoCreateVfModuleRollback",
+      "test": "org.onap.so.bpmn.infrastructure.process.VfModuleRollbackProcessTest#ordinaryRollbackPreparesInventoryForDeletion"
+    },
+    {
+      "id": "validVidRequestPassesModuleIdentityAndCompletes",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "UpdateVfModuleInfra",
+      "test": "org.onap.so.bpmn.infrastructure.process.VfModuleUpdateProcessTest#validVidRequestPassesModuleIdentityAndCompletes"
     }
   ],
   "coverageSlices": [],

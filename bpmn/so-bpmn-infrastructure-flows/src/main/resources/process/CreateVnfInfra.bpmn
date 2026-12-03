@@ -5,21 +5,15 @@
       <bpmn2:outgoing>SequenceFlow_1</bpmn2:outgoing>
     </bpmn2:startEvent>
     <bpmn2:sequenceFlow id="SequenceFlow_1" name="" sourceRef="StartEvent_1" targetRef="initialization" />
-    <bpmn2:scriptTask id="initialization" name="Initialization" scriptFormat="groovy">
+    <bpmn2:serviceTask id="initialization" name="Initialization" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateVnfInfra$PreProcessRequest">
       <bpmn2:incoming>SequenceFlow_1</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_2</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-CreateVnfInfra createVnf = new CreateVnfInfra()
-createVnf.preProcessRequest(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_2" name="" sourceRef="initialization" targetRef="sendResponse" />
-    <bpmn2:scriptTask id="sendResponse" name="Send Sync Response" scriptFormat="groovy">
+    <bpmn2:serviceTask id="sendResponse" name="Send Sync Response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateVnfInfra$SendSyncResponse">
       <bpmn2:incoming>SequenceFlow_2</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_3</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-CreateVnfInfra createVnf = new CreateVnfInfra()
-createVnf.sendSyncResponse(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_3" name="" sourceRef="sendResponse" targetRef="QueryCatalogDB" />
     <bpmn2:callActivity id="CreateVNF" name="Create VNF" calledElement="DoCreateVnf">
       <bpmn2:extensionElements>
@@ -70,26 +64,19 @@ createVnf.sendSyncResponse(execution)]]></bpmn2:script>
         <bpmn2:outgoing>SequenceFlow_14</bpmn2:outgoing>
       </bpmn2:callActivity>
       <bpmn2:sequenceFlow id="SequenceFlow_14" name="" sourceRef="callFalloutHandler" targetRef="EndEvent_5" />
-      <bpmn2:scriptTask id="processError" name="Process Error" scriptFormat="groovy">
+      <bpmn2:serviceTask id="processError" name="Process Error" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateVnfInfra$PrepareFalloutRequest">
         <bpmn2:incoming>SequenceFlow_15</bpmn2:incoming>
         <bpmn2:outgoing>SequenceFlow_13</bpmn2:outgoing>
-        <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-
-CreateVnfInfra createVnf = new CreateVnfInfra()
-createVnf.prepareFalloutRequest(execution)]]></bpmn2:script>
-      </bpmn2:scriptTask>
+      </bpmn2:serviceTask>
       <bpmn2:sequenceFlow id="SequenceFlow_13" name="" sourceRef="processError" targetRef="callFalloutHandler" />
       <bpmn2:endEvent id="EndEvent_5">
         <bpmn2:incoming>SequenceFlow_14</bpmn2:incoming>
         <bpmn2:terminateEventDefinition id="_TerminateEventDefinition_34" />
       </bpmn2:endEvent>
-      <bpmn2:scriptTask id="sendErrorResponse" name="Send Error Response" scriptFormat="groovy">
+      <bpmn2:serviceTask id="sendErrorResponse" name="Send Error Response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateVnfInfra$SendErrorResponse">
         <bpmn2:incoming>SequenceFlow_12</bpmn2:incoming>
         <bpmn2:outgoing>SequenceFlow_15</bpmn2:outgoing>
-        <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-CreateVnfInfra createVnf = new CreateVnfInfra()
-createVnf.sendErrorResponse(execution)]]></bpmn2:script>
-      </bpmn2:scriptTask>
+      </bpmn2:serviceTask>
       <bpmn2:sequenceFlow id="SequenceFlow_15" name="" sourceRef="sendErrorResponse" targetRef="processError" />
       <bpmn2:startEvent id="StartEvent_3">
         <bpmn2:outgoing>SequenceFlow_12</bpmn2:outgoing>
@@ -97,13 +84,10 @@ createVnf.sendErrorResponse(execution)]]></bpmn2:script>
       </bpmn2:startEvent>
       <bpmn2:sequenceFlow id="SequenceFlow_12" name="" sourceRef="StartEvent_3" targetRef="sendErrorResponse" />
     </bpmn2:subProcess>
-    <bpmn2:scriptTask id="postProcess" name="Prepare Completion Handler" scriptFormat="groovy">
+    <bpmn2:serviceTask id="postProcess" name="Prepare Completion Handler" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateVnfInfra$PrepareCompletionHandlerRequest">
       <bpmn2:incoming>SequenceFlow_01mjjk3</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_16</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-CreateVnfInfra createVnf = new CreateVnfInfra()
-createVnf.prepareCompletionHandlerRequest(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_16" name="" sourceRef="postProcess" targetRef="callCompletionHandler" />
     <bpmn2:endEvent id="EndEvent_3">
       <bpmn2:incoming>SequenceFlow_17</bpmn2:incoming>
@@ -121,30 +105,21 @@ createVnf.prepareCompletionHandlerRequest(execution)]]></bpmn2:script>
     </bpmn2:callActivity>
     <bpmn2:sequenceFlow id="SequenceFlow_17" name="" sourceRef="callCompletionHandler" targetRef="EndEvent_3" />
     <bpmn2:sequenceFlow id="SequenceFlow_0ed0uiq" sourceRef="QueryCatalogDB" targetRef="CreateVNF" />
-    <bpmn2:scriptTask id="QueryCatalogDB" name="Query Catalog DB" scriptFormat="groovy">
+    <bpmn2:serviceTask id="QueryCatalogDB" name="Query Catalog DB" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateVnfInfra$QueryCatalogDB">
       <bpmn2:incoming>SequenceFlow_3</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_0ed0uiq</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-CreateVnfInfra createVnf = new CreateVnfInfra()
-createVnf.queryCatalogDB(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_0w0m5fr" sourceRef="CreateVNF" targetRef="Task_1gmhhag" />
     <bpmn2:sequenceFlow id="SequenceFlow_0s4i7px" sourceRef="Task_1gmhhag" targetRef="Task_1307onz" />
     <bpmn2:sequenceFlow id="SequenceFlow_01mjjk3" sourceRef="Task_1307onz" targetRef="postProcess" />
-    <bpmn2:scriptTask id="Task_1gmhhag" name="Create Platform" scriptFormat="groovy">
+    <bpmn2:serviceTask id="Task_1gmhhag" name="Create Platform" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateVnfInfra$CreatePlatform">
       <bpmn2:incoming>SequenceFlow_0w0m5fr</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_0s4i7px</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-CreateVnfInfra createVnf = new CreateVnfInfra()
-createVnf.createPlatform(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
-    <bpmn2:scriptTask id="Task_1307onz" name="Create Line-of-Business" scriptFormat="groovy">
+    </bpmn2:serviceTask>
+    <bpmn2:serviceTask id="Task_1307onz" name="Create Line-of-Business" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateVnfInfra$CreateLineOfBusiness">
       <bpmn2:incoming>SequenceFlow_0s4i7px</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_01mjjk3</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-CreateVnfInfra createVnf = new CreateVnfInfra()
-createVnf.createLineOfBusiness(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
   </bpmn2:process>
   <bpmn2:error id="Error_1" name="Java Lang Exception" errorCode="java.lang.Exception" />
   <bpmn2:error id="Error_2" name="MSO Workflow Exception" errorCode="MSOWorkflowException" />
