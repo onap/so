@@ -70,13 +70,10 @@ deleteVnf.sendErrorResponse(execution)]]></bpmn2:script>
         <bpmn2:errorEventDefinition id="_ErrorEventDefinition_95" errorRef="Error_2" />
       </bpmn2:startEvent>
       <bpmn2:sequenceFlow id="SequenceFlow_18" name="" sourceRef="StartEvent_3" targetRef="processJavaException" />
-      <bpmn2:scriptTask id="processJavaException" name="Process Error" scriptFormat="groovy">
+      <bpmn2:serviceTask id="processJavaException" name="Process Error" camunda:class="org.onap.so.bpmn.common.scripts.WorkflowExceptionDelegates$ProcessJavaException">
         <bpmn2:incoming>SequenceFlow_18</bpmn2:incoming>
         <bpmn2:outgoing>SequenceFlow_19</bpmn2:outgoing>
-        <bpmn2:script><![CDATA[import org.onap.so.bpmn.common.scripts.*
-ExceptionUtil exceptionUtil = new ExceptionUtil()
-exceptionUtil.processJavaException(execution)]]></bpmn2:script>
-      </bpmn2:scriptTask>
+      </bpmn2:serviceTask>
       <bpmn2:sequenceFlow id="SequenceFlow_19" name="" sourceRef="processJavaException" targetRef="EndEvent_4" />
     </bpmn2:subProcess>
     <bpmn2:scriptTask id="postProcess" name="Prepare Completion Request" scriptFormat="groovy">

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_152rp63" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="3.4.1">
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_152rp63" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="3.4.1" xmlns:camunda="http://camunda.org/schema/1.0/bpmn">
   <bpmn:process id="DoCreateCommunicationService" name="DoCreateCommunicationService" isExecutable="true">
     <bpmn:startEvent id="StartEvent_1" name="start">
       <bpmn:outgoing>SequenceFlow_0r43nhn</bpmn:outgoing>
@@ -40,13 +40,10 @@ csi.createCommunicationService(execution)</bpmn:script>
       <bpmn:endEvent id="EndEvent_1xkvl7n">
         <bpmn:incoming>SequenceFlow_0ixyf17</bpmn:incoming>
       </bpmn:endEvent>
-      <bpmn:scriptTask id="ScriptTask_15u2oe2" name="Process Error" scriptFormat="groovy">
+      <bpmn:serviceTask id="ScriptTask_15u2oe2" name="Process Error" camunda:class="org.onap.so.bpmn.common.scripts.WorkflowExceptionDelegates$ProcessJavaException">
         <bpmn:incoming>SequenceFlow_1jckdn4</bpmn:incoming>
         <bpmn:outgoing>SequenceFlow_0ixyf17</bpmn:outgoing>
-        <bpmn:script>import org.onap.so.bpmn.common.scripts.*
-ExceptionUtil exceptionUtil = new ExceptionUtil()
-exceptionUtil.processJavaException(execution)</bpmn:script>
-      </bpmn:scriptTask>
+      </bpmn:serviceTask>
       <bpmn:sequenceFlow id="SequenceFlow_0ixyf17" sourceRef="ScriptTask_15u2oe2" targetRef="EndEvent_1xkvl7n" />
       <bpmn:sequenceFlow id="SequenceFlow_1jckdn4" sourceRef="StartEvent_06faevu" targetRef="ScriptTask_15u2oe2" />
     </bpmn:subProcess>

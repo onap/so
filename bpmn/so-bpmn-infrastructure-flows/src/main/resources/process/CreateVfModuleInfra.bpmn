@@ -191,13 +191,10 @@ createVfModule.preProcessRequest(execution)]]></bpmn2:script>
     </bpmn2:scriptTask>
     <bpmn2:sequenceFlow id="SequenceFlow_3" name="" sourceRef="PreProcessRequest" targetRef="SendResponse" />
     <bpmn2:subProcess id="SubProcess_0pgv3l6" name="Java Exception Handling Sub Process" triggeredByEvent="true">
-      <bpmn2:scriptTask id="ProcessError" name="Process Error" scriptFormat="groovy">
+      <bpmn2:serviceTask id="ProcessError" name="Process Error" camunda:class="org.onap.so.bpmn.common.scripts.WorkflowExceptionDelegates$ProcessJavaException">
         <bpmn2:incoming>SequenceFlow_1qvgrvq</bpmn2:incoming>
         <bpmn2:outgoing>SequenceFlow_1jqizzo</bpmn2:outgoing>
-        <bpmn2:script><![CDATA[import org.onap.so.bpmn.common.scripts.*
-ExceptionUtil exceptionUtil = new ExceptionUtil()
-exceptionUtil.processJavaException(execution)]]></bpmn2:script>
-      </bpmn2:scriptTask>
+      </bpmn2:serviceTask>
       <bpmn2:endEvent id="EndEvent_0100eju">
         <bpmn2:incoming>SequenceFlow_1jqizzo</bpmn2:incoming>
       </bpmn2:endEvent>

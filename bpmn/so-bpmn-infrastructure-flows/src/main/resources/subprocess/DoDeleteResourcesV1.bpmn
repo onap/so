@@ -47,13 +47,10 @@ ddr.parseNextResource(execution)]]></bpmn:script>
       <bpmn:endEvent id="EndEvent_0gh3mcj">
         <bpmn:incoming>SequenceFlow_117fiux</bpmn:incoming>
       </bpmn:endEvent>
-      <bpmn:scriptTask id="ScriptTask_0plexin" name="Log / Print Unexpected Error" scriptFormat="groovy">
+      <bpmn:serviceTask id="ScriptTask_0plexin" name="Log / Print Unexpected Error" camunda:class="org.onap.so.bpmn.common.scripts.WorkflowExceptionDelegates$ProcessJavaException">
         <bpmn:incoming>SequenceFlow_0rkycoj</bpmn:incoming>
         <bpmn:outgoing>SequenceFlow_117fiux</bpmn:outgoing>
-        <bpmn:script><![CDATA[import org.onap.so.bpmn.common.scripts.*
-ExceptionUtil ex = new ExceptionUtil()
-ex.processJavaException(execution)]]></bpmn:script>
-      </bpmn:scriptTask>
+      </bpmn:serviceTask>
       <bpmn:sequenceFlow id="SequenceFlow_0rkycoj" name="" sourceRef="StartEvent_1cjikl5" targetRef="ScriptTask_0plexin" />
       <bpmn:sequenceFlow id="SequenceFlow_117fiux" name="" sourceRef="ScriptTask_0plexin" targetRef="EndEvent_0gh3mcj" />
     </bpmn:subProcess>

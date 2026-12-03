@@ -124,13 +124,10 @@ allocateNssi.updateRelationship(execution)</bpmn:script>
       <bpmn:endEvent id="Event_1kmtbm7">
         <bpmn:incoming>Flow_0luurk9</bpmn:incoming>
       </bpmn:endEvent>
-      <bpmn:scriptTask id="Activity_1ov9qpp" name="Handle Unexpected Error" scriptFormat="groovy">
+      <bpmn:serviceTask id="Activity_1ov9qpp" name="Handle Unexpected Error" camunda:class="org.onap.so.bpmn.common.scripts.WorkflowExceptionDelegates$ProcessJavaException">
         <bpmn:incoming>Flow_07lojd9</bpmn:incoming>
         <bpmn:outgoing>Flow_0luurk9</bpmn:outgoing>
-        <bpmn:script>import org.onap.so.bpmn.common.scripts.*
-ExceptionUtil ex = new ExceptionUtil()
-ex.processJavaException(execution)</bpmn:script>
-      </bpmn:scriptTask>
+      </bpmn:serviceTask>
       <bpmn:scriptTask id="Activity_016j574" name="Prepare Resource Operation Status Update" scriptFormat="groovy">
         <bpmn:incoming>Flow_022y6dc</bpmn:incoming>
         <bpmn:outgoing>Flow_0g444ik</bpmn:outgoing>

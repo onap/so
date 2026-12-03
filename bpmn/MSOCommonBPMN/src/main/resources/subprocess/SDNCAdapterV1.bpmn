@@ -237,13 +237,10 @@ sdnc.assignError(execution)]]></bpmn2:script>
       </bpmn2:endEvent>
       <bpmn2:sequenceFlow id="SequenceFlow_1cnxq0j" sourceRef="StartEvent_10rxj2o" targetRef="Task_1damf23" />
       <bpmn2:sequenceFlow id="SequenceFlow_1j9sip1" sourceRef="Task_1damf23" targetRef="EndEvent_0tzire9" />
-      <bpmn2:scriptTask id="Task_1damf23" name="Process Error" scriptFormat="groovy">
+      <bpmn2:serviceTask id="Task_1damf23" name="Process Error" camunda:class="org.onap.so.bpmn.common.scripts.WorkflowExceptionDelegates$ProcessJavaException">
         <bpmn2:incoming>SequenceFlow_1cnxq0j</bpmn2:incoming>
         <bpmn2:outgoing>SequenceFlow_1j9sip1</bpmn2:outgoing>
-        <bpmn2:script><![CDATA[import org.onap.so.bpmn.common.scripts.*
-ExceptionUtil ex = new ExceptionUtil()
-ex.processJavaException(execution)]]></bpmn2:script>
-      </bpmn2:scriptTask>
+      </bpmn2:serviceTask>
     </bpmn2:subProcess>
   </bpmn2:process>
   <bpmn2:message id="Message_1" name="sdncAdapterWorkflowRequest" />

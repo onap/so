@@ -196,13 +196,10 @@ activator.prepareUpdateJobStatus(execution,"processing","40","AN NF NSSI activat
       <bpmn:endEvent id="Event_1n2qjvx">
         <bpmn:incoming>Flow_0y0r82m</bpmn:incoming>
       </bpmn:endEvent>
-      <bpmn:scriptTask id="Activity_1eedm9e" name="Handle Unexpected Error" scriptFormat="groovy">
+      <bpmn:serviceTask id="Activity_1eedm9e" name="Handle Unexpected Error" camunda:class="org.onap.so.bpmn.common.scripts.WorkflowExceptionDelegates$ProcessJavaException">
         <bpmn:incoming>Flow_1bqk5yt</bpmn:incoming>
         <bpmn:outgoing>Flow_0y0r82m</bpmn:outgoing>
-        <bpmn:script>import org.onap.so.bpmn.common.scripts.*
-ExceptionUtil ex = new ExceptionUtil()
-ex.processJavaException(execution)</bpmn:script>
-      </bpmn:scriptTask>
+      </bpmn:serviceTask>
       <bpmn:serviceTask id="Activity_1szd5yp" name="Update Resource Operation Status">
         <bpmn:extensionElements>
           <camunda:connector>
@@ -238,13 +235,10 @@ activator.prepareUpdateJobStatus(execution,"failed","0","AN NSSI activation Fail
       <bpmn:sequenceFlow id="Flow_1bqk5yt" sourceRef="Activity_1szd5yp" targetRef="Activity_1eedm9e" />
     </bpmn:subProcess>
     <bpmn:subProcess id="Activity_0hioign" name="Sub-process for FalloutHandler and Rollback" triggeredByEvent="true">
-      <bpmn:scriptTask id="Activity_1f3cipf" name="Handle Unexpected Error" scriptFormat="groovy">
+      <bpmn:serviceTask id="Activity_1f3cipf" name="Handle Unexpected Error" camunda:class="org.onap.so.bpmn.common.scripts.WorkflowExceptionDelegates$ProcessJavaException">
         <bpmn:incoming>Flow_0cvs8zk</bpmn:incoming>
         <bpmn:outgoing>Flow_01jdnrt</bpmn:outgoing>
-        <bpmn:script>import org.onap.so.bpmn.common.scripts.*
-ExceptionUtil ex = new ExceptionUtil()
-ex.processJavaException(execution)</bpmn:script>
-      </bpmn:scriptTask>
+      </bpmn:serviceTask>
       <bpmn:endEvent id="Event_18qzt1n">
         <bpmn:incoming>Flow_01jdnrt</bpmn:incoming>
       </bpmn:endEvent>

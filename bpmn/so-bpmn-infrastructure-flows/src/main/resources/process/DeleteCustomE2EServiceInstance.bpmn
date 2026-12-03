@@ -5,13 +5,10 @@
       <bpmn:outgoing>SequenceFlow_1wxumid</bpmn:outgoing>
     </bpmn:startEvent>
     <bpmn:subProcess id="SubProcess_0amn8vu" name="Sub-process for UnexpectedErrors" triggeredByEvent="true">
-      <bpmn:scriptTask id="ScriptTask_1c6ogpt" name="Handle Unexpected Error" scriptFormat="groovy">
+      <bpmn:serviceTask id="ScriptTask_1c6ogpt" name="Handle Unexpected Error" camunda:class="org.onap.so.bpmn.common.scripts.WorkflowExceptionDelegates$ProcessJavaException">
         <bpmn:incoming>SequenceFlow_0guajy5</bpmn:incoming>
         <bpmn:outgoing>SequenceFlow_0dbt753</bpmn:outgoing>
-        <bpmn:script><![CDATA[import org.onap.so.bpmn.common.scripts.*
-ExceptionUtil ex = new ExceptionUtil()
-ex.processJavaException(execution)]]></bpmn:script>
-      </bpmn:scriptTask>
+      </bpmn:serviceTask>
       <bpmn:startEvent id="StartEvent_121296y">
         <bpmn:outgoing>SequenceFlow_0guajy5</bpmn:outgoing>
         <bpmn:errorEventDefinition />

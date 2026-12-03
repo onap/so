@@ -339,13 +339,10 @@ nss.deleteAnSliceProfile(execution)</bpmn:script>
       <bpmn:endEvent id="Event_1hq0k3q">
         <bpmn:incoming>Flow_07c6g27</bpmn:incoming>
       </bpmn:endEvent>
-      <bpmn:scriptTask id="Activity_1awhkox" name="Handle Unexpected Error" scriptFormat="groovy">
+      <bpmn:serviceTask id="Activity_1awhkox" name="Handle Unexpected Error" camunda:class="org.onap.so.bpmn.common.scripts.WorkflowExceptionDelegates$ProcessJavaException">
         <bpmn:incoming>Flow_0dafrg8</bpmn:incoming>
         <bpmn:outgoing>Flow_07c6g27</bpmn:outgoing>
-        <bpmn:script>import org.onap.so.bpmn.common.scripts.*
-ExceptionUtil ex = new ExceptionUtil()
-ex.processJavaException(execution)</bpmn:script>
-      </bpmn:scriptTask>
+      </bpmn:serviceTask>
       <bpmn:scriptTask id="Activity_16up0r1" name="Prepare Resource Operation Status Update" scriptFormat="groovy">
         <bpmn:incoming>Flow_0yj2tlu</bpmn:incoming>
         <bpmn:outgoing>Flow_0jar916</bpmn:outgoing>

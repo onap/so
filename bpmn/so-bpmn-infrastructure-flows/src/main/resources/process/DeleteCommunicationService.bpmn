@@ -200,13 +200,10 @@ dcs.preFailedOperationStatus(execution)</bpmn:script>
         <bpmn:incoming>SequenceFlow_073yxs4</bpmn:incoming>
       </bpmn:endEvent>
       <bpmn:sequenceFlow id="SequenceFlow_073yxs4" sourceRef="Task_01va9ms" targetRef="EndEvent_052gdjz" />
-      <bpmn:scriptTask id="Task_01va9ms" name="Handle Unexpected Error" scriptFormat="groovy">
+      <bpmn:serviceTask id="Task_01va9ms" name="Handle Unexpected Error" camunda:class="org.onap.so.bpmn.common.scripts.WorkflowExceptionDelegates$ProcessJavaException">
         <bpmn:incoming>SequenceFlow_0mifi3x</bpmn:incoming>
         <bpmn:outgoing>SequenceFlow_073yxs4</bpmn:outgoing>
-        <bpmn:script>import org.onap.so.bpmn.common.scripts.*
-ExceptionUtil ex = new ExceptionUtil()
-ex.processJavaException(execution)</bpmn:script>
-      </bpmn:scriptTask>
+      </bpmn:serviceTask>
     </bpmn:subProcess>
     <bpmn:exclusiveGateway id="ExclusiveGateway_1lyw619" name="Is NSMF timeout？" default="SequenceFlow_0s7s7zk">
       <bpmn:incoming>SequenceFlow_0xipbpr</bpmn:incoming>
