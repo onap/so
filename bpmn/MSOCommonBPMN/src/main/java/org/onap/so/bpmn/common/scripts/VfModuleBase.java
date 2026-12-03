@@ -24,7 +24,6 @@
 
 package org.onap.so.bpmn.common.scripts;
 
-import groovy.util.XmlParser;
 import java.io.IOException;
 import java.io.StringReader;
 import java.util.HashMap;
@@ -52,41 +51,21 @@ public abstract class VfModuleBase extends AbstractServiceTaskProcessor {
 
     private static final List<String> RESOURCE_IDENTITIES =
             List.of("vnf_id", "vnf_name", "vf_module_id", "vf_module_name");
-    protected XmlParser xmlParser;
-
-    /**
-     * Retains the XML parser for compatibility with the legacy node lookup API.
-     */
-    protected XmlParser getXmlParser() {
-        if (xmlParser == null) {
-            try {
-                xmlParser = new XmlParser();
-            } catch (ParserConfigurationException | SAXException e) {
-                throw new IllegalStateException(e);
-            }
-        }
-        return xmlParser;
-    }
 
     protected VfModule findVfModule(String genericVnf, String vfModuleId) {
-        try {
-            groovy.util.Node vnf = getXmlParser().parseText(genericVnf);
-            groovy.util.Node modules = utils.getChildNode(vnf, "vf-modules");
-            if (modules == null) {
-                return null;
-            }
-            groovy.util.NodeList candidates = utils.getIdenticalChildren(modules, "vf-module");
-            for (Object candidate : candidates) {
-                groovy.util.Node module = (groovy.util.Node) candidate;
-                groovy.util.Node id = utils.getChildNode(module, "vf-module-id");
-                if (id != null && id.text().equals(vfModuleId)) {
-                    return new VfModule(module, candidates.size() == 1);
-                }
-            }
+        Element vnf = MsoUtils.parse(genericVnf);
+        Element modules = utils.getChildNode(vnf, "vf-modules");
+        if (modules == null) {
             return null;
-        } catch (IOException | SAXException e) {
-            throw new IllegalArgumentException(e.getMessage(), e);
         }
+        List<Element> candidates = utils.getIdenticalChildren(modules, "vf-module");
+        for (Element module : candidates) {
+            Element id = utils.getChildNode(module, "vf-module-id");
+            if (id != null && MsoUtils.text(id).equals(vfModuleId)) {
+                return new VfModule(module, candidates.size() == 1);
+            }
+        }
+        return null;
     }
 
     protected String transformNetworkParamsToVnfNetworks(String paramsRootXml) {

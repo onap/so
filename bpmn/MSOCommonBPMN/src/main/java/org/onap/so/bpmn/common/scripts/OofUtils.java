@@ -31,15 +31,13 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import groovy.lang.MissingPropertyException;
 import jakarta.ws.rs.core.UriBuilder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.camunda.bpm.engine.delegate.DelegateExecution;
-import org.codehaus.groovy.runtime.InvokerHelper;
-import org.codehaus.groovy.runtime.typehandling.DefaultTypeTransformation;
+import org.apache.commons.lang3.reflect.MethodUtils;
 import org.onap.so.beans.nsmf.oof.NsiReqBody;
 import org.onap.so.beans.nsmf.oof.NssiReqBody;
 import org.onap.so.beans.nsmf.oof.RequestInfo;
@@ -109,8 +107,8 @@ public class OofUtils {
         logger.debug("mso.oof.callbackEndpoint is: {}", callbackEndpoint);
         try {
             // Callers can supply a processor with a callback factory outside the base processor API.
-            Object callbackUrl = InvokerHelper.invokeMethod(utils, "createHomingCallbackURL",
-                    new Object[] {callbackEndpoint, "oofResponse", requestId});
+            Object callbackUrl = MethodUtils.invokeMethod(utils, true, "createHomingCallbackURL", callbackEndpoint,
+                    "oofResponse", requestId);
             logger.debug("callbackUrl is: {}", callbackUrl);
             logger.debug("transactionId is: {}", requestId);
 
@@ -270,7 +268,7 @@ public class OofUtils {
             ArrayList<?> requiredCandidates) {
         if (existingCandidates != null || excludedCandidates != null || requiredCandidates != null) {
             // The original method attempted to assign an undeclared builder property for every non-null list.
-            throw new MissingPropertyException("sb", OofUtils.class);
+            throw new IllegalStateException("No such property: sb for class: " + OofUtils.class.getName());
         }
         return "";
     }
@@ -328,8 +326,7 @@ public class OofUtils {
         JsonObject json = new JsonObject();
         json.add("requestInfo", requestInfo);
         json.add("NSSTInfo", nsstInfo);
-        json.add("sliceProfile", (JsonObject) DefaultTypeTransformation
-                .castToType(JsonParser.parseString(profileJson(profileInfo)), JsonObject.class));
+        json.add("sliceProfile", JsonParser.parseString(profileJson(profileInfo)).getAsJsonObject());
         return json.toString();
     }
 

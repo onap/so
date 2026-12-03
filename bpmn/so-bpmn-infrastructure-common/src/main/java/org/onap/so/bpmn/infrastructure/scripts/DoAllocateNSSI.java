@@ -4,6 +4,8 @@
  * ================================================================================
  * Copyright (C) 2020 Wipro Limited.
  * ================================================================================
+ * Modifications Copyright (C) 2026 Deutsche Telekom AG.
+ * ================================================================================
  * Licensed under the Apache License, Version 2.0 (the "License")
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -27,7 +29,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.camunda.bpm.engine.ProcessEngineException;
 import org.camunda.bpm.engine.delegate.DelegateExecution;
 import org.camunda.bpm.engine.delegate.JavaDelegate;
-import org.codehaus.groovy.runtime.typehandling.DefaultTypeTransformation;
 import org.onap.so.beans.nsmf.EsrInfo;
 import org.onap.so.beans.nsmf.JobStatusResponse;
 import org.onap.so.beans.nsmf.NssiResponse;
@@ -38,6 +39,7 @@ import org.onap.so.beans.nsmf.SliceProfileAdapter;
 import org.onap.so.beans.nsmf.SliceTaskInfo;
 import org.onap.so.beans.nsmf.SliceTaskParamsAdapter;
 import org.onap.so.beans.nsmf.oof.SubnetType;
+import org.onap.so.bpmn.common.scripts.WorkflowVariables;
 import org.onap.so.bpmn.common.scripts.AbstractServiceTaskProcessor;
 import org.onap.so.bpmn.common.scripts.ExceptionUtil;
 import org.onap.so.bpmn.common.scripts.NssmfAdapterUtils;
@@ -76,7 +78,7 @@ public class DoAllocateNSSI extends AbstractServiceTaskProcessor {
         NssmfAdapterNBIRequest request = (NssmfAdapterNBIRequest) execution.getVariable("nbiRequest");
         execution.setVariable("currentCycle", 0);
         // Older Groovy definitions may supply truthy values as text.
-        boolean hasNsi = DefaultTypeTransformation.castToBoolean(execution.getVariable("isNSIOptionAvailable"));
+        boolean hasNsi = WorkflowVariables.isTruthy(execution.getVariable("isNSIOptionAvailable"));
         ServiceInfo service = request.getServiceInfo();
         service.setActionType(hasNsi && StringUtils.isNotBlank(service.getNssiId()) ? "modify" : "allocate");
         execution.setVariable("nbiRequest", request);
