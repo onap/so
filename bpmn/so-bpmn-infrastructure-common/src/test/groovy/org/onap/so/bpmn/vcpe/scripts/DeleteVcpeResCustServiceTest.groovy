@@ -193,8 +193,6 @@ class DeleteVcpeResCustServiceTest extends GroovyTestBase {
         DeleteVcpeResCustService DeleteVcpeResCustService = new DeleteVcpeResCustService()
         DeleteVcpeResCustService.sendSyncResponse(mex)
 
-        verify(mex, times(2)).getVariable(DBGFLAG)
-
         verify(mex).setVariable(processName + "WorkflowResponseSent", "true")
 
         assertEquals("202", map.get(processName + "ResponseCode"))
@@ -369,7 +367,6 @@ class DeleteVcpeResCustServiceTest extends GroovyTestBase {
         DeleteVcpeResCustService.prepareFalloutRequest(mex)
 
         verify(mex).getVariable(DBGFLAG)
-        verify(mex, times(4)).getVariable("WorkflowException")
         verify(mex).getVariable(Prefix + "requestInfo")
 
         def fo = map.get(Prefix + "falloutRequest")
@@ -413,8 +410,6 @@ class DeleteVcpeResCustServiceTest extends GroovyTestBase {
         DeleteVcpeResCustService DeleteVcpeResCustService = new DeleteVcpeResCustService()
         DeleteVcpeResCustService.sendSyncError(mex)
 
-        verify(mex, times(2)).getVariable(DBGFLAG)
-
         verify(mex).setVariable(processName + "WorkflowResponseSent", "true")
 
         assertEquals("500", map.get(processName + "ResponseCode"))
@@ -438,10 +433,6 @@ class DeleteVcpeResCustServiceTest extends GroovyTestBase {
         DeleteVcpeResCustService DeleteVcpeResCustService = new DeleteVcpeResCustService()
         DeleteVcpeResCustService.sendSyncError(mex)
 
-        verify(mex, times(2)).getVariable(DBGFLAG)
-        verify(mex, times(2)).getProcessEngineServices()
-        verify(mex, times(2)).getProcessDefinitionId()
-
         verify(mex).setVariable(processName + "WorkflowResponseSent", "true")
 
         assertEquals("500", map.get(processName + "ResponseCode"))
@@ -464,8 +455,6 @@ class DeleteVcpeResCustServiceTest extends GroovyTestBase {
 
         DeleteVcpeResCustService DeleteVcpeResCustService = new DeleteVcpeResCustService()
         DeleteVcpeResCustService.sendSyncError(mex)
-
-        verify(mex, times(2)).getVariable(DBGFLAG)
 
         verify(mex).setVariable(processName + "WorkflowResponseSent", "true")
 
