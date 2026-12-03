@@ -22,22 +22,16 @@
     <bpmn:endEvent id="EndEvent_05h01gx" name="End">
       <bpmn:incoming>Flow_0ca4l8d</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:scriptTask id="ScriptTask_1ssh2l9" name="Prepare Update Resource Oper Status((finish)" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_1ssh2l9" name="Prepare Update Resource Oper Status((finish)" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCloudLeasedLineDelete$PrepareUpdateJobStatus">
       <bpmn:incoming>SequenceFlow_1jygjln</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1qv8qw1</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def runScript = new DoCloudLeasedLineDelete()
-runScript.prepareUpdateJobStatus(execution,"FINISHED","100","Deleted CLL successfully")</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_03s744c" sourceRef="StartEvent_1nbljfd" targetRef="ScriptTask_1tc44ge" />
     <bpmn:sequenceFlow id="SequenceFlow_1qv8qw1" sourceRef="ScriptTask_1ssh2l9" targetRef="Activity_0rgeefb" />
-    <bpmn:scriptTask id="Activity_1tw8eyy" name="PreProcess SDNC Delete CLL Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_1tw8eyy" name="PreProcess SDNC Delete CLL Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCloudLeasedLineDelete$PreprocessSdncDeleteCllRequest">
       <bpmn:incoming>Flow_0sj0mtu</bpmn:incoming>
       <bpmn:outgoing>Flow_0cpctye</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def runScript = new DoCloudLeasedLineDelete()
-runScript.preprocessSdncDeleteCllRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_0cpctye" sourceRef="Activity_1tw8eyy" targetRef="Activity_0p20esb" />
     <bpmn:callActivity id="Activity_0p20esb" name="Call SDNC Adapter: Delete CLL" calledElement="sdncAdapter">
       <bpmn:extensionElements>
@@ -53,32 +47,20 @@ runScript.preprocessSdncDeleteCllRequest(execution)</bpmn:script>
       <bpmn:outgoing>Flow_0fuabjs</bpmn:outgoing>
     </bpmn:callActivity>
     <bpmn:sequenceFlow id="Flow_0fuabjs" sourceRef="Activity_0p20esb" targetRef="Activity_0phv8e5" />
-    <bpmn:scriptTask id="Activity_0phv8e5" name="Postprocess SDNC Delete CLL  Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_0phv8e5" name="Postprocess SDNC Delete CLL  Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCloudLeasedLineDelete$ValidateSDNCResponse">
       <bpmn:incoming>Flow_0fuabjs</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1jdb2oq</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-
-String response = execution.getVariable("CLL_SDNCAdapterResponse")
-
-def runScript = new DoCloudLeasedLineDelete()
-runScript.validateSDNCResponse(execution, response, "deallocate")</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Activity_013rjwc" name="Delete Service Instance (CLL) in AAI" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Activity_013rjwc" name="Delete Service Instance (CLL) in AAI" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCloudLeasedLineDelete$DeleteServiceInstance">
       <bpmn:incoming>SequenceFlow_1jdb2oq</bpmn:incoming>
       <bpmn:incoming>Flow_0dirb5b</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1jygjln</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def runScript = new DoCloudLeasedLineDelete()
-runScript.deleteServiceInstance(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_1jdb2oq" sourceRef="Activity_0phv8e5" targetRef="Activity_013rjwc" />
-    <bpmn:scriptTask id="ScriptTask_1tc44ge" name="PreProcess Incoming Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_1tc44ge" name="PreProcess Incoming Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCloudLeasedLineDelete$PreProcessRequest">
       <bpmn:incoming>SequenceFlow_03s744c</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_07e12rt</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def runScript = new DoCloudLeasedLineDelete()
-runScript.preProcessRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_07e12rt" sourceRef="ScriptTask_1tc44ge" targetRef="Gateway_1spi9lo" />
     <bpmn:sequenceFlow id="SequenceFlow_1jygjln" sourceRef="Activity_013rjwc" targetRef="ScriptTask_1ssh2l9" />
     <bpmn:serviceTask id="Activity_0rgeefb" name="Update Resource Operation Status">
