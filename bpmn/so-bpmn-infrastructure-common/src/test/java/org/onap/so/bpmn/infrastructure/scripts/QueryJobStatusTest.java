@@ -22,21 +22,29 @@ package org.onap.so.bpmn.infrastructure.scripts;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.same;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import java.util.HashMap;
 import java.util.Map;
 import org.camunda.bpm.engine.delegate.BpmnError;
 import org.camunda.bpm.engine.delegate.DelegateExecution;
+import org.codehaus.groovy.runtime.GStringImpl;
+import org.codehaus.groovy.runtime.InvokerHelper;
 import org.json.JSONObject;
 import org.junit.Before;
 import org.junit.Test;
+import org.onap.so.bpmn.common.scripts.ExceptionUtil;
 import org.onap.so.bpmn.core.WorkflowException;
+import org.onap.so.bpmn.core.json.JsonUtils;
 
 public class QueryJobStatusTest {
     private final QueryJobStatus script = new QueryJobStatus();
@@ -86,6 +94,18 @@ public class QueryJobStatusTest {
     }
 
     @Test
+    public void legacyInterpolatedJsonIsAccepted() {
+        variables.put("esrInfo", new GStringImpl(new Object[] {false}, new String[] {"{\"enabled\":", "}"}));
+        variables.put("serviceInfo", new GStringImpl(new Object[] {0}, new String[] {"{\"count\":", "}"}));
+
+        script.preProcessRequest(execution);
+
+        JSONObject request = new JSONObject((String) variables.get("NSSMF_AdapterRequest"));
+        assertFalse(request.getJSONObject("esrInfo").getBoolean("enabled"));
+        assertEquals(0, request.getJSONObject("serviceInfo").getInt("count"));
+    }
+
+    @Test
     public void literalNullInputIsStoredAsNullAndSentAsJsonNull() {
         variables.put("esrInfo", "null");
         variables.put("serviceInfo", "null");
@@ -119,6 +139,20 @@ public class QueryJobStatusTest {
             variables.put("esrInfo", "{\"name\":\"Grüße\",\"enabled\":false}");
             variables.put("serviceInfo", "{\"count\":0,\"items\":[1,2],\"optional\":null}");
         }
+    }
+
+    @Test
+    public void legacyGroovyCallersCanCustomizeProcessorProperties() {
+        ExceptionUtil handler = mock(ExceptionUtil.class);
+        JsonUtils jsonUtil = new JsonUtils();
+        InvokerHelper.setProperty(script, "exceptionUtil", handler);
+        InvokerHelper.setProperty(script, "jsonUtil", jsonUtil);
+        assertSame(jsonUtil, InvokerHelper.getProperty(script, "jsonUtil"));
+        variables.put("esrInfo", "not-json");
+
+        script.preProcessRequest(execution);
+
+        verify(handler).buildAndThrowWorkflowException(same(execution), eq(7000), anyString());
     }
 
     @Test
