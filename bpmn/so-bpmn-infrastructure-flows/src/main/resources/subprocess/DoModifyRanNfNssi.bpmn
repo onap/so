@@ -4,22 +4,16 @@
     <bpmn:startEvent id="StartEvent_1">
       <bpmn:outgoing>Flow_0f9s9j7</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:scriptTask id="Activity_0bbh5uy" name="preprocess request" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_0bbh5uy" name="preprocess request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyRanNfNssi$PreProcessRequest">
       <bpmn:incoming>Flow_0f9s9j7</bpmn:incoming>
       <bpmn:outgoing>Flow_1kdh0gl</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new DoModifyRanNfNssi()
-nss.preProcessRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_0f9s9j7" sourceRef="StartEvent_1" targetRef="Activity_0bbh5uy" />
     <bpmn:sequenceFlow id="Flow_1kdh0gl" sourceRef="Activity_0bbh5uy" targetRef="Activity_1rs1l5c" />
-    <bpmn:scriptTask id="Activity_1rs1l5c" name="prepare SDNR request" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_1rs1l5c" name="prepare SDNR request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyRanNfNssi$CreateSdnrRequest">
       <bpmn:incoming>Flow_1kdh0gl</bpmn:incoming>
       <bpmn:outgoing>Flow_0n0zzp4</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new DoModifyRanNfNssi()
-nss.createSdnrRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:callActivity id="Activity_1jpoqws" name="call sdnr for RAN NF NSSI creation" calledElement="DoHandleSdnrDmaapRequest">
       <bpmn:extensionElements>
         <camunda:in source="createNSSI_sdnrRequest" target="sdnrRequest" />
@@ -32,13 +26,10 @@ nss.createSdnrRequest(execution)</bpmn:script>
       <bpmn:incoming>Flow_0n0zzp4</bpmn:incoming>
       <bpmn:outgoing>Flow_1b0cez1</bpmn:outgoing>
     </bpmn:callActivity>
-    <bpmn:scriptTask id="Activity_03xcmka" name="process SDNR response" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_03xcmka" name="process SDNR response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyRanNfNssi$ProcessSdnrResponse">
       <bpmn:incoming>Flow_1b0cez1</bpmn:incoming>
       <bpmn:outgoing>Flow_1ngijid</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new DoModifyRanNfNssi()
-nss.processSdnrResponse(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_0n0zzp4" sourceRef="Activity_1rs1l5c" targetRef="Activity_1jpoqws" />
     <bpmn:sequenceFlow id="Flow_1b0cez1" sourceRef="Activity_1jpoqws" targetRef="Activity_03xcmka" />
     <bpmn:sequenceFlow id="Flow_1ngijid" sourceRef="Activity_03xcmka" targetRef="Event_086qr2t" />

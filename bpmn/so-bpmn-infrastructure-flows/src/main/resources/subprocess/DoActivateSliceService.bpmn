@@ -5,13 +5,10 @@
     <bpmn:startEvent id="StartEvent_0s4ou5u" name="Start">
       <bpmn:outgoing>SequenceFlow_13fdjwf</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:scriptTask id="ScriptTask_1774fcg" name="Preprocess Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_1774fcg" name="Preprocess Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoActivateSliceService$PreProcessRequest">
       <bpmn:incoming>SequenceFlow_13fdjwf</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1lh6vpe</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcso = new DoActivateSliceService()
-dcso.preProcessRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_13fdjwf" sourceRef="StartEvent_0s4ou5u" targetRef="ScriptTask_1774fcg" />
     <bpmn:callActivity id="CallActivity_1ba0boc" name="Call Decompose Service" calledElement="DecomposeService">
       <bpmn:extensionElements>
@@ -24,39 +21,27 @@ dcso.preProcessRequest(execution)</bpmn:script>
       <bpmn:incoming>SequenceFlow_1yqrli6</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0ru5d0h</bpmn:outgoing>
     </bpmn:callActivity>
-    <bpmn:scriptTask id="ScriptTask_0vhhyt1" name="processDecomposition" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_0vhhyt1" name="processDecomposition" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoActivateSliceService$ProcessDecomposition">
       <bpmn:incoming>SequenceFlow_0ru5d0h</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0so165e</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcso = new DoActivateSliceService()
-dcso.processDecomposition(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="ScriptTask_17x7ifp" name="SendCommandToNssmf" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ScriptTask_17x7ifp" name="SendCommandToNssmf" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoActivateSliceService$SendCreateRequestNSSMF">
       <bpmn:incoming>SequenceFlow_0so165e</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_05wxhwm</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcso = new DoActivateSliceService()
-dcso.sendCreateRequestNSSMF(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_0ru5d0h" sourceRef="CallActivity_1ba0boc" targetRef="ScriptTask_0vhhyt1" />
     <bpmn:sequenceFlow id="SequenceFlow_0so165e" sourceRef="ScriptTask_0vhhyt1" targetRef="ScriptTask_17x7ifp" />
     <bpmn:sequenceFlow id="SequenceFlow_1lh6vpe" sourceRef="ScriptTask_1774fcg" targetRef="Task_0sjhszu" />
     <bpmn:sequenceFlow id="SequenceFlow_1yqrli6" sourceRef="Task_0sjhszu" targetRef="CallActivity_1ba0boc" />
-    <bpmn:scriptTask id="Task_0sjhszu" name="Prepare Compose&#10;" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_0sjhszu" name="Prepare Compose&#10;" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoActivateSliceService$PrepareCompose">
       <bpmn:incoming>SequenceFlow_1lh6vpe</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1yqrli6</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcso = new DoActivateSliceService()
-dcso.prepareCompose(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="ScriptTask_00sf7s2" name="Query NSSI progress from adapter" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ScriptTask_00sf7s2" name="Query NSSI progress from adapter" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoActivateSliceService$QueryNSSIStatus">
       <bpmn:incoming>SequenceFlow_0oa5clt</bpmn:incoming>
       <bpmn:incoming>SequenceFlow_05wxhwm</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1herzai</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcso = new DoActivateSliceService()
-dcso.queryNSSIStatus(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:exclusiveGateway id="ExclusiveGateway_0z3hxio" name="Completed" default="SequenceFlow_0btrzm8">
       <bpmn:incoming>SequenceFlow_1herzai</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0btrzm8</bpmn:outgoing>
@@ -65,13 +50,10 @@ dcso.queryNSSIStatus(execution)</bpmn:script>
     <bpmn:endEvent id="EndEvent_1mivpop" name="end">
       <bpmn:incoming>SequenceFlow_1lvozh0</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:scriptTask id="ScriptTask_1lpgplr" name="Time delay" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_1lpgplr" name="Time delay" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoActivateSliceService$TimeDelay">
       <bpmn:incoming>SequenceFlow_0btrzm8</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0oa5clt</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcso = new DoActivateSliceService()
-dcso.timeDelay(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_0oa5clt" sourceRef="ScriptTask_1lpgplr" targetRef="ScriptTask_00sf7s2" />
     <bpmn:sequenceFlow id="SequenceFlow_1herzai" sourceRef="ScriptTask_00sf7s2" targetRef="ExclusiveGateway_0z3hxio" />
     <bpmn:sequenceFlow id="SequenceFlow_0btrzm8" name="false" sourceRef="ExclusiveGateway_0z3hxio" targetRef="ScriptTask_1lpgplr" />
@@ -87,13 +69,10 @@ dcso.timeDelay(execution)</bpmn:script>
       <bpmn:endEvent id="EndEvent_14z3xck">
         <bpmn:incoming>SequenceFlow_0aqapur</bpmn:incoming>
       </bpmn:endEvent>
-      <bpmn:scriptTask id="ScriptTask_1gitk4f" name="Send Error Response" scriptFormat="groovy">
+      <bpmn:serviceTask id="ScriptTask_1gitk4f" name="Send Error Response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoActivateSliceService$SendSyncError">
         <bpmn:incoming>SequenceFlow_0ca8iyv</bpmn:incoming>
         <bpmn:outgoing>SequenceFlow_0aqapur</bpmn:outgoing>
-        <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcso = new DoActivateSliceService()
-dcso.sendSyncError(execution)</bpmn:script>
-      </bpmn:scriptTask>
+      </bpmn:serviceTask>
       <bpmn:sequenceFlow id="SequenceFlow_0aqapur" sourceRef="ScriptTask_1gitk4f" targetRef="EndEvent_14z3xck" />
       <bpmn:sequenceFlow id="SequenceFlow_0ca8iyv" sourceRef="StartEvent_0g7e26e" targetRef="ScriptTask_1gitk4f" />
     </bpmn:subProcess>

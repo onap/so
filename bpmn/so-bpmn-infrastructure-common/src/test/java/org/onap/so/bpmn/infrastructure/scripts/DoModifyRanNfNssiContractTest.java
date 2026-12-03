@@ -172,7 +172,7 @@ public class DoModifyRanNfNssiContractTest {
             variables.put("additionalProperties", profile);
             script.preProcessRequest(execution);
             try (MockedStatic<UrnPropertiesReader> properties = callbackConfiguration()) {
-                assertThrows(Exception.class, () -> script.invokeMethod("createSdnrRequest", execution));
+                assertThrows(Exception.class, () -> script.createSdnrRequest(execution));
             }
             for (String name : Arrays.asList("createNSSI_sdnrRequest", "createNSSI_timeout", "createNSSI_correlator",
                     "createNSSI_messageType")) {
@@ -187,7 +187,7 @@ public class DoModifyRanNfNssiContractTest {
             JSONArray identifiers = new JSONArray().put("nf-2").put("nf-1");
             variables.put("SDNR_asyncCallbackResponse",
                     new JSONObject().put("status", status).put("nfIds", identifiers).toString());
-            script.invokeMethod("processSdnrResponse", execution);
+            script.processSdnrResponse(execution);
             assertEquals(status, variables.get("ranNfStatus"));
             assertTrue(variables.get("ranNfIdsJson") instanceof String);
             assertTrue(identifiers.similar(new JSONArray((String) variables.get("ranNfIdsJson"))));
@@ -199,7 +199,7 @@ public class DoModifyRanNfNssiContractTest {
     public void failedCallbacksRetainTheBusinessErrorAndCannotPublishSuccessfulIdentifiers() {
         variables.put("SDNR_asyncCallbackResponse", new JSONObject().put("status", "failed")
                 .put("reason", "\u96ea & <controller> rejected").put("nfIds", new JSONArray().put("nf-1")).toString());
-        BpmnError error = assertThrows(BpmnError.class, () -> script.invokeMethod("processSdnrResponse", execution));
+        BpmnError error = assertThrows(BpmnError.class, () -> script.processSdnrResponse(execution));
         assertError(error, 7000, "received failed status from SDNR \u96ea & <controller> rejected");
         assertFalse(variables.containsKey("ranNfIdsJson"));
         assertFalse(variables.containsKey("ranNfStatus"));
@@ -209,7 +209,7 @@ public class DoModifyRanNfNssiContractTest {
     public void nonSuccessCallbackStatusesCannotPublishIdentifiers() {
         variables.put("SDNR_asyncCallbackResponse",
                 "{\"status\":\"RUNNING\",\"reason\":\"not terminal\",\"nfIds\":[\"nf-1\"]}");
-        BpmnError error = assertThrows(BpmnError.class, () -> script.invokeMethod("processSdnrResponse", execution));
+        BpmnError error = assertThrows(BpmnError.class, () -> script.processSdnrResponse(execution));
         assertError(error, 7000, "received failed status from SDNR not terminal");
         assertFalse(variables.containsKey("ranNfIdsJson"));
         assertFalse(variables.containsKey("ranNfStatus"));
@@ -218,7 +218,7 @@ public class DoModifyRanNfNssiContractTest {
     @Test
     public void malformedCallbacksCannotPublishIdentifiers() {
         variables.put("SDNR_asyncCallbackResponse", "not-json");
-        assertThrows(Exception.class, () -> script.invokeMethod("processSdnrResponse", execution));
+        assertThrows(Exception.class, () -> script.processSdnrResponse(execution));
         assertFalse(variables.containsKey("ranNfIdsJson"));
         assertFalse(variables.containsKey("ranNfStatus"));
     }
@@ -226,7 +226,7 @@ public class DoModifyRanNfNssiContractTest {
     private JSONObject request() {
         script.preProcessRequest(execution);
         try (MockedStatic<UrnPropertiesReader> properties = callbackConfiguration()) {
-            script.invokeMethod("createSdnrRequest", execution);
+            script.createSdnrRequest(execution);
         }
         assertEquals("PT10M", variables.get("createNSSI_timeout"));
         assertEquals("request-1", variables.get("createNSSI_correlator"));

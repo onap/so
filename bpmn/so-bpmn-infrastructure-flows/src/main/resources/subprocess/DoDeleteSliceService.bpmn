@@ -7,27 +7,18 @@
     <bpmn:sequenceFlow id="SequenceFlow_0ep5het" sourceRef="StartEvent_1" targetRef="Task_0etki1p" />
     <bpmn:sequenceFlow id="SequenceFlow_1qkgvvu" sourceRef="Task_1ujnqtj" targetRef="Task_1fqiyb4" />
     <bpmn:sequenceFlow id="SequenceFlow_1rgfzzy" sourceRef="Task_1fqiyb4" targetRef="Task_1u755sr" />
-    <bpmn:scriptTask id="Task_1ujnqtj" name="Query Allotted Resource From AAI" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_1ujnqtj" name="Query Allotted Resource From AAI" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteSliceService$GetAllottedResFromAAI">
       <bpmn:incoming>SequenceFlow_029u1wr</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1qkgvvu</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def ddss= new DoDeleteSliceService()
-ddss.getAllottedResFromAAI(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Task_1fqiyb4" name="Query NSI From AAI" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_1fqiyb4" name="Query NSI From AAI" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteSliceService$GetNSIFromAAI">
       <bpmn:incoming>SequenceFlow_1qkgvvu</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1rgfzzy</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def ddss= new DoDeleteSliceService()
-ddss.getNSIFromAAI(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Task_1u755sr" name="Query NSSI List From AAI" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_1u755sr" name="Query NSSI List From AAI" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteSliceService$GetNSSIListFromAAI">
       <bpmn:incoming>SequenceFlow_1rgfzzy</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1aa2ek0</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def ddss= new DoDeleteSliceService()
-ddss.getNSSIListFromAAI(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:exclusiveGateway id="ExclusiveGateway_1ogbunu" name="Is all NSSI finished?">
       <bpmn:incoming>SequenceFlow_15z9iio</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1c4fjbv</bpmn:outgoing>
@@ -43,38 +34,26 @@ ddss.getNSSIListFromAAI(execution)</bpmn:script>
     <bpmn:sequenceFlow id="SequenceFlow_0926ghe" name="no" sourceRef="ExclusiveGateway_1ogbunu" targetRef="Task_1iomfas">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">#{(execution.getVariable("isAllNSSIFinished" )  == false)}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
-    <bpmn:scriptTask id="Task_0etki1p" name="PreProcess Incoming Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_0etki1p" name="PreProcess Incoming Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteSliceService$PreProcessRequest">
       <bpmn:incoming>SequenceFlow_0ep5het</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0npmman</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def ddss= new DoDeleteSliceService()
-ddss.preProcessRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_0npmman" sourceRef="Task_0etki1p" targetRef="Task_13k9usx" />
-    <bpmn:scriptTask id="Task_1iomfas" name="Get Current NSSI" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_1iomfas" name="Get Current NSSI" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteSliceService$GetCurrentNSSI">
       <bpmn:incoming>SequenceFlow_0926ghe</bpmn:incoming>
       <bpmn:incoming>SequenceFlow_1252rbf</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_17tvomo</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def ddss= new DoDeleteSliceService()
-ddss.getCurrentNSSI(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="ScriptTask_159855t" name="Parse Next NSSI" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ScriptTask_159855t" name="Parse Next NSSI" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteSliceService$ParseNextNSSI">
       <bpmn:incoming>SequenceFlow_0c58sw3</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_15z9iio</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def ddss= new DoDeleteSliceService()
-ddss.parseNextNSSI(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_15z9iio" sourceRef="ScriptTask_159855t" targetRef="ExclusiveGateway_1ogbunu" />
     <bpmn:sequenceFlow id="SequenceFlow_029u1wr" sourceRef="Task_13k9usx" targetRef="Task_1ujnqtj" />
-    <bpmn:scriptTask id="Task_13k9usx" name="Query ServiceProfile From AAI" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_13k9usx" name="Query ServiceProfile From AAI" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteSliceService$QueryServiceProfileFromAAI">
       <bpmn:incoming>SequenceFlow_0npmman</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_029u1wr</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def ddss= new DoDeleteSliceService()
-ddss.queryServiceProfileFromAAI(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:callActivity id="Task_1rc7mcw" name="Do Deallocate NSSI" calledElement="DoDeallocateNSSIV1">
       <bpmn:extensionElements>
         <camunda:in source="currentNSSI" target="currentNSSI" />
@@ -86,24 +65,18 @@ ddss.queryServiceProfileFromAAI(execution)</bpmn:script>
       <bpmn:incoming>SequenceFlow_17tvomo</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0c58sw3</bpmn:outgoing>
     </bpmn:callActivity>
-    <bpmn:scriptTask id="Task_1iuls9p" name="Terminate NSI Query" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_1iuls9p" name="Terminate NSI Query" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteSliceService$TerminateNSIQuery">
       <bpmn:incoming>SequenceFlow_1aa2ek0</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1252rbf</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dss= new DoDeleteSliceService()
-dss.terminateNSIQuery(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_17tvomo" sourceRef="Task_1iomfas" targetRef="Task_1rc7mcw" />
     <bpmn:sequenceFlow id="SequenceFlow_1aa2ek0" sourceRef="Task_1u755sr" targetRef="Task_1iuls9p" />
     <bpmn:sequenceFlow id="SequenceFlow_1252rbf" sourceRef="Task_1iuls9p" targetRef="Task_1iomfas" />
     <bpmn:sequenceFlow id="SequenceFlow_1odnvjl" sourceRef="Task_10yni6k" targetRef="EndEvent_0jaitqv" />
-    <bpmn:scriptTask id="Task_10yni6k" name="DeleteNSIFromAAI" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_10yni6k" name="DeleteNSIFromAAI" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteSliceService$DeleteNSIInstance">
       <bpmn:incoming>SequenceFlow_1c4fjbv</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1odnvjl</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def ddss= new DoDeleteSliceService()
-ddss.deleteNSIInstance(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_1">
     <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="DoDeleteSliceServiceV1">
