@@ -50,20 +50,14 @@
     <bpmn:endEvent id="EndEvent_0bpd6c0" name="End">
       <bpmn:incoming>SequenceFlow_0yayvrf</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:scriptTask id="ScriptTask_1s09c7d" name="Pre Process Incoming Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_1s09c7d" name="Pre Process Incoming Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateCustomE2EServiceInstance$PreProcessRequest">
       <bpmn:incoming>SequenceFlow_0s2spoq</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0z4faf9</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi= new CreateCustomE2EServiceInstance()
-csi.preProcessRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="ScriptTask_0ttvn8r" name="Prepare Completion Request" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ScriptTask_0ttvn8r" name="Prepare Completion Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateCustomE2EServiceInstance$PrepareCompletionRequest">
       <bpmn:incoming>SequenceFlow_14zu6wr</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0je30si</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi = new CreateCustomE2EServiceInstance()
-csi.prepareCompletionRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:callActivity id="CallActivity_02fyxz0" name="Call CompleteMsoProcess" calledElement="CompleteMsoProcess">
       <bpmn:extensionElements>
         <camunda:in source="completionRequest" target="CompleteMsoProcessRequest" />
@@ -84,13 +78,10 @@ csi.prepareCompletionRequest(execution)</bpmn:script>
       <bpmn:endEvent id="EndEvent_03wysuk">
         <bpmn:incoming>SequenceFlow_1ysapam</bpmn:incoming>
       </bpmn:endEvent>
-      <bpmn:scriptTask id="ScriptTask_0u8o9p2" name="Prepare Fallout Request" scriptFormat="groovy">
+      <bpmn:serviceTask id="ScriptTask_0u8o9p2" name="Prepare Fallout Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateCustomE2EServiceInstance$PrepareFalloutRequest">
         <bpmn:incoming>SequenceFlow_0n9pexp</bpmn:incoming>
         <bpmn:outgoing>SequenceFlow_01umodj</bpmn:outgoing>
-        <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi = new CreateCustomE2EServiceInstance()
-csi.prepareFalloutRequest(execution)</bpmn:script>
-      </bpmn:scriptTask>
+      </bpmn:serviceTask>
       <bpmn:callActivity id="CallActivity_1ang7q8" name="Call FalloutHandler" calledElement="FalloutHandler">
         <bpmn:extensionElements>
           <camunda:in source="falloutRequest" target="FalloutHandlerRequest" />
@@ -103,25 +94,20 @@ csi.prepareFalloutRequest(execution)</bpmn:script>
         <bpmn:incoming>SequenceFlow_01umodj</bpmn:incoming>
         <bpmn:outgoing>SequenceFlow_1ysapam</bpmn:outgoing>
       </bpmn:callActivity>
-      <bpmn:scriptTask id="ScriptTask_1rn6nqi" name="Send Error Response">
+      <bpmn:task id="ScriptTask_1rn6nqi" name="Send Error Response">
+        <bpmn:documentation>The previous script used the default JUEL language and sent no response.</bpmn:documentation>
         <bpmn:incoming>SequenceFlow_0e1r62n</bpmn:incoming>
         <bpmn:outgoing>SequenceFlow_0n9pexp</bpmn:outgoing>
-        <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi = new  CreateCustomE2EServiceInstance()
-csi.sendSyncError(execution)</bpmn:script>
-      </bpmn:scriptTask>
+      </bpmn:task>
       <bpmn:sequenceFlow id="SequenceFlow_0e1r62n" sourceRef="StartEvent_0dug28e" targetRef="ScriptTask_1rn6nqi" />
       <bpmn:sequenceFlow id="SequenceFlow_1ysapam" sourceRef="CallActivity_1ang7q8" targetRef="EndEvent_03wysuk" />
       <bpmn:sequenceFlow id="SequenceFlow_0n9pexp" sourceRef="ScriptTask_1rn6nqi" targetRef="ScriptTask_0u8o9p2" />
       <bpmn:sequenceFlow id="SequenceFlow_01umodj" sourceRef="ScriptTask_0u8o9p2" targetRef="CallActivity_1ang7q8" />
     </bpmn:subProcess>
-    <bpmn:scriptTask id="ScriptTask_0xupxj9" name="Send Sync Ack Response" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_0xupxj9" name="Send Sync Ack Response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateCustomE2EServiceInstance$SendSyncResponse">
       <bpmn:incoming>SequenceFlow_081z8l2</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_19eilro</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi = new  CreateCustomE2EServiceInstance()
-csi.sendSyncResponse(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:exclusiveGateway id="ExclusiveGateway_0aqn64l" name="Success?">
       <bpmn:incoming>SequenceFlow_0klbpxx</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_14zu6wr</bpmn:outgoing>
@@ -144,13 +130,10 @@ csi.sendSyncResponse(execution)</bpmn:script>
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">#{execution.getVariable("WorkflowException") != null}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="SequenceFlow_1euqjsp" sourceRef="Task_1tqjch6" targetRef="Task_19mxcw3" />
-    <bpmn:scriptTask id="Task_1tqjch6" name="Init Service Operation Status" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_1tqjch6" name="Init Service Operation Status" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateCustomE2EServiceInstance$PrepareInitServiceOperationStatus">
       <bpmn:incoming>SequenceFlow_0z4faf9</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1euqjsp</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi= new CreateCustomE2EServiceInstance()
-csi.prepareInitServiceOperationStatus(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:serviceTask id="Task_19mxcw3" name="Update Service Operation Status">
       <bpmn:extensionElements>
         <camunda:connector>
@@ -175,13 +158,10 @@ csi.prepareInitServiceOperationStatus(execution)</bpmn:script>
     </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_081z8l2" sourceRef="Task_19mxcw3" targetRef="ScriptTask_0xupxj9" />
     <bpmn:sequenceFlow id="SequenceFlow_0kaz8ac" sourceRef="Task_1bgdtc9" targetRef="CallActivity_02fyxz0" />
-    <bpmn:scriptTask id="Task_1bgdtc9" name="Update AAI Status" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_1bgdtc9" name="Update AAI Status" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateCustomE2EServiceInstance$UpdateAAIOrchStatus">
       <bpmn:incoming>SequenceFlow_0je30si</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0kaz8ac</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi = new CreateCustomE2EServiceInstance()
-csi.updateAAIOrchStatus(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
   </bpmn:process>
   <bpmn:error id="Error_0nbdy47" name="MSOWorkflowException" errorCode="MSOWorkflowException" />
   <bpmndi:BPMNDiagram id="BPMNDiagram_1">

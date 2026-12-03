@@ -28,6 +28,8 @@ import static com.github.tomakehurst.wiremock.client.WireMock.matchingJsonPath;
 import static com.github.tomakehurst.wiremock.client.WireMock.matchingXPath;
 import static com.github.tomakehurst.wiremock.client.WireMock.post;
 import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
+import static com.github.tomakehurst.wiremock.client.WireMock.put;
+import static com.github.tomakehurst.wiremock.client.WireMock.putRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching;
 import static org.junit.Assert.assertArrayEquals;
@@ -42,7 +44,9 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.camunda.bpm.engine.MismatchingMessageCorrelationException;
 import org.camunda.bpm.engine.ProcessEngine;
@@ -62,9 +66,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 public class AllottedResourceSdncRollbackProcessTest extends BaseBPMNTest {
     private static final String SDNC_PATH = "/SDNCAdapter";
-    private static final String RESOURCE_PATH = "/business/customers/customer/customer-1/service-subscriptions/"
-            + "service-subscription/service-type/service-instances/service-instance/parent-1/"
-            + "allotted-resources/allotted-resource/resource-1";
+    private static final String SERVICE_PATH = "/business/customers/customer/customer-1/service-subscriptions/"
+            + "service-subscription/service-type/service-instances/service-instance/";
+    private static final String RESOURCE_PATH =
+            SERVICE_PATH + "parent-1/allotted-resources/allotted-resource/resource-1";
     private static final String HTTP_PATH = "/aai/v[0-9]+" + RESOURCE_PATH;
     private final List<String> startedProcesses = new ArrayList<>();
     @Autowired
@@ -183,12 +188,137 @@ public class AllottedResourceSdncRollbackProcessTest extends BaseBPMNTest {
         return child;
     }
 
+    @Test
+    public void brgCreationExecutesItsControllerLifecycleAndPersistsTheResource() throws Exception {
+        assertSuccessfulCreate("BRG", "brg");
+    }
+
+    @Test
+    public void txcCreationExecutesItsControllerLifecycleAndPersistsTheResource() throws Exception {
+        assertSuccessfulCreate("TXC", "tunnelxconn");
+    }
+
+    @Test
+    public void brgDeletionWaitsForControllerCallbacksBeforeDeletingInventory() throws Exception {
+        assertSuccessfulDelete("BRG", "brg");
+    }
+
+    @Test
+    public void txcDeletionWaitsForControllerCallbacksBeforeDeletingInventory() throws Exception {
+        assertSuccessfulDelete("TXC", "tunnelxconn");
+    }
+
+    private void assertSuccessfulCreate(String family, String resourceType) throws Exception {
+        for (String id : List.of("service-1", "parent-1")) {
+            stubPathedLookup("/nodes/service-instances/service-instance/" + id, "service-instance", SERVICE_PATH + id);
+            wireMockServer.stubFor(get(urlPathMatching("/aai/v[0-9]+" + SERVICE_PATH + id))
+                    .withQueryParam("format", equalTo("count")).willReturn(aResponse().withStatus(200)));
+        }
+        wireMockServer.stubFor(put(urlPathMatching(HTTP_PATH)).willReturn(aResponse().withStatus(201)));
+        wireMockServer.stubFor(put(urlPathMatching(HTTP_PATH + "/relationship-list/relationship"))
+                .willReturn(aResponse().withStatus(200)));
+        String processKey = "DoCreateAllottedResource" + family;
+        Map<String, Object> input = new HashMap<>(Map.of("allottedResourceModelInfo",
+                "{\"modelInvariantUuid\":\"invariant-1\"}", "allottedResourceRole", "customer-access",
+                "allottedResourceType", resourceType, "brgWanMacAddress", "00:11:22:33:44:55", "disableRollback",
+                "false", "vgmuxBearerIP", "192.0.2.1", "vni", "100", "mso.workflow.sdnc.replication.delay", "PT1S"));
+        ProcessInstance process = startLifecycle(processKey, input);
+        for (String action : List.of("assign", "create", "activate")) {
+            assertControllerRequest(action, resourceType);
+            ProcessInstance child = controllerProcess(process);
+            String correlator = (String) runtimeService.getVariable(child.getId(), "SDNCA_requestId");
+            deliverCallback(child, callback(correlator, 200).replace("</output>",
+                    "<object-path>/topology/resource-1</object-path></output>"));
+        }
+        Job replicationTimer = processEngine.getManagementService().createJobQuery().processInstanceId(process.getId())
+                .timers().singleResult();
+        assertNotNull(replicationTimer);
+        ClockUtil.setCurrentTime(new Date(replicationTimer.getDuedate().getTime() + 1));
+        processEngine.getManagementService().executeJob(replicationTimer.getId());
+        wireMockServer.verify(1, postRequestedFor(urlEqualTo(SDNC_PATH))
+                .withRequestBody(matchingXPath("//*[local-name()='SvcAction' and text()='query']"))
+                .withRequestBody(matchingXPath("//*[local-name()='SvcOperation' and text()='/topology/resource-1']")));
+
+        ProcessInstance child = controllerProcess(process);
+        String correlator = (String) runtimeService.getVariable(child.getId(), "SDNCA_requestId");
+        String assignments = "TXC".equals(family)
+                ? "<tunnelxconn-assignments><vni>101</vni><vgmux-bearer-ip>192.0.2.2</vgmux-bearer-ip>"
+                        + "<vgmux-lan-ip>192.0.2.3</vgmux-lan-ip></tunnelxconn-assignments>"
+                : "<brg-assignments/>";
+        String topology = "<" + resourceType + "-topology>" + assignments + "<allotted-resource-identifiers>"
+                + "<allotted-resource-name>confirmed-resource</allotted-resource-name></allotted-resource-identifiers>"
+                + "</" + resourceType + "-topology>";
+        deliverCallback(child, callback(correlator, 200).replace("</output>", "</output>" + topology));
+
+        assertEquals(0, runtimeService.createProcessInstanceQuery().processInstanceId(process.getId()).count());
+        assertNull(historic(process, "WorkflowException"));
+        assertEquals("confirmed-resource", historic(process, "allotedResourceName"));
+        if ("TXC".equals(family)) {
+            assertEquals("101", historic(process, "vni"));
+            assertEquals("192.0.2.2", historic(process, "vgmuxBearerIP"));
+            assertEquals("192.0.2.3", historic(process, "vgmuxLanIP"));
+        }
+        wireMockServer.verify(1, putRequestedFor(urlPathMatching(HTTP_PATH))
+                .withRequestBody(matchingJsonPath("$['model-invariant-id']", equalTo("invariant-1"))));
+        wireMockServer.verify(1, postRequestedFor(urlPathMatching(HTTP_PATH))
+                .withRequestBody(matchingJsonPath("$.orchestration-status", equalTo("Active"))));
+        wireMockServer.verify(0, deleteRequestedFor(urlPathMatching(HTTP_PATH)));
+    }
+
+    private void assertSuccessfulDelete(String family, String resourceType) throws Exception {
+        stubPathedLookup("/nodes/allotted-resources/allotted-resource/resource-1", "allotted-resource", RESOURCE_PATH);
+        ProcessInstance process = startLifecycle("DoDeleteAllottedResource" + family, new HashMap<>());
+        for (String action : List.of("deactivate", "delete", "unassign")) {
+            assertControllerRequest(action, resourceType);
+            wireMockServer.verify(0, deleteRequestedFor(urlPathMatching(HTTP_PATH)));
+            deliverCallback(controllerProcess(process), 200);
+        }
+        assertEquals(0, runtimeService.createProcessInstanceQuery().processInstanceId(process.getId()).count());
+        assertNull(historic(process, "WorkflowException"));
+        assertEquals("true", historic(process, "wasDeleted"));
+        wireMockServer.verify(1, deleteRequestedFor(urlPathMatching(HTTP_PATH)).withQueryParam("resource-version",
+                equalTo("version-7")));
+    }
+
+    private ProcessInstance startLifecycle(String processKey, Map<String, Object> input) throws Exception {
+        assertProductionResource(processKey, "subprocess/" + processKey + ".bpmn", "so-bpmn-infrastructure-flows");
+        input.put("allottedResourceId", "resource-1");
+        input.put("msoRequestId", "request-1");
+        input.put("serviceInstanceId", "service-1");
+        input.put("parentServiceInstanceId", "parent-1");
+        ProcessInstance process =
+                runtimeService.startProcessInstanceByKey(processKey, UUID.randomUUID().toString(), input);
+        startedProcesses.add(process.getId());
+        return process;
+    }
+
+    private void assertControllerRequest(String action, String resourceType) {
+        wireMockServer.verify(1, postRequestedFor(urlEqualTo(SDNC_PATH))
+                .withRequestBody(matchingXPath("//*[local-name()='SvcAction' and text()='" + action + "']"))
+                .withRequestBody(matchingXPath(
+                        "//*[local-name()='SvcOperation' and text()='" + resourceType + "-topology-operation']")));
+    }
+
+    private void stubPathedLookup(String nodePath, String resourceType, String link) {
+        wireMockServer
+                .stubFor(get(urlPathMatching("/aai/v[0-9]+" + nodePath)).withQueryParam("format", equalTo("pathed"))
+                        .willReturn(aResponse().withStatus(200).withHeader("Content-Type", "application/json")
+                                .withBody("{\"results\":[{\"resource-type\":\"" + resourceType
+                                        + "\",\"resource-link\":\"" + link + "\"}]}")));
+    }
+
     private void deliverCallback(ProcessInstance child, int code) {
+        String correlator = (String) runtimeService.getVariable(child.getId(), "SDNCA_requestId");
+        assertNotNull(correlator);
+        deliverCallback(child, callback(correlator, code));
+    }
+
+    private void deliverCallback(ProcessInstance child, String body) {
         String correlator = (String) runtimeService.getVariable(child.getId(), "SDNCA_requestId");
         assertNotNull(correlator);
         runtimeService.createMessageCorrelation("sdncAdapterCallbackRequest")
                 .processInstanceVariableEquals("SDNCA_requestId", correlator)
-                .setVariable("sdncAdapterCallbackRequest", callback(correlator, code)).correlate();
+                .setVariable("sdncAdapterCallbackRequest", body).correlate();
         List<Job> continuations = processEngine.getManagementService().createJobQuery().processInstanceId(child.getId())
                 .executable().list();
         assertEquals(1, continuations.size());
