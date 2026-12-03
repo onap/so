@@ -49,6 +49,7 @@ import org.onap.so.serviceinstancebeans.RequestDetails
 import jakarta.ws.rs.core.Response
 import java.time.Instant
 
+import static org.junit.Assert.assertEquals
 import static org.junit.Assert.assertNotNull
 import static org.junit.Assert.assertNull
 import static org.junit.Assert.assertTrue
@@ -429,6 +430,11 @@ class DoCommonCoreNSSITest extends MsoGroovyTest {
         String errMsg = jsonUtil.getJsonValue(prepareRequestDetailsResponse, "errorMessage")
 
         assertTrue(errMsg, errorCode == null || errorCode.isEmpty())
+
+        def body = new ObjectMapper().readTree(prepareRequestDetailsResponse)
+        def model = body.at("/requestDetails/requestParameters/userParams/1/service/resources/vnfs/0/vfModules/0/modelInfo")
+        assertEquals("model-customization-uuid", model.path("modelCustomizationId").asText())
+        assertEquals("model-id", model.path("modelVersionId").asText())
     }
 
 
