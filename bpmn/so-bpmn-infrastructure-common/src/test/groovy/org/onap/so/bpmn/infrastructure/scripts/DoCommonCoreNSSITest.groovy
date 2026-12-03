@@ -4,6 +4,8 @@
  * ================================================================================
  * Copyright (C) 2020  Telecom Italia
  * ================================================================================
+ * Modifications Copyright (C) 2026 Deutsche Telekom AG.
+ * ================================================================================
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -49,6 +51,7 @@ import org.onap.so.serviceinstancebeans.RequestDetails
 import jakarta.ws.rs.core.Response
 import java.time.Instant
 
+import static org.junit.Assert.assertEquals
 import static org.junit.Assert.assertNotNull
 import static org.junit.Assert.assertNull
 import static org.junit.Assert.assertTrue
@@ -429,6 +432,11 @@ class DoCommonCoreNSSITest extends MsoGroovyTest {
         String errMsg = jsonUtil.getJsonValue(prepareRequestDetailsResponse, "errorMessage")
 
         assertTrue(errMsg, errorCode == null || errorCode.isEmpty())
+
+        def body = new ObjectMapper().readTree(prepareRequestDetailsResponse)
+        def model = body.at("/requestDetails/requestParameters/userParams/1/service/resources/vnfs/0/vfModules/0/modelInfo")
+        assertEquals("model-customization-uuid", model.path("modelCustomizationId").asText())
+        assertEquals("model-id", model.path("modelVersionId").asText())
     }
 
 

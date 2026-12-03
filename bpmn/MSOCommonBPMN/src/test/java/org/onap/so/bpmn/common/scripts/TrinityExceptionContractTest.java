@@ -96,9 +96,7 @@ public class TrinityExceptionContractTest {
             assertEquals(values.get(1), variables.item(1).getTextContent());
             assertSame(error, state.get("test_err"));
             assertSame(values, state.get("test_errVariables"));
-            assertEquals("org.codehaus.groovy.runtime.GStringImpl",
-                    state.get("test_ErrorResponse").getClass().getName());
-            assertEquals(response, state.get("test_ErrorResponse").toString());
+            assertEquals(response, state.get("test_ErrorResponse"));
             assertEquals(error.getMsgTxt(), state.get("test_errTxt"));
         }
     }
@@ -172,15 +170,15 @@ public class TrinityExceptionContractTest {
     }
 
     @Test
-    public void sdncRequestDataRetainsItsMessageAndSeparateControllerCode() throws Exception {
+    public void sdncRequestDataWithIntegerStatusRetainsItsMessageAndSeparateControllerCode() throws Exception {
         Map<String, Object> state = state();
-        state.put("test_ResponseCode", "400");
+        state.put("test_ResponseCode", 400);
         String callback = "<callback><RequestData><response-message>Region &amp; 雪</response-message>"
                 + "<response-code>7310</response-code></RequestData></callback>";
         String response = utility.mapSDNCAdapterExceptionToErrorResponse(callback, execution(state));
         assertSame(Error.SVC_DETAILED_SERVICE_ERROR, state.get("test_err"));
         assertEquals(Arrays.asList("Region & 雪", "7310"), state.get("test_errVariables"));
-        assertEquals("400", state.get("test_ResponseCode"));
+        assertEquals(400, state.get("test_ResponseCode"));
         Document xml = xml(response);
         assertEquals("SVC2000", text(xml, "messageId"));
         assertEquals("Region & 雪", xml.getElementsByTagNameNS(NAMESPACE, "variables").item(0).getTextContent());
