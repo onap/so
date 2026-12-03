@@ -45,6 +45,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.jar.JarFile;
+import javax.script.ScriptEngineManager;
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
 import org.camunda.bpm.engine.delegate.DelegateExecution;
@@ -52,6 +53,7 @@ import org.camunda.bpm.engine.ProcessEngine;
 import org.camunda.bpm.engine.ProcessEngineConfiguration;
 import org.camunda.bpm.engine.history.HistoricVariableInstance;
 import org.camunda.bpm.engine.impl.cfg.ProcessEngineConfigurationImpl;
+import org.camunda.bpm.engine.impl.scripting.engine.DefaultScriptEngineResolver;
 import org.camunda.bpm.engine.runtime.ProcessInstance;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
@@ -83,6 +85,8 @@ public class FalloutHandlerProcessTest {
         configuration.setEnforceHistoryTimeToLive(false);
         configuration.setJavaSerializationFormatEnabled(true);
         configuration.setJobExecutorActivate(false);
+        configuration.setEnableFetchScriptEngineFromProcessApplication(false);
+        configuration.setScriptEngineResolver(new DefaultScriptEngineResolver(new ScriptEngineManager(null)));
         engine = configuration.buildProcessEngine();
         engine.getRepositoryService().createDeployment()
                 .addInputStream("FalloutHandler.bpmn", new ByteArrayInputStream(productionResource())).deploy();
