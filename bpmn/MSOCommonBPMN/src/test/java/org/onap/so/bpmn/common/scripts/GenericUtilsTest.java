@@ -18,55 +18,50 @@
  * ============LICENSE_END=========================================================
  */
 
-package org.onap.so.bpmn.common.scripts
+package org.onap.so.bpmn.common.scripts;
 
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.mockito.junit.MockitoJUnitRunner
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+import org.junit.Test;
 
-import static org.junit.Assert.assertFalse
-import static org.junit.Assert.assertTrue
-
-@RunWith(MockitoJUnitRunner.class)
-class GenericUtilsTest {
-
+public class GenericUtilsTest {
     @Test
-    void testIsBlank_null() {
-        assertTrue(GenericUtils.isBlank(null))
+    public void testIsBlank_null() {
+        assertTrue(GenericUtils.isBlank(null));
     }
 
     @Test
-    void testIsBlank_emptyString() {
-        assertTrue(GenericUtils.isBlank(""))
+    public void testIsBlank_emptyString() {
+        assertTrue(GenericUtils.isBlank(""));
     }
 
     @Test
-    void testIsBlank_literalNull() {
-        assertTrue(GenericUtils.isBlank("null"))
+    public void testIsBlank_literalNull() {
+        assertTrue(GenericUtils.isBlank("null"));
     }
 
     @Test
-    void testIsBlank_whitespaceOnly() {
-        assertTrue(GenericUtils.isBlank("   "))
+    public void testIsBlank_whitespaceOnly() {
+        assertTrue(GenericUtils.isBlank("   "));
     }
 
     @Test
-    void testIsBlank_tabsAndNewlines() {
-        assertTrue(GenericUtils.isBlank("\t\n\r "))
+    public void testIsBlank_tabsAndNewlines() {
+        assertTrue(GenericUtils.isBlank("\t\n\r "));
     }
 
     @Test
-    void testIsBlank_nonBlankString() {
-        assertFalse(GenericUtils.isBlank("hello"))
+    public void testIsBlank_nonBlankString() {
+        assertFalse(GenericUtils.isBlank("hello"));
     }
 
     @Test
-    void testIsBlank_stringWithSpaces() {
-        assertFalse(GenericUtils.isBlank(" hello "))
+    public void testIsBlank_stringWithSpaces() {
+        assertFalse(GenericUtils.isBlank(" hello "));
     }
 
     @Test
-    void testIsBlank_singleCharacter() {
-        assertFalse(GenericUtils.isBlank("a"))
+    public void testIsBlank_singleCharacter() {
+        assertFalse(GenericUtils.isBlank("a"));
     }
 }
