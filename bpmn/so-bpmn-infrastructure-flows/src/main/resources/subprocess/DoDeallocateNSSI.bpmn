@@ -5,13 +5,10 @@
       <bpmn:outgoing>SequenceFlow_05jfhy6</bpmn:outgoing>
     </bpmn:startEvent>
     <bpmn:sequenceFlow id="SequenceFlow_05jfhy6" sourceRef="StartEvent_1" targetRef="Task_1vste9s" />
-    <bpmn:scriptTask id="Task_1m8upus" name="Prepare Decompose Service" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_1m8upus" name="Prepare Decompose Service" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeallocateNSSI$PrepareDecomposition">
       <bpmn:incoming>SequenceFlow_0eug5nv</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0wlyy5i</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dnssi= new DoDeallocateNSSI()
-dnssi.prepareDecomposeService(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_0wlyy5i" sourceRef="Task_1m8upus" targetRef="Task_1giechg" />
     <bpmn:callActivity id="Task_1giechg" name="Call Decompose Service" calledElement="DecomposeService">
       <bpmn:extensionElements>
@@ -25,33 +22,24 @@ dnssi.prepareDecomposeService(execution)</bpmn:script>
       <bpmn:outgoing>SequenceFlow_1e451y9</bpmn:outgoing>
     </bpmn:callActivity>
     <bpmn:sequenceFlow id="SequenceFlow_1e451y9" sourceRef="Task_1giechg" targetRef="Task_15ut397" />
-    <bpmn:scriptTask id="Task_15ut397" name="processDecomposition" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_15ut397" name="processDecomposition" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeallocateNSSI$ProcessDecomposition">
       <bpmn:incoming>SequenceFlow_1e451y9</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1e7o57n</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dnssi= new DoDeallocateNSSI()
-dnssi.processDecomposition(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_1e7o57n" sourceRef="Task_15ut397" targetRef="Task_0vi4ijv" />
-    <bpmn:scriptTask id="Task_0vi4ijv" name="Send request to NSSMF" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_0vi4ijv" name="Send request to NSSMF" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeallocateNSSI$SendRequestToNssmf">
       <bpmn:incoming>SequenceFlow_1e7o57n</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1wj89r5</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dnssi= new DoDeallocateNSSI()
-dnssi.sendRequestToNSSMF(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:exclusiveGateway id="ExclusiveGateway_0nhfsui" name="Is deallocate finish?">
       <bpmn:incoming>SequenceFlow_02327ff</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0xq380j</bpmn:outgoing>
       <bpmn:outgoing>SequenceFlow_1wpbkt9</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:scriptTask id="Task_13vaezk" name="Delete Slice Profile From AAI" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_13vaezk" name="Delete Slice Profile From AAI" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeallocateNSSI$DeleteSliceProfile">
       <bpmn:incoming>SequenceFlow_0xq380j</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1ii5002</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dnssi= new DoDeallocateNSSI()
-dnssi.delSliceProfileFromAAI(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:endEvent id="EndEvent_1f579t4" name="end">
       <bpmn:incoming>SequenceFlow_0hyn6ca</bpmn:incoming>
     </bpmn:endEvent>
@@ -60,13 +48,10 @@ dnssi.delSliceProfileFromAAI(execution)</bpmn:script>
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">#{(execution.getVariable("isNSSIDeAllocated" )  == true)}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="SequenceFlow_0eug5nv" sourceRef="Task_1vste9s" targetRef="Task_1m8upus" />
-    <bpmn:scriptTask id="Task_1vste9s" name="PreProcess Incoming Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_1vste9s" name="PreProcess Incoming Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeallocateNSSI$PreProcessRequest">
       <bpmn:incoming>SequenceFlow_05jfhy6</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0eug5nv</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dnssi= new DoDeallocateNSSI()
-dnssi.preProcessRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:serviceTask id="Task_0amt4hu" name="Update Service Operation Status">
       <bpmn:extensionElements>
         <camunda:connector>
@@ -89,13 +74,10 @@ dnssi.preProcessRequest(execution)</bpmn:script>
       <bpmn:incoming>SequenceFlow_19cdxhv</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_02327ff</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:scriptTask id="Task_1renmzf" name="Prepare Update Operation Status" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_1renmzf" name="Prepare Update Operation Status" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeallocateNSSI$PrepareOperationStatus">
       <bpmn:incoming>SequenceFlow_0o7qjoo</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_19cdxhv</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dnssi= new DoDeallocateNSSI()
-dnssi.prepareUpdateOperationStatus(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:callActivity id="Task_1x3et9h" name="Query Job Status" calledElement="QueryJobStatus">
       <bpmn:extensionElements>
         <camunda:in source="msoRequestId" target="msoRequestId" />
@@ -109,21 +91,15 @@ dnssi.prepareUpdateOperationStatus(execution)</bpmn:script>
     </bpmn:callActivity>
     <bpmn:sequenceFlow id="SequenceFlow_10nogqz" sourceRef="Task_1x3et9h" targetRef="Task_1v3sdzq" />
     <bpmn:sequenceFlow id="SequenceFlow_1wj89r5" sourceRef="Task_0vi4ijv" targetRef="Task_1vt5xaa" />
-    <bpmn:scriptTask id="Task_1v3sdzq" name="Handle Job Status" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_1v3sdzq" name="Handle Job Status" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeallocateNSSI$HandleJobStatus">
       <bpmn:incoming>SequenceFlow_10nogqz</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0o7qjoo</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dnssi= new DoDeallocateNSSI()
-dnssi.handleJobStatus(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_0o7qjoo" sourceRef="Task_1v3sdzq" targetRef="Task_1renmzf" />
-    <bpmn:scriptTask id="Task_1vt5xaa" name="prepare QueryJobStatus Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_1vt5xaa" name="prepare QueryJobStatus Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeallocateNSSI$PrepareJobStatus">
       <bpmn:incoming>SequenceFlow_1wj89r5</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0w01l14</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dnssi= new DoDeallocateNSSI()
-dnssi.prepareJobStatusRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_0w01l14" sourceRef="Task_1vt5xaa" targetRef="Task_1x3et9h" />
     <bpmn:sequenceFlow id="SequenceFlow_19cdxhv" sourceRef="Task_1renmzf" targetRef="Task_0amt4hu" />
     <bpmn:sequenceFlow id="SequenceFlow_02327ff" sourceRef="Task_0amt4hu" targetRef="ExclusiveGateway_0nhfsui" />
@@ -135,13 +111,10 @@ dnssi.prepareJobStatusRequest(execution)</bpmn:script>
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">#{(execution.getVariable("isNSSIDeAllocated" )  == false)}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="SequenceFlow_0hyn6ca" sourceRef="Task_0ocemjg" targetRef="EndEvent_1f579t4" />
-    <bpmn:scriptTask id="Task_0ocemjg" name="Delete Slice Profile Service From AAI" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_0ocemjg" name="Delete Slice Profile Service From AAI" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeallocateNSSI$DeleteSliceProfileService">
       <bpmn:incoming>SequenceFlow_1ii5002</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0hyn6ca</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dnssi= new DoDeallocateNSSI()
-dnssi.delSliceProfileServiceFromAAI(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
   </bpmn:process>
   <bpmn:error id="Error_1o5kb95" name="MSO Workflow Exception" errorCode="MSOWorkflowException" />
   <bpmndi:BPMNDiagram id="BPMNDiagram_1">
