@@ -20,14 +20,10 @@
 
 package org.onap.so.bpmn.common.scripts;
 
-import org.camunda.bpm.engine.delegate.DelegateExecution
-import org.camunda.bpm.engine.delegate.DelegateExecution
+import org.apache.commons.lang3.StringUtils;
 
-
-/**
- * @version 1.0
- *
- */
-public interface ServiceTaskProcessor {
-	  public void preProcessRequest(DelegateExecution execution);
+public class GenericUtils extends StringUtils {
+    public static boolean isBlank(CharSequence value) {
+        return StringUtils.isBlank(value) || value.equals("null");
+    }
 }

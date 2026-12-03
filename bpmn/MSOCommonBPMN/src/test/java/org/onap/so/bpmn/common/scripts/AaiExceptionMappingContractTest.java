@@ -34,7 +34,6 @@ import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
 import org.camunda.bpm.engine.delegate.DelegateExecution;
 import org.junit.Before;
-import org.junit.Assume;
 import org.junit.Test;
 import org.onap.so.bpmn.core.WorkflowException;
 import org.w3c.dom.Document;
@@ -82,8 +81,6 @@ public class AaiExceptionMappingContractTest {
 
     @Test
     public void structuredFaultTreatsDollarSignsAsLiteralBusinessData() {
-        Assume.assumeTrue("SO-4457: structured AAI fault variables are interpreted as regex replacements",
-                Boolean.getBoolean("groovy.migration.verification"));
         script.MapAAIExceptionToWorkflowException("<Fault><text>%1 %2 %3 %4</text>"
                 + "<variable>price $2</variable><variable>vnf</variable><variable>region</variable><variable>request</variable></Fault>",
                 execution);
@@ -92,8 +89,6 @@ public class AaiExceptionMappingContractTest {
 
     @Test
     public void structuredFaultPreservesBackslashesInBusinessData() {
-        Assume.assumeTrue("SO-4457: structured AAI fault variables are interpreted as regex replacements",
-                Boolean.getBoolean("groovy.migration.verification"));
         script.MapAAIExceptionToWorkflowException("<Fault><text>%1 %2 %3 %4</text>"
                 + "<variable>domain\\tenant</variable><variable>vnf</variable><variable>region</variable><variable>request</variable></Fault>",
                 execution);

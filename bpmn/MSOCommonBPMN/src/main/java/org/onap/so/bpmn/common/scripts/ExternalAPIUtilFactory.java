@@ -17,13 +17,13 @@
  * limitations under the License.
  * ============LICENSE_END=========================================================
  */
-package org.onap.so.bpmn.common.scripts
+package org.onap.so.bpmn.common.scripts;
 
-import org.onap.so.client.HttpClientFactory
+import org.onap.so.client.HttpClientFactory;
 
-class ExternalAPIUtilFactory {
+public class ExternalAPIUtilFactory {
 
-    ExternalAPIUtil create() {
-        return new ExternalAPIUtil(new HttpClientFactory(), new MsoUtils(), new ExceptionUtil())
+    public ExternalAPIUtil create() {
+        return new ExternalAPIUtil(new HttpClientFactory(), new MsoUtils(), new ExceptionUtil());
     }
 }
