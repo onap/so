@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "baseline": {
     "originRevision": "9ab75d74efaf02ae1f74d62d4b1d8b20dc7189d6",
-    "sha256": "ec835ba37f3244fe2c22c9db7201c05bf0fbeaa67371946fb3a564e68021a42d",
+    "sha256": "483bf4b1ad75bdc473bcec7798db04fd2058a2ed6ce0b027050bc7f9e868c24a",
     "resources": 242,
     "processes": 242,
-    "groovySurfaces": 1299,
+    "groovySurfaces": 1296,
     "detection": "Groovy scriptFormat and explicit language attributes"
   },
   "protectedSurfaces": [],
@@ -494,7 +494,7 @@
     {
       "id": "orchestration-task-post-uses-the-collection-and-executes-the-groovy-header-input-script",
       "module": "so-bpmn-infrastructure-flows",
-      "test": "org.onap.so.bpmn.infrastructure.process.HandleOrchestrationTaskProcessTest#postUsesTheCollectionAndExecutesTheGroovyHeaderInputScript",
+      "test": "org.onap.so.bpmn.infrastructure.process.HandleOrchestrationTaskProcessTest#postUsesTheCollectionAndSendsHeadersFromTheProcessVariable",
       "processId": "HandleOrchestrationTask"
     },
     {
