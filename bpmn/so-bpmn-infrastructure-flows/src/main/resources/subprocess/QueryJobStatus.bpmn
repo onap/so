@@ -4,13 +4,10 @@
     <bpmn:startEvent id="StartEvent_1" name="Start">
       <bpmn:outgoing>Flow_16nxw2f</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:scriptTask id="Activity_0cd23fy" name="Preprocess Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_0cd23fy" name="Preprocess Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.QueryJobStatus$PreProcessRequest">
       <bpmn:incoming>Flow_16nxw2f</bpmn:incoming>
       <bpmn:outgoing>Flow_0qhl0m8</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def qjs= new QueryJobStatus()
-qjs.preProcessRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:serviceTask id="Activity_1aivult" name="Query Job Status">
       <bpmn:extensionElements>
         <camunda:connector>
@@ -36,13 +33,10 @@ qjs.preProcessRequest(execution)</bpmn:script>
     </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_16nxw2f" sourceRef="StartEvent_1" targetRef="Activity_0cd23fy" />
     <bpmn:sequenceFlow id="Flow_0qhl0m8" sourceRef="Activity_0cd23fy" targetRef="Activity_1aivult" />
-    <bpmn:scriptTask id="Activity_16hyg49" name="Check Job Status" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_16hyg49" name="Check Job Status" camunda:class="org.onap.so.bpmn.infrastructure.scripts.QueryJobStatus$CheckJobStatus">
       <bpmn:incoming>Flow_18di8yy</bpmn:incoming>
       <bpmn:outgoing>Flow_0ct1kfw</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def qjs= new QueryJobStatus()
-qjs.checkJobStatus(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:exclusiveGateway id="Gateway_1ruy0j9" name="Is Completed?">
       <bpmn:incoming>Flow_0ct1kfw</bpmn:incoming>
       <bpmn:outgoing>Flow_1x9fug6</bpmn:outgoing>
@@ -50,13 +44,10 @@ qjs.checkJobStatus(execution)</bpmn:script>
     </bpmn:exclusiveGateway>
     <bpmn:sequenceFlow id="Flow_18di8yy" sourceRef="Activity_1aivult" targetRef="Activity_16hyg49" />
     <bpmn:sequenceFlow id="Flow_0ct1kfw" sourceRef="Activity_16hyg49" targetRef="Gateway_1ruy0j9" />
-    <bpmn:scriptTask id="Activity_0rtwx97" name="Update JobStatus details" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_0rtwx97" name="Update JobStatus details" camunda:class="org.onap.so.bpmn.infrastructure.scripts.QueryJobStatus$UpdateJobStatusDetails">
       <bpmn:incoming>Flow_1x9fug6</bpmn:incoming>
       <bpmn:outgoing>Flow_0qqltc9</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def qjs= new QueryJobStatus()
-qjs.updateJobStatusDetails(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_1x9fug6" name="yes" sourceRef="Gateway_1ruy0j9" targetRef="Activity_0rtwx97">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">#{execution.getVariable("JobStatusCompleted") == "TRUE"}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
