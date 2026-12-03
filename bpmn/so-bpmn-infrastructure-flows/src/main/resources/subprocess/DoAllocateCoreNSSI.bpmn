@@ -21,27 +21,18 @@
       <bpmn:incoming>SequenceFlow_0tytimn</bpmn:incoming>
       <bpmn:incoming>SequenceFlow_0tubodn</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:scriptTask id="processRequest_ScriptTask" name="Preprocess request" scriptFormat="groovy">
+    <bpmn:serviceTask id="processRequest_ScriptTask" name="Preprocess request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoAllocateCoreNSSI$PreProcessRequest">
       <bpmn:incoming>SequenceFlow_0bjz7up</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1xiszom</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def allocateNssi = new DoAllocateCoreNSSI()
-allocateNssi.preProcessRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="ScriptTask_13krb7d" name="Get NSST name from CatalogDB" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ScriptTask_13krb7d" name="Get NSST name from CatalogDB" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoAllocateCoreNSSI$GetNSSTName">
       <bpmn:incoming>SequenceFlow_1xiszom</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0enouyb</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def allocateNssi = new DoAllocateCoreNSSI()
-allocateNssi.getNSSTName(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="ScriptTask_0ybe0w9" name="Prepare OOF request" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ScriptTask_0ybe0w9" name="Prepare OOF request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoAllocateCoreNSSI$PrepareOOFRequest">
       <bpmn:incoming>SequenceFlow_0enouyb</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1r5aycw</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def allocateNssi = new DoAllocateCoreNSSI()
-allocateNssi.prepareOOFRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:callActivity id="CallActivity_0ue7vug" name="Call non-shared slice flow" calledElement="DoAllocateCoreNonSharedSlice">
       <bpmn:extensionElements>
         <camunda:in source="coreServiceInstanceId" target="serviceInstanceId" />
@@ -101,13 +92,10 @@ allocateNssi.prepareOOFRequest(execution)</bpmn:script>
       <bpmn:outgoing>Flow_1navrbe</bpmn:outgoing>
     </bpmn:callActivity>
     <bpmn:sequenceFlow id="Flow_1navrbe" sourceRef="Activity_16u5d39" targetRef="ScriptTask_1bg09vu" />
-    <bpmn:scriptTask id="ScriptTask_1bg09vu" name="Process OOF Async&#10;ressponse" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_1bg09vu" name="Process OOF Async&#10;ressponse" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoAllocateCoreNSSI$ProcessOOFAsyncResponse">
       <bpmn:incoming>Flow_1navrbe</bpmn:incoming>
       <bpmn:outgoing>Flow_0kbpihh</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def allocateNssi = new DoAllocateCoreNSSI()
-allocateNssi.processOOFAsyncResponse(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_0kbpihh" sourceRef="ScriptTask_1bg09vu" targetRef="ExclusiveGateway_1xjahhp" />
     <bpmn:subProcess id="Activity_0nliikd" name="Sub-process for FalloutHandler and Rollback" triggeredByEvent="true">
       <bpmn:startEvent id="Event_0jeyy28">
@@ -121,13 +109,10 @@ allocateNssi.processOOFAsyncResponse(execution)</bpmn:script>
         <bpmn:incoming>Flow_1jn84pa</bpmn:incoming>
         <bpmn:outgoing>Flow_1rrkw3k</bpmn:outgoing>
       </bpmn:serviceTask>
-      <bpmn:scriptTask id="Activity_1wmb5hd" name="Prepare Resource Operation Status Update" scriptFormat="groovy">
+      <bpmn:serviceTask id="Activity_1wmb5hd" name="Prepare Resource Operation Status Update" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoAllocateCoreNSSI$PrepareFailedOperationStatusUpdate">
         <bpmn:incoming>Flow_1bd9s44</bpmn:incoming>
         <bpmn:outgoing>Flow_167qlhy</bpmn:outgoing>
-        <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def allocateNssi= new DoAllocateCoreNSSI()
-allocateNssi.prepareFailedOperationStatusUpdate(execution)</bpmn:script>
-      </bpmn:scriptTask>
+      </bpmn:serviceTask>
       <bpmn:serviceTask id="Activity_0frxrqx" name="Update Resource Operation Status">
         <bpmn:extensionElements>
           <camunda:connector>

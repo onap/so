@@ -1,31 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="1.11.3">
+<bpmn:definitions xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="1.11.3">
   <bpmn:process id="DoDeleteVFCNetworkServiceInstance" name="DoDeleteVFCNetworkServiceInstance" isExecutable="true">
     <bpmn:startEvent id="deleteNS_StartEvent" name="deleteNS_StartEvent">
       <bpmn:outgoing>SequenceFlow_1qo2pln</bpmn:outgoing>
     </bpmn:startEvent>
     <bpmn:sequenceFlow id="SequenceFlow_1qo2pln" sourceRef="deleteNS_StartEvent" targetRef="PreprocessIncomingRequest_task" />
-    <bpmn:scriptTask id="Task_09nzhwk" name="Delete Network Service" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_09nzhwk" name="Delete Network Service" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteVFCNetworkServiceInstance$DeleteNetworkService">
       <bpmn:incoming>terminateFinished_SequenceFlow</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1sjop71</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def dcsi = new DoDeleteVFCNetworkServiceInstance()
-dcsi.deleteNetworkService(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="PreprocessIncomingRequest_task" name="Preprocess Incoming Request" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="PreprocessIncomingRequest_task" name="Preprocess Incoming Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteVFCNetworkServiceInstance$PreProcessRequest">
       <bpmn:incoming>SequenceFlow_1qo2pln</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_150q0fo</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def dcsi = new DoDeleteVFCNetworkServiceInstance()
-dcsi.preProcessRequest(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="terminate_NSTask" name="terminate Network Service" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="terminate_NSTask" name="terminate Network Service" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteVFCNetworkServiceInstance$TerminateNetworkService">
       <bpmn:incoming>SequenceFlow_1h1c24p</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1ywe21t</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def dcsi = new DoDeleteVFCNetworkServiceInstance()
-dcsi.terminateNetworkService(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:exclusiveGateway id="ExclusiveGateway_0zfksms" name="Delete NS Success?">
       <bpmn:incoming>SequenceFlow_1sjop71</bpmn:incoming>
       <bpmn:outgoing>deleteNSFailed_SequenceFlow</bpmn:outgoing>
@@ -67,29 +58,20 @@ dcsi.terminateNetworkService(execution)]]></bpmn:script>
     <bpmn:endEvent id="EndEvent_1x6k78c">
       <bpmn:incoming>SequenceFlow_0cq2q6g</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:scriptTask id="queryJob_Task" name="Query NS Progress" scriptFormat="groovy">
+    <bpmn:serviceTask id="queryJob_Task" name="Query NS Progress" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteVFCNetworkServiceInstance$QueryNSProgress">
       <bpmn:incoming>terminateSuccess_SequenceFlow</bpmn:incoming>
       <bpmn:incoming>SequenceFlow_1gsbpxj</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0xqo13p</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def dcsi = new DoDeleteVFCNetworkServiceInstance()
-dcsi.queryNSProgress(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="finishNSDelete_Task" name="Finish NS Delete">
+    </bpmn:serviceTask>
+    <bpmn:task id="finishNSDelete_Task" name="Finish NS Delete">
       <bpmn:incoming>deleteNSSuccess_SequenceFlow</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0cq2q6g</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def dcsi = new DoCreateVFCNetworkServiceInstance()
-dcsi.finishNSDelete(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:task>
     <bpmn:sequenceFlow id="SequenceFlow_0xqo13p" sourceRef="queryJob_Task" targetRef="ExclusiveGateway_15492gl" />
-    <bpmn:scriptTask id="timeDelay_Task" name="timeDelay" scriptFormat="groovy">
+    <bpmn:serviceTask id="timeDelay_Task" name="timeDelay" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteVFCNetworkServiceInstance$TimeDelay">
       <bpmn:incoming>terminateProcessing_SequenceFlow</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1gsbpxj</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def dcsi = new DoDeleteVFCNetworkServiceInstance()
-dcsi.timeDelay(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_1gsbpxj" sourceRef="timeDelay_Task" targetRef="queryJob_Task" />
     <bpmn:sequenceFlow id="SequenceFlow_150q0fo" sourceRef="PreprocessIncomingRequest_task" targetRef="deleteNSRelationship" />
     <bpmn:sequenceFlow id="SequenceFlow_1sjop71" sourceRef="Task_09nzhwk" targetRef="ExclusiveGateway_0zfksms" />
@@ -97,13 +79,10 @@ dcsi.timeDelay(execution)]]></bpmn:script>
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression"><![CDATA[#{(execution.getVariable("operationStatus" ) == "finished")}]]></bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="SequenceFlow_1h1c24p" sourceRef="deleteNSRelationship" targetRef="terminate_NSTask" />
-    <bpmn:scriptTask id="deleteNSRelationship" name="Delete NS Relationship " scriptFormat="groovy">
+    <bpmn:serviceTask id="deleteNSRelationship" name="Delete NS Relationship " camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteVFCNetworkServiceInstance$DeleteNSRelationship">
       <bpmn:incoming>SequenceFlow_150q0fo</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1h1c24p</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def dcsi = new DoDeleteVFCNetworkServiceInstance()
-dcsi.deleteNSRelationship(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_1">
     <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="DoDeleteVFCNetworkServiceInstance">

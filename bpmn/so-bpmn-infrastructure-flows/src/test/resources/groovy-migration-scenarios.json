@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "baseline": {
     "originRevision": "9ab75d74efaf02ae1f74d62d4b1d8b20dc7189d6",
-    "sha256": "41f415fff7ef630caaa92eb65edab111c9c20f82339251cb8f42e54e385630a6",
-    "resources": 238,
-    "processes": 238,
-    "groovySurfaces": 559,
+    "sha256": "201689087ab0da450a518f95e73ae0a9f632877ba7ccd1ef78e17802ff818a04",
+    "resources": 237,
+    "processes": 237,
+    "groovySurfaces": 360,
     "detection": "Groovy scriptFormat and explicit language attributes"
   },
   "protectedSurfaces": [],
@@ -4370,6 +4370,54 @@
       "module": "so-bpmn-infrastructure-flows",
       "processId": "UpdateVfModuleInfra",
       "test": "org.onap.so.bpmn.infrastructure.process.VfModuleUpdateProcessTest#validVidRequestPassesModuleIdentityAndCompletes"
+    },
+    {
+      "id": "addonModuleWithVolumeFindsItsBaseAndConfirmsTenantBeforeSdnc",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DoUpdateVfModule",
+      "test": "org.onap.so.bpmn.infrastructure.process.DoUpdateVfModuleProcessTest#addonModuleWithVolumeFindsItsBaseAndConfirmsTenantBeforeSdnc"
+    },
+    {
+      "id": "baseModuleWithAddonStopsBeforeAnyAdapterCall",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DoDeleteVfModuleFromVnf",
+      "test": "org.onap.so.bpmn.infrastructure.process.VfModuleFromVnfDeletionProcessTest#baseModuleWithAddonStopsBeforeAnyAdapterCall"
+    },
+    {
+      "id": "addonDeletionCallsAdaptersAndRemovesItsNetworkPolicy",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DoDeleteVfModuleFromVnf",
+      "test": "org.onap.so.bpmn.infrastructure.process.VfModuleFromVnfDeletionProcessTest#addonDeletionCallsAdaptersAndRemovesItsNetworkPolicy"
+    },
+    {
+      "id": "adapterReceivesTheVolumeIdentityAndEscapedInputParameters",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DoCreateVfModuleVolumeV2",
+      "test": "org.onap.so.bpmn.infrastructure.process.VfModuleVolumeCreateProcessTest#adapterReceivesTheVolumeIdentityAndEscapedInputParameters"
+    },
+    {
+      "id": "resourceCreationBuildsTheAdapterPayloadAndStopsWhenRejected",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "CreateVFCNSResource",
+      "test": "org.onap.so.bpmn.infrastructure.process.VfcNetworkServiceProcessTest#resourceCreationBuildsTheAdapterPayloadAndStopsWhenRejected"
+    },
+    {
+      "id": "failedPollingDoesNotEnterTheDeleteTask",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DoDeleteVFCNetworkServiceInstance",
+      "test": "org.onap.so.bpmn.infrastructure.process.VfcNetworkServiceProcessTest#failedPollingDoesNotEnterTheDeleteTask"
+    },
+    {
+      "id": "readsACompletedOperationWithTheOriginalSoapRequest",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "CheckServiceProcessStatus",
+      "test": "org.onap.so.bpmn.infrastructure.process.CheckServiceProcessStatusProcessTest#readsACompletedOperationWithTheOriginalSoapRequest"
+    },
+    {
+      "id": "retriesARequestDbErrorAndReturnsTheTimeoutVariables",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "CheckServiceProcessStatus",
+      "test": "org.onap.so.bpmn.infrastructure.process.CheckServiceProcessStatusProcessTest#retriesARequestDbErrorAndReturnsTheTimeoutVariables"
     }
   ],
   "coverageSlices": [],

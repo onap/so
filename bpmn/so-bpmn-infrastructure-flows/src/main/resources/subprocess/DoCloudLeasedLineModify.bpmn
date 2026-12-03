@@ -22,49 +22,32 @@
     <bpmn:endEvent id="EndEvent_05h01gx" name="End">
       <bpmn:incoming>Flow_1akxvak</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:scriptTask id="ScriptTask_1ssh2l9" name="Prepare Update Resource Oper Status((finish)" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_1ssh2l9" name="Prepare Update Resource Oper Status((finish)" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCloudLeasedLineModify$PrepareUpdateJobStatus">
       <bpmn:incoming>SequenceFlow_0kixzdj</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1qv8qw1</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def runScript = new DoCloudLeasedLineModify()
-runScript.prepareUpdateJobStatus(execution,"FINISHED","100","Modified CLL successfully")</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_03s744c" sourceRef="StartEvent_1nbljfd" targetRef="ScriptTask_1tc44ge" />
     <bpmn:sequenceFlow id="SequenceFlow_1qv8qw1" sourceRef="ScriptTask_1ssh2l9" targetRef="Activity_0ziz3ti" />
-    <bpmn:scriptTask id="ScriptTask_19uxoi8" name="Update AAI Status" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_19uxoi8" name="Update AAI Status" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCloudLeasedLineModify$UpdateAAIOrchStatus">
       <bpmn:incoming>Flow_0h5rwlh</bpmn:incoming>
       <bpmn:incoming>Flow_0b3rxne</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0kixzdj</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-execution.setVariable("orchestrationStatus", "modified")
-def runScript = new DoCloudLeasedLineModify()
-runScript.updateAAIOrchStatus(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_0kixzdj" sourceRef="ScriptTask_19uxoi8" targetRef="ScriptTask_1ssh2l9" />
-    <bpmn:scriptTask id="Activity_0phv8e5" name="Modify CLL instance in AAI" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_0phv8e5" name="Modify CLL instance in AAI" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCloudLeasedLineModify$UpdateServiceInstanceInAAI">
       <bpmn:incoming>SequenceFlow_07e12rt</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1jdb2oq</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-
-def runScript = new DoCloudLeasedLineModify()
-runScript.updateServiceInstanceInAAI(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_1jdb2oq" sourceRef="Activity_0phv8e5" targetRef="Gateway_1o68a9z" />
-    <bpmn:scriptTask id="ScriptTask_1tc44ge" name="PreProcess Incoming Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_1tc44ge" name="PreProcess Incoming Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCloudLeasedLineModify$PreProcessRequest">
       <bpmn:incoming>SequenceFlow_03s744c</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_07e12rt</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def runScript = new DoCloudLeasedLineModify()
-runScript.preProcessRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_07e12rt" sourceRef="ScriptTask_1tc44ge" targetRef="Activity_0phv8e5" />
-    <bpmn:scriptTask id="Activity_0h1vr2l" name="PreProcess SDNC Modify CLL Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_0h1vr2l" name="PreProcess SDNC Modify CLL Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCloudLeasedLineModify$PreprocessSdncModifyCllRequest">
       <bpmn:incoming>Flow_0cm9i4m</bpmn:incoming>
       <bpmn:outgoing>Flow_1dvo5ih</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def runScript = new DoCloudLeasedLineModify()
-runScript.preprocessSdncModifyCllRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_1dvo5ih" sourceRef="Activity_0h1vr2l" targetRef="Activity_14ab476" />
     <bpmn:callActivity id="Activity_14ab476" name="Call SDNC Adapter: Modify CLL" calledElement="sdncAdapter">
       <bpmn:extensionElements>
@@ -80,16 +63,10 @@ runScript.preprocessSdncModifyCllRequest(execution)</bpmn:script>
       <bpmn:outgoing>Flow_139j3yd</bpmn:outgoing>
     </bpmn:callActivity>
     <bpmn:sequenceFlow id="Flow_139j3yd" sourceRef="Activity_14ab476" targetRef="Activity_1vtz33q" />
-    <bpmn:scriptTask id="Activity_1vtz33q" name="Postprocess SDNC Modify CLL Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_1vtz33q" name="Postprocess SDNC Modify CLL Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCloudLeasedLineModify$ValidateSDNCResponse">
       <bpmn:incoming>Flow_139j3yd</bpmn:incoming>
       <bpmn:outgoing>Flow_0h5rwlh</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-
-String response = execution.getVariable("CLL_SDNCAdapterResponse")
-
-def runScript = new DoCloudLeasedLineModify()
-runScript.validateSDNCResponse(execution, response, "modify")</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_0h5rwlh" sourceRef="Activity_1vtz33q" targetRef="ScriptTask_19uxoi8" />
     <bpmn:serviceTask id="Activity_0ziz3ti" name="Update Resource Operation Status">
       <bpmn:extensionElements>

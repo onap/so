@@ -4,14 +4,11 @@
     <bpmn:startEvent id="StartEvent_1" name="start check processing status">
       <bpmn:outgoing>SequenceFlow_1g4lx01</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:scriptTask id="ScriptTask_1mlave2" name="Prepare service Check Process status Req&#10;" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_1mlave2" name="Prepare service Check Process status Req&#10;" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CheckServiceProcessStatus$PreCheckServiceStatusReq">
       <bpmn:incoming>SequenceFlow_0e29y0f</bpmn:incoming>
       <bpmn:incoming>SequenceFlow_1n5nl53</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0r1x26k</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi= new CheckServiceProcessStatus()
-csi.preCheckServiceStatusReq(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:serviceTask id="ServiceTask_0w5fmqn" name="get service Operation Status&#10;">
       <bpmn:extensionElements>
         <camunda:connector>
@@ -34,26 +31,20 @@ csi.preCheckServiceStatusReq(execution)</bpmn:script>
       <bpmn:incoming>SequenceFlow_0r1x26k</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_009p8v1</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:scriptTask id="ScriptTask_0z37e29" name="handler service status Response&#10;" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_0z37e29" name="handler service status Response&#10;" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CheckServiceProcessStatus$HandlerServiceStatusResp">
       <bpmn:incoming>SequenceFlow_009p8v1</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0yws8fh</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi= new CheckServiceProcessStatus()
-csi.handlerServiceStatusResp(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:exclusiveGateway id="ExclusiveGateway_0gk7p3l" name="Is service process finished?&#10;" default="SequenceFlow_01o92x6">
       <bpmn:incoming>SequenceFlow_0yws8fh</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_18jgpa8</bpmn:outgoing>
       <bpmn:outgoing>SequenceFlow_01o92x6</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:scriptTask id="ScriptTask_1ao91w3" name="Time Delay" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_1ao91w3" name="Time Delay" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CheckServiceProcessStatus$TimeWaitDelay">
       <bpmn:incoming>SequenceFlow_1pxnqsp</bpmn:incoming>
       <bpmn:incoming>SequenceFlow_1ktr440</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0e29y0f</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi= new CheckServiceProcessStatus()
-csi.timeWaitDelay(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_0e29y0f" sourceRef="ScriptTask_1ao91w3" targetRef="ScriptTask_1mlave2" />
     <bpmn:sequenceFlow id="SequenceFlow_0r1x26k" sourceRef="ScriptTask_1mlave2" targetRef="ServiceTask_0w5fmqn" />
     <bpmn:sequenceFlow id="SequenceFlow_009p8v1" sourceRef="ServiceTask_0w5fmqn" targetRef="ScriptTask_0z37e29" />
@@ -66,20 +57,14 @@ csi.timeWaitDelay(execution)</bpmn:script>
     </bpmn:endEvent>
     <bpmn:sequenceFlow id="SequenceFlow_1g4lx01" sourceRef="StartEvent_1" targetRef="Task_1djj44q" />
     <bpmn:sequenceFlow id="SequenceFlow_1n5nl53" sourceRef="Task_1djj44q" targetRef="ScriptTask_1mlave2" />
-    <bpmn:scriptTask id="Task_1djj44q" name="Prepare request" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_1djj44q" name="Prepare request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CheckServiceProcessStatus$PreProcessRequest">
       <bpmn:incoming>SequenceFlow_1g4lx01</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1n5nl53</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi= new CheckServiceProcessStatus()
-csi.preProcessRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="ScriptTask_0oic8cv" name="prepare Update Service Operation progress" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ScriptTask_0oic8cv" name="prepare Update Service Operation progress" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CheckServiceProcessStatus$PreUpdateOperationProgress">
       <bpmn:incoming>SequenceFlow_0591ght</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1q8dls4</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi= new CheckServiceProcessStatus()
-csi.preUpdateOperationProgress(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_1q8dls4" sourceRef="ScriptTask_0oic8cv" targetRef="ServiceTask_1b60rre" />
     <bpmn:serviceTask id="ServiceTask_1b60rre" name="Update Service Operation Status">
       <bpmn:extensionElements>

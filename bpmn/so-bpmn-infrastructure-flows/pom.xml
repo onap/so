@@ -46,6 +46,7 @@
                 <include>**/ServiceInstanceControllerRollbackProcessTest.java</include>
                 <include>**/ServiceInstanceRollbackProcessTest.java</include>
                 <include>**/VfModuleDeletionFailureProcessTest.java</include>
+                <include>**/VfModuleFromVnfDeletionProcessTest.java</include>
                 <include>**/VfModuleInventoryDeletionProcessTest.java</include>
                 <include>**/VnfCreationProcessTest.java</include>
                 <include>**/VnfInventoryCreationProcessTest.java</include>
@@ -137,6 +138,7 @@
                   <exclude>**/ServiceInstanceControllerRollbackProcessTest.java</exclude>
                   <exclude>**/ServiceInstanceRollbackProcessTest.java</exclude>
                   <exclude>**/VfModuleDeletionFailureProcessTest.java</exclude>
+                  <exclude>**/VfModuleFromVnfDeletionProcessTest.java</exclude>
                   <exclude>**/VfModuleInventoryDeletionProcessTest.java</exclude>
                   <exclude>**/VnfCreationProcessTest.java</exclude>
                   <exclude>**/VnfInventoryCreationProcessTest.java</exclude>
