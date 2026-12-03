@@ -112,13 +112,10 @@ def mcnssi= new DoModifyCoreNSSI()
       <bpmn:endEvent id="Event_05xctbx">
         <bpmn:incoming>Flow_00tfsrn</bpmn:incoming>
       </bpmn:endEvent>
-      <bpmn:scriptTask id="Activity_0opij79" name="Handle Unexpected Error" scriptFormat="groovy">
+      <bpmn:serviceTask id="Activity_0opij79" name="Handle Unexpected Error" camunda:class="org.onap.so.bpmn.common.scripts.WorkflowExceptionDelegates$ProcessJavaException">
         <bpmn:incoming>Flow_07ftouz</bpmn:incoming>
         <bpmn:outgoing>Flow_00tfsrn</bpmn:outgoing>
-        <bpmn:script>import org.onap.so.bpmn.common.scripts.*
-ExceptionUtil ex = new ExceptionUtil()
-ex.processJavaException(execution)</bpmn:script>
-      </bpmn:scriptTask>
+      </bpmn:serviceTask>
       <bpmn:scriptTask id="Activity_099prfj" name="Prepare Resource Operation Status Update" scriptFormat="groovy">
         <bpmn:incoming>Flow_1i9kph3</bpmn:incoming>
         <bpmn:outgoing>Flow_14kgrjc</bpmn:outgoing>

@@ -283,13 +283,10 @@ deallocator.terminateTNMHNssi(execution)</bpmn:script>
       <bpmn:endEvent id="Event_0ugnt78">
         <bpmn:incoming>Flow_035ivcv</bpmn:incoming>
       </bpmn:endEvent>
-      <bpmn:scriptTask id="Activity_1mzoss1" name="Handle Unexpected Error" scriptFormat="groovy">
+      <bpmn:serviceTask id="Activity_1mzoss1" name="Handle Unexpected Error" camunda:class="org.onap.so.bpmn.common.scripts.WorkflowExceptionDelegates$ProcessJavaException">
         <bpmn:incoming>Flow_0nsc2oc</bpmn:incoming>
         <bpmn:outgoing>Flow_035ivcv</bpmn:outgoing>
-        <bpmn:script>import org.onap.so.bpmn.common.scripts.*
-ExceptionUtil ex = new ExceptionUtil()
-ex.processJavaException(execution)</bpmn:script>
-      </bpmn:scriptTask>
+      </bpmn:serviceTask>
       <bpmn:sequenceFlow id="Flow_035ivcv" sourceRef="Activity_1mzoss1" targetRef="Event_0ugnt78" />
       <bpmn:serviceTask id="Activity_055w5hr" name="Update Resource Operation Status">
         <bpmn:extensionElements>
@@ -416,13 +413,10 @@ deallocator.processSdnrResponse(execution)</bpmn:script>
       <bpmn:endEvent id="Event_0qb738v">
         <bpmn:incoming>Flow_1b5mtc4</bpmn:incoming>
       </bpmn:endEvent>
-      <bpmn:scriptTask id="Activity_0187ysa" name="Handle Unexpected Error" scriptFormat="groovy">
+      <bpmn:serviceTask id="Activity_0187ysa" name="Handle Unexpected Error" camunda:class="org.onap.so.bpmn.common.scripts.WorkflowExceptionDelegates$ProcessJavaException">
         <bpmn:incoming>Flow_0bkcs42</bpmn:incoming>
         <bpmn:outgoing>Flow_1b5mtc4</bpmn:outgoing>
-        <bpmn:script>import org.onap.so.bpmn.common.scripts.*
-ExceptionUtil ex = new ExceptionUtil()
-ex.processJavaException(execution)</bpmn:script>
-      </bpmn:scriptTask>
+      </bpmn:serviceTask>
       <bpmn:sequenceFlow id="Flow_1b5mtc4" sourceRef="Activity_0187ysa" targetRef="Event_0qb738v" />
       <bpmn:sequenceFlow id="Flow_0bkcs42" sourceRef="Event_1bqq1on" targetRef="Activity_0187ysa" />
     </bpmn:subProcess>
