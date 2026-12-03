@@ -27,7 +27,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectReader;
-import groovy.lang.MetaMethod;
+import java.lang.reflect.InvocationTargetException;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
@@ -41,7 +41,7 @@ import org.camunda.bpm.engine.variable.VariableMap;
 import org.camunda.bpm.engine.variable.Variables;
 import org.camunda.bpm.engine.variable.Variables.SerializationDataFormats;
 import org.camunda.bpm.engine.variable.value.ObjectValue;
-import org.codehaus.groovy.runtime.InvokerHelper;
+import org.apache.commons.lang3.reflect.MethodUtils;
 import org.onap.aaiclient.client.aai.AAIResourcesClient;
 import org.onap.so.bpmn.common.workflow.context.WorkflowCallbackResponse;
 import org.onap.so.bpmn.common.workflow.context.WorkflowContextHolder;
@@ -286,7 +286,7 @@ public abstract class AbstractServiceTaskProcessor implements ServiceTaskProcess
         }
     }
 
-    /** Preserves Groovy method selection for BPMN definitions still calling named script methods. */
+    /** Invokes a named task in a previously deployed definition. */
     public void executeMethod(String methodName, Object... args) {
         if (args == null || args.length == 0) {
             return;
@@ -294,16 +294,25 @@ public abstract class AbstractServiceTaskProcessor implements ServiceTaskProcess
 
         DelegateExecution execution = (DelegateExecution) args[0];
         try {
-            MetaMethod method = InvokerHelper.getMetaClass(this).getMetaMethod(methodName, args);
-            if (method != null) {
-                method.invoke(this, args);
+            MethodUtils.invokeMethod(this, true, methodName, args);
+        } catch (NoSuchMethodException ignored) {
+            // Older callers also permit a missing optional method.
+        } catch (InvocationTargetException ex) {
+            Throwable cause = ex.getCause();
+            if (cause instanceof BpmnError) {
+                throw (BpmnError) cause;
             }
-        } catch (BpmnError error) {
-            throw error;
+            String message = cause instanceof RuntimeException ? cause.getMessage() : cause.toString();
+            handleTaskInvocationFailure(execution, methodName, cause, message);
         } catch (Exception ex) {
-            logger.debug("Unexpected error invoking {}", methodName, ex);
-            new ExceptionUtil().buildAndThrowWorkflowException(execution, 9999, ex.getMessage());
+            handleTaskInvocationFailure(execution, methodName, ex, ex.getMessage());
         }
+    }
+
+    private static void handleTaskInvocationFailure(DelegateExecution execution, String methodName, Throwable cause,
+            String message) {
+        logger.debug("Unexpected error invoking {}", methodName, cause);
+        new ExceptionUtil().buildAndThrowWorkflowException(execution, 9999, message);
     }
 
     public static String labelMaker(Object value) {

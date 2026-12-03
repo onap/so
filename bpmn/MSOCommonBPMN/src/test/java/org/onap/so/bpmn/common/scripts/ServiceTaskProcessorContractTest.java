@@ -299,6 +299,18 @@ public class ServiceTaskProcessorContractTest {
         verify(execution, never()).setVariable(anyString(), any());
     }
 
+    @Test
+    public void namedLegacyTaskRecordsInvocationErrorsAsWorkflowFailures() {
+        try {
+            processor.executeMethod("failingLegacyTask", execution);
+            fail("Expected workflow error");
+        } catch (BpmnError error) {
+            var stored = (WorkflowException) variables.get("WorkflowException");
+            assertEquals(9999, stored.getErrorCode());
+            assertEquals("java.lang.AssertionError: legacy task failed", stored.getErrorMessage());
+        }
+    }
+
     private void assertPayload(String name, Object expected) {
         assertTrue(variables.get(name) instanceof VariableMap);
         VariableMap map = (VariableMap) variables.get(name);
@@ -322,6 +334,11 @@ public class ServiceTaskProcessorContractTest {
     }
 
     private static class Processor extends AbstractServiceTaskProcessor {
+        public void failingLegacyTask(DelegateExecution execution) {
+            throw new AssertionError("legacy task failed");
+        }
+
+
         @Override
         public void preProcessRequest(DelegateExecution execution) {}
 
