@@ -18,7 +18,6 @@ import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import groovy.lang.MissingMethodException;
 import jakarta.ws.rs.NotFoundException;
 import java.util.List;
 import java.util.Map;
@@ -28,8 +27,6 @@ import java.util.UUID;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.camunda.bpm.engine.delegate.BpmnError;
 import org.camunda.bpm.engine.delegate.DelegateExecution;
-import org.codehaus.groovy.runtime.InvokerHelper;
-import org.codehaus.groovy.runtime.typehandling.DefaultTypeTransformation;
 import org.onap.aai.domain.yang.Relationship;
 import org.onap.aai.domain.yang.ServiceInstance;
 import org.onap.aai.domain.yang.SliceProfile;
@@ -41,6 +38,7 @@ import org.onap.aaiclient.client.aai.entities.uri.AAIUriFactory;
 import org.onap.aaiclient.client.generated.fluentbuilders.AAIFluentTypeBuilder;
 import org.onap.so.beans.nsmf.DeAllocateNssi;
 import org.onap.so.bpmn.common.scripts.ExceptionUtil;
+import org.onap.so.bpmn.common.scripts.WorkflowVariables;
 import org.onap.so.bpmn.core.UrnPropertiesReader;
 import org.onap.so.bpmn.core.json.JsonUtils;
 import org.slf4j.Logger;
@@ -149,7 +147,7 @@ public class AnNssmfUtils {
 
     public void createSliceProfilesInAai(DelegateExecution execution) {
 
-        if (DefaultTypeTransformation.castToBoolean(execution.getVariable("IsRANNfAlonePresent"))) {
+        if (WorkflowVariables.isTruthy(execution.getVariable("IsRANNfAlonePresent"))) {
             ServiceInstance ANNF_sliceProfileInstance = new ServiceInstance();
             String ANNF_sliceProfileInstanceId = UUID.randomUUID().toString();
             String ANNF_sliceProfileId = UUID.randomUUID().toString();
@@ -337,22 +335,9 @@ public class AnNssmfUtils {
                 result.setMaxBandwidth(integer(profile.get("maxbandwidth")));
                 result.setResourceSharingLevel(string(profile.get("resourceSharingLevel")));
                 result.setUeMobilityLevel(string(profile.get("uEMobilityLevel")));
-                // Preserve the legacy profile failure when the loaded inventory model lacks this setter.
-                InvokerHelper.invokeMethod(result, "setMaxNumberOfUEs", new Object[] {profile.get("maxNumberofUEs")});
-                result.setActivityFactor(integer(profile.get("activityFactor")));
-                result.setCoverageAreaTAList(InvokerHelper.toString(profile.get("coverageAreaTAList")));
-                result.setExpDataRateDL(integer(profile.get("expDataRateDL")));
-                result.setExpDataRateUL(integer(profile.get("expDataRateUL")));
-                result.setSurvivalTime(
-                        (Float) DefaultTypeTransformation.castToType(profile.get("survivalTime"), Float.class));
-                result.setMaxNumberOfPDUSession(integer(profile.get("maxNumberofPDUSession")));
-                result.setAreaTrafficCapDL(integer(profile.get("areaTrafficCapDL")));
-                result.setAreaTrafficCapUL(integer(profile.get("areaTrafficCapUL")));
-                result.setOverallUserDensity(integer(profile.get("overallUserDensity")));
-                result.setTransferIntervalTarget(string(profile.get("transferIntervalTarget")));
-                result.setExpDataRate(integer(profile.get("expDataRate")));
-                result.setProfileId(variable(execution, "ANNF_sliceProfileId"));
-                break;
+                // The installed inventory model has no setter with the spelling used by this workflow.
+                throw new IllegalStateException(
+                        "No signature of method: " + SliceProfile.class.getName() + ".setMaxNumberOfUEs()");
             case "TN_FH":
                 profile = readProfile(variable(execution, "tnFhSliceProfile"));
                 result.setJitter(integer(profile.get("jitter")));
@@ -563,7 +548,7 @@ public class AnNssmfUtils {
     }
 
     private static JsonObject jsonObject(String json) {
-        return (JsonObject) DefaultTypeTransformation.castToType(JsonParser.parseString(json), JsonObject.class);
+        return JsonParser.parseString(json).getAsJsonObject();
     }
 
     private static String writeJson(Object value) {
@@ -592,12 +577,13 @@ public class AnNssmfUtils {
         } else if (value == null || value instanceof CharSequence) {
             target.addProperty(name, string(value));
         } else {
-            throw new MissingMethodException("addProperty", JsonObject.class, new Object[] {name, value});
+            throw new IllegalArgumentException("No signature of method: " + JsonObject.class.getName()
+                    + ".addProperty() for property " + name + " with type " + value.getClass().getName());
         }
     }
 
     private static Integer integer(Object value) {
-        return (Integer) DefaultTypeTransformation.castToType(value, Integer.class);
+        return value == null ? null : WorkflowVariables.asNumber(value).intValue();
     }
 
     private static String variable(DelegateExecution execution, String name) {

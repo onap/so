@@ -29,7 +29,7 @@ import java.util.Map;
 import org.camunda.bpm.engine.delegate.BpmnError;
 import org.camunda.bpm.engine.delegate.DelegateExecution;
 import org.camunda.bpm.engine.delegate.JavaDelegate;
-import org.codehaus.groovy.runtime.InvokerHelper;
+import org.onap.so.bpmn.common.scripts.WorkflowVariables;
 import org.onap.so.bpmn.common.scripts.VidUtils;
 import org.onap.so.bpmn.core.WorkflowException;
 import org.onap.so.bpmn.core.json.JsonUtils;
@@ -80,7 +80,7 @@ public class DeleteGenericALaCarteServiceInstance extends GenericALaCarteService
                 Map<?, ?> parameter = (Map<?, ?>) entry;
                 Object value = parameter.get("value");
                 // Preserve the serialized strings from existing Groovy requests, including nested lists.
-                String text = value instanceof List ? InvokerHelper.toString(value) : String.valueOf(value);
+                String text = value instanceof List ? WorkflowVariables.formatValue(value) : String.valueOf(value);
                 input.put((String) parameter.get("name"), text);
             }
             execution.setVariable("serviceInputParams", input);
