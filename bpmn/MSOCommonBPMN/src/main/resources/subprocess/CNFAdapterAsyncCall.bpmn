@@ -23,20 +23,14 @@
     <bpmn:sequenceFlow id="Flow_0q7kp9w" sourceRef="StartEvent_1" targetRef="Activity_0lttdg6" />
     <bpmn:sequenceFlow id="Flow_0cy88g6" sourceRef="Activity_0fhymrt" targetRef="Event_15f5cnf" />
     <bpmn:sequenceFlow id="Flow_04o97wl" sourceRef="Activity_0lttdg6" targetRef="Activity_1ttieoz" />
-    <bpmn:scriptTask id="Activity_0lttdg6" name="Preprocess request" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_0lttdg6" name="Preprocess request" camunda:class="org.onap.so.bpmn.common.scripts.CNFAdapterAsync$PreProcessRequest">
       <bpmn:incoming>Flow_0q7kp9w</bpmn:incoming>
       <bpmn:outgoing>Flow_04o97wl</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.common.scripts.*
-def cnf= new CNFAdapterAsync()
-cnf.preProcessRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Activity_1ttieoz" name="Call CnfAdapter" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Activity_1ttieoz" name="Call CnfAdapter" camunda:class="org.onap.so.bpmn.common.scripts.CNFAdapterAsync$CallCnfAdapter">
       <bpmn:incoming>Flow_04o97wl</bpmn:incoming>
       <bpmn:outgoing>Flow_0njjlbm</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.common.scripts.*
-def cnf= new CNFAdapterAsync()
-cnf.callCnfAdapter(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:subProcess id="Activity_06t66qc" name="Error Handling&#10;&#10;" triggeredByEvent="true">
       <bpmn:startEvent id="Event_0ny1qj3">
         <bpmn:outgoing>Flow_0xo7st8</bpmn:outgoing>
