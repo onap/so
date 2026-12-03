@@ -20,8 +20,13 @@
 package org.onap.so.bpmn.infrastructure.process;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mockConstruction;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -33,9 +38,15 @@ import org.camunda.bpm.engine.ProcessEngineConfiguration;
 import org.camunda.bpm.engine.history.HistoricVariableInstance;
 import org.camunda.bpm.engine.impl.cfg.ProcessEngineConfigurationImpl;
 import org.camunda.bpm.engine.runtime.ProcessInstance;
+import org.camunda.bpm.model.bpmn.Bpmn;
+import org.camunda.bpm.model.bpmn.instance.ScriptTask;
+import org.camunda.bpm.model.bpmn.instance.ServiceTask;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.Test;
+import org.onap.aaiclient.client.aai.AAIResourcesClient;
+import org.onap.aaiclient.client.aai.entities.AAIResultWrapper;
+import org.onap.aaiclient.client.aai.entities.uri.AAIResourceUri;
 import org.onap.so.bpmn.core.RollbackData;
 import org.onap.so.bpmn.core.WorkflowException;
 
@@ -65,6 +76,72 @@ public class VnfRollbackControlProcessTest {
     public static void closeEngine() {
         if (engine != null) {
             engine.close();
+        }
+    }
+
+    @Test
+    public void vnfDeletionParentUsesJavaTasks() {
+        var deployment = engine.getRepositoryService().createDeployment()
+                .addClasspathResource("process/DeleteVnfInfra.bpmn").deploy();
+        var definition = engine.getRepositoryService().createProcessDefinitionQuery().deploymentId(deployment.getId())
+                .singleResult();
+        var model = engine.getRepositoryService().getBpmnModelInstance(definition.getId());
+        assertEquals(0, model.getModelElementsByType(ScriptTask.class).size());
+        assertTrue(model.getModelElementById("intialization") instanceof ServiceTask);
+        assertTrue(model.getModelElementById("prepareFalloutHandlerRequest") instanceof ServiceTask);
+    }
+
+    @Test
+    public void deletionPreservesTheCascadeFlagAndCompletionPayload() {
+        var resources =
+                engine.getRepositoryService().createDeployment().addClasspathResource("process/DeleteVnfInfra.bpmn");
+        for (String key : new String[] {"DoDeleteVnf", "DoDeleteVnfAndModules", "CompleteMsoProcess"}) {
+            resources.addModelInstance(key + ".bpmn", Bpmn.createExecutableProcess(key).startEvent().endEvent().done());
+        }
+        resources.deploy();
+
+        for (boolean cascade : new boolean[] {false, true}) {
+            String request = "{\"requestDetails\":{\"requestInfo\":{\"source\":\"A & B\"},"
+                    + "\"requestParameters\":{\"cascadeDelete\":" + cascade + "}}}";
+            String id =
+                    engine.getRuntimeService()
+                            .startProcessInstanceByKey("DeleteVnfInfra",
+                                    Map.of("isAsyncProcess", true, "mso-request-id", "delete-" + cascade,
+                                            "serviceInstanceId", "service-1", "vnfId", "vnf-1", "bpmnRequest", request))
+                            .getId();
+
+            assertEquals(cascade, value(id, "DELVI_cascadeDelete"));
+            assertEquals("202", value(id, "DeleteVnfInfraResponseCode"));
+            assertEquals("Success", value(id, "WorkflowResponse"));
+            assertActivity(id, cascade ? "Task_0ob25pp" : "DeleteVnf", 1);
+            assertActivity(id, cascade ? "DeleteVnf" : "Task_0ob25pp", 0);
+            String completion = (String) value(id, "DELVI_completionHandlerRequest");
+            assertTrue(completion.contains("<source>A &amp; B</source>"));
+            assertTrue(completion.contains("<vnfId>vnf-1</vnfId>"));
+        }
+    }
+
+    @Test
+    public void deletionSubprocessDeletesOnlyTheRequestedInventoryEntry() {
+        var deployment = engine.getRepositoryService().createDeployment()
+                .addClasspathResource("subprocess/DoDeleteVnf.bpmn").deploy();
+        var definition = engine.getRepositoryService().createProcessDefinitionQuery().deploymentId(deployment.getId())
+                .singleResult();
+        var model = engine.getRepositoryService().getBpmnModelInstance(definition.getId());
+        assertEquals(0, model.getModelElementsByType(ScriptTask.class).size());
+        try (var inventory = mockConstruction(AAIResourcesClient.class, (client, ignored) -> {
+            when(client.exists(any(AAIResourceUri.class))).thenReturn(true);
+            when(client.get(any(AAIResourceUri.class))).thenReturn(new AAIResultWrapper("{\"vnf-id\":\"vnf-1\"}"));
+        })) {
+            String id = engine.getRuntimeService()
+                    .startProcessInstanceByKey("DoDeleteVnf", Map.of("vnfId", "vnf-1", "mso-request-id", "delete-1"))
+                    .getId();
+            assertEquals(2, inventory.constructed().size());
+            var uri = org.mockito.ArgumentCaptor.forClass(AAIResourceUri.class);
+            verify(inventory.constructed().get(1)).delete(uri.capture());
+            assertTrue(uri.getValue().build().getPath().endsWith("/generic-vnf/vnf-1"));
+            assertEquals(Boolean.FALSE, value(id, "DoDVNF_vnfInUse"));
+            assertActivity(id, "deleteVnf", 1);
         }
     }
 

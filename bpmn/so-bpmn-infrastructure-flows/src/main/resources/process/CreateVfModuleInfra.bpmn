@@ -44,13 +44,10 @@
       <bpmn2:incoming>SequenceFlow_1efipx3</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_4</bpmn2:outgoing>
     </bpmn2:callActivity>
-    <bpmn2:scriptTask id="SendResponse" name="Send Response" scriptFormat="groovy">
+    <bpmn2:serviceTask id="SendResponse" name="Send Response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateVfModuleInfra$SendResponse">
       <bpmn2:incoming>SequenceFlow_3</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1efipx3</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def createVfModule = new CreateVfModuleInfra()
-createVfModule.sendResponse(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:intermediateThrowEvent id="IntermediateThrowEvent_1" name="To FinishLine">
       <bpmn2:incoming>SequenceFlow_4</bpmn2:incoming>
       <bpmn2:linkEventDefinition id="_LinkEventDefinition_34" name="FinishLine" />
@@ -61,13 +58,10 @@ createVfModule.sendResponse(execution)]]></bpmn2:script>
       <bpmn2:linkEventDefinition id="_LinkEventDefinition_35" name="FinishLine" />
     </bpmn2:intermediateCatchEvent>
     <bpmn2:sequenceFlow id="SequenceFlow_5" name="" sourceRef="IntermediateCatchEvent_1" targetRef="PrepareUpdateInfraRequest" />
-    <bpmn2:scriptTask id="PrepareUpdateInfraRequest" name="Prepare Update Infra Request" scriptFormat="groovy">
+    <bpmn2:serviceTask id="PrepareUpdateInfraRequest" name="Prepare Update Infra Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateVfModuleInfra$PrepareUpdateInfraRequest">
       <bpmn2:incoming>SequenceFlow_5</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_6</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def createVfModule = new CreateVfModuleInfra()
-createVfModule.prepareUpdateInfraRequest(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:serviceTask id="ServiceTask_1" name="Update Infra Request">
       <bpmn2:extensionElements>
         <camunda:connector>
@@ -91,13 +85,10 @@ createVfModule.prepareUpdateInfraRequest(execution)]]></bpmn2:script>
       <bpmn2:outgoing>SequenceFlow_1crl7uf</bpmn2:outgoing>
     </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_6" name="" sourceRef="PrepareUpdateInfraRequest" targetRef="ServiceTask_1" />
-    <bpmn2:scriptTask id="PrepareMSOCompletionHandler" name="Prepare MSO Completion Handler" scriptFormat="groovy">
+    <bpmn2:serviceTask id="PrepareMSOCompletionHandler" name="Prepare MSO Completion Handler" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateVfModuleInfra$PostProcessResponse">
       <bpmn2:incoming>updateInfraRequestResponseGood</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_12</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def createVfModule = new CreateVfModuleInfra()
-createVfModule.postProcessResponse(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_12" name="" sourceRef="PrepareMSOCompletionHandler" targetRef="MSOCompletionHandler" />
     <bpmn2:callActivity id="MSOCompletionHandler" name="MSO Completion Handler" calledElement="CompleteMsoProcess">
       <bpmn2:extensionElements>
@@ -144,29 +135,22 @@ createVfModule.postProcessResponse(execution)]]></bpmn2:script>
         <bpmn2:incoming>SequenceFlow_11</bpmn2:incoming>
         <bpmn2:terminateEventDefinition id="_TerminateEventDefinition_11" />
       </bpmn2:endEvent>
-      <bpmn2:scriptTask id="PrepareFalloutHandler" name="Prepare Fallout Handler" scriptFormat="groovy">
+      <bpmn2:serviceTask id="PrepareFalloutHandler" name="Prepare Fallout Handler" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateVfModuleInfra$FalloutHandlerPrep">
         <bpmn2:incoming>SequenceFlow_018p5wf</bpmn2:incoming>
         <bpmn2:outgoing>SequenceFlow_10</bpmn2:outgoing>
-        <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def cvfm = new CreateVfModuleInfra()
-cvfm.falloutHandlerPrep(execution, 'CVFMI_FalloutHandlerRequest')]]></bpmn2:script>
-      </bpmn2:scriptTask>
+      </bpmn2:serviceTask>
       <bpmn2:sequenceFlow id="SequenceFlow_10" name="" sourceRef="PrepareFalloutHandler" targetRef="FalloutHandler" />
       <bpmn2:sequenceFlow id="SequenceFlow_0wsgnab" sourceRef="StartEvent_2" targetRef="SendErrorResponse" />
       <bpmn2:sequenceFlow id="SequenceFlow_018p5wf" sourceRef="SendErrorResponse" targetRef="PrepareFalloutHandler" />
-      <bpmn2:scriptTask id="SendErrorResponse" name="Send Error Response" scriptFormat="groovy">
+      <bpmn2:serviceTask id="SendErrorResponse" name="Send Error Response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateVfModuleInfra$SendErrorResponse">
         <bpmn2:incoming>SequenceFlow_0wsgnab</bpmn2:incoming>
         <bpmn2:outgoing>SequenceFlow_018p5wf</bpmn2:outgoing>
-        <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def createVfModule = new CreateVfModuleInfra()
-createVfModule.sendErrorResponse(execution)]]></bpmn2:script>
-      </bpmn2:scriptTask>
+      </bpmn2:serviceTask>
     </bpmn2:subProcess>
-    <bpmn2:scriptTask id="SetSuccessIndicator" name="Set Success Indicator" scriptFormat="groovy">
+    <bpmn2:serviceTask id="SetSuccessIndicator" name="Set Success Indicator" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateVfModuleInfra$SetSuccessIndicator">
       <bpmn2:incoming>SequenceFlow_14</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_16</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[execution.setVariable("CreateVfModuleSuccessIndicator", true)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:endEvent id="EndEvent_1">
       <bpmn2:incoming>SequenceFlow_16</bpmn2:incoming>
       <bpmn2:terminateEventDefinition id="_TerminateEventDefinition_10" />
@@ -182,13 +166,10 @@ createVfModule.sendErrorResponse(execution)]]></bpmn2:script>
       <bpmn2:incoming>SequenceFlow_15</bpmn2:incoming>
       <bpmn2:terminateEventDefinition id="_TerminateEventDefinition_12" />
     </bpmn2:endEvent>
-    <bpmn2:scriptTask id="PreProcessRequest" name="Pre-Process Request" scriptFormat="groovy">
+    <bpmn2:serviceTask id="PreProcessRequest" name="Pre-Process Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateVfModuleInfra$PreProcessRequest">
       <bpmn2:incoming>SequenceFlow_1</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_3</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def createVfModule = new CreateVfModuleInfra()
-createVfModule.preProcessRequest(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_3" name="" sourceRef="PreProcessRequest" targetRef="SendResponse" />
     <bpmn2:subProcess id="SubProcess_0pgv3l6" name="Java Exception Handling Sub Process" triggeredByEvent="true">
       <bpmn2:serviceTask id="ProcessError" name="Process Error" camunda:class="org.onap.so.bpmn.common.scripts.WorkflowExceptionDelegates$ProcessJavaException">

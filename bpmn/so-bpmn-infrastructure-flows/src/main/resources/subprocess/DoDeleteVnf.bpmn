@@ -5,13 +5,10 @@
       <bpmn2:outgoing>SequenceFlow_1</bpmn2:outgoing>
     </bpmn2:startEvent>
     <bpmn2:sequenceFlow id="SequenceFlow_1" name="" sourceRef="StartEvent_1" targetRef="intialization" />
-    <bpmn2:scriptTask id="intialization" name="Intialization" scriptFormat="groovy">
+    <bpmn2:serviceTask id="intialization" name="Intialization" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteVnf$Prepare">
       <bpmn2:incoming>SequenceFlow_1</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_2</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-DoDeleteVnf deleteVnf = new DoDeleteVnf()
-deleteVnf.preProcessRequest(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_2" name="" sourceRef="intialization" targetRef="processResponse" />
     <bpmn2:exclusiveGateway id="vnfFoundCheck" name="Vnf Found?" default="notFound">
       <bpmn2:incoming>SequenceFlow_0hbmag5</bpmn2:incoming>
@@ -22,13 +19,10 @@ deleteVnf.preProcessRequest(execution)]]></bpmn2:script>
       <bpmn2:conditionExpression xsi:type="bpmn2:tFormalExpression"><![CDATA[#{execution.getVariable("GENGV_FoundIndicator") == true}]]></bpmn2:conditionExpression>
     </bpmn2:sequenceFlow>
     <bpmn2:sequenceFlow id="notFound" name="No" sourceRef="vnfFoundCheck" targetRef="IntermediateThrowEvent_1" />
-    <bpmn2:scriptTask id="processResponse" name="&#10;AAI&#10;Query&#10;(generic vnf)&#10;" scriptFormat="groovy">
+    <bpmn2:serviceTask id="processResponse" name="&#10;AAI&#10;Query&#10;(generic vnf)&#10;" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteVnf$QueryInventory">
       <bpmn2:incoming>SequenceFlow_2</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_0hbmag5</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-DoDeleteVnf deleteVnf = new DoDeleteVnf()
-deleteVnf.getVnf(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:intermediateThrowEvent id="IntermediateThrowEvent_1" name="Skip Delete">
       <bpmn2:incoming>notFound</bpmn2:incoming>
       <bpmn2:linkEventDefinition id="LinkEventDefinition_1" name="Skip Delete" />
@@ -42,13 +36,10 @@ deleteVnf.getVnf(execution)]]></bpmn2:script>
       <bpmn2:conditionExpression xsi:type="bpmn2:tFormalExpression"><![CDATA[#{execution.getVariable("DoDVNF_vnfInUse") == true}]]></bpmn2:conditionExpression>
     </bpmn2:sequenceFlow>
     <bpmn2:sequenceFlow id="notInUse" name="No" sourceRef="vnfInUseCheck" targetRef="deleteVnf" />
-    <bpmn2:scriptTask id="createWorkflowExceptionInUse" name="Create Workflow Exception" scriptFormat="groovy">
+    <bpmn2:serviceTask id="createWorkflowExceptionInUse" name="Create Workflow Exception" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteVnf$InUse">
       <bpmn2:incoming>inUse</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_8</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.common.scripts.*
-ExceptionUtil exceptionUtil = new ExceptionUtil()
-exceptionUtil.buildAndThrowWorkflowException(execution, 5000, "Can't Delete Generic Vnf. Generic Vnf is still in use.")]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_8" name="" sourceRef="createWorkflowExceptionInUse" targetRef="EndEvent_1" />
     <bpmn2:endEvent id="EndEvent_1">
       <bpmn2:incoming>SequenceFlow_8</bpmn2:incoming>
@@ -85,13 +76,10 @@ exceptionUtil.buildAndThrowWorkflowException(execution, 5000, "Can't Delete Gene
       <bpmn2:incoming>SequenceFlow_10</bpmn2:incoming>
       <bpmn2:terminateEventDefinition id="_TerminateEventDefinition_36" />
     </bpmn2:endEvent>
-    <bpmn2:scriptTask id="deleteVnf" name="&#10;AAI&#10;Delete&#10;(generic vnf)&#10;" scriptFormat="groovy">
+    <bpmn2:serviceTask id="deleteVnf" name="&#10;AAI&#10;Delete&#10;(generic vnf)&#10;" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteVnf$DeleteInventory">
       <bpmn2:incoming>notInUse</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_9</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-DoDeleteVnf delete = new DoDeleteVnf()
-delete.deleteVnf(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_0hbmag5" sourceRef="processResponse" targetRef="vnfFoundCheck" />
   </bpmn2:process>
   <bpmn2:error id="Error_1" name="MSO Workflow Exception" errorCode="MSOWorkflowException" />

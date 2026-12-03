@@ -5,21 +5,15 @@
       <bpmn2:outgoing>SequenceFlow_1</bpmn2:outgoing>
     </bpmn2:startEvent>
     <bpmn2:sequenceFlow id="SequenceFlow_1" name="" sourceRef="StartEvent_1" targetRef="initialization" />
-    <bpmn2:scriptTask id="initialization" name="Initialization" scriptFormat="groovy">
+    <bpmn2:serviceTask id="initialization" name="Initialization" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateVnf$PreProcessRequest">
       <bpmn2:incoming>SequenceFlow_1</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_2</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-DoCreateVnf createVnf = new DoCreateVnf()
-createVnf.preProcessRequest(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_2" name="" sourceRef="initialization" targetRef="callGetService" />
-    <bpmn2:scriptTask id="prepareCreateGenericVnf" name="&#10;AAI&#10;Create&#10;(generic vnf)&#10;" scriptFormat="groovy">
+    <bpmn2:serviceTask id="prepareCreateGenericVnf" name="&#10;AAI&#10;Create&#10;(generic vnf)&#10;" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateVnf$CreateGenericVnf">
       <bpmn2:incoming>SequenceFlow_11b2sf3</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_11</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-DoCreateVnf createVnf = new DoCreateVnf()
-createVnf.createGenericVnf(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_11" name="" sourceRef="prepareCreateGenericVnf" targetRef="postProcessCreateGenericVnf" />
     <bpmn2:subProcess id="javaErrorHandlingSubProcess" name="Java Exception Handling Sub Process" triggeredByEvent="true">
       <bpmn2:serviceTask id="processJavaError" name="Process Error" camunda:class="org.onap.so.bpmn.common.scripts.WorkflowExceptionDelegates$ProcessJavaException">
@@ -46,13 +40,10 @@ createVnf.createGenericVnf(execution)]]></bpmn2:script>
     <bpmn2:sequenceFlow id="SequenceFlow_1lalmvp" sourceRef="preProcessSDNCActivateRequest" targetRef="callSDNCAdapterVNFTopologyActivate" />
     <bpmn2:sequenceFlow id="SequenceFlow_0eb41vb" sourceRef="callSDNCAdapterVNFTopologyActivate" targetRef="postProcessSDNCActivateRequest" />
     <bpmn2:sequenceFlow id="SequenceFlow_15z3gpq" sourceRef="postProcessSDNCActivateRequest" targetRef="Task_053tb0h" />
-    <bpmn2:scriptTask id="preProcessSDNCAssignRequest" name="PreProcess SDNC Assign Request" scriptFormat="groovy">
+    <bpmn2:serviceTask id="preProcessSDNCAssignRequest" name="PreProcess SDNC Assign Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateVnf$PreProcessSDNCAssignRequest">
       <bpmn2:incoming>SdncInteractionEnabled</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1q6udwm</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-DoCreateVnf createVnf = new DoCreateVnf()
-createVnf.preProcessSDNCAssignRequest(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:callActivity id="callSDNCAdapterVNFTopologyAssign" name="Call SDNC Adapter VNF Topology Assign" calledElement="sdncAdapter">
       <bpmn2:extensionElements>
         <camunda:in source="DoCVNF_assignSDNCRequest" target="sdncAdapterWorkflowRequest" />
@@ -66,23 +57,15 @@ createVnf.preProcessSDNCAssignRequest(execution)]]></bpmn2:script>
       <bpmn2:incoming>SequenceFlow_1q6udwm</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_15knw0q</bpmn2:outgoing>
     </bpmn2:callActivity>
-    <bpmn2:scriptTask id="postProcessSDNCAssignRequest" name="PostProcess SDNC Assign Request" scriptFormat="groovy">
+    <bpmn2:serviceTask id="postProcessSDNCAssignRequest" name="PostProcess SDNC Assign Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateVnf$ValidateAssignment">
       <bpmn2:incoming>SequenceFlow_15knw0q</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_0lnh79j</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-String response = execution.getVariable("DoCVNF_assignSDNCAdapterResponse")
-
-def createVnfInfra = new DoCreateVnf()
-createVnfInfra.validateSDNCResponse(execution, response, "assign")]]></bpmn2:script>
-    </bpmn2:scriptTask>
-    <bpmn2:scriptTask id="preProcessSDNCActivateRequest" name="PreProcess SDNC Activate Request" scriptFormat="groovy">
+    </bpmn2:serviceTask>
+    <bpmn2:serviceTask id="preProcessSDNCActivateRequest" name="PreProcess SDNC Activate Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateVnf$PreProcessSDNCActivateRequest">
       <bpmn2:incoming>SequenceFlow_1q1poly</bpmn2:incoming>
       <bpmn2:incoming>VnfNameSpecified2</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1lalmvp</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-DoCreateVnf createVnf = new DoCreateVnf()
-createVnf.preProcessSDNCActivateRequest(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:callActivity id="callSDNCAdapterVNFTopologyActivate" name="Call SDNC Adapter VNF Topology Activate" calledElement="sdncAdapter">
       <bpmn2:extensionElements>
         <camunda:in source="DoCVNF_activateSDNCRequest" target="sdncAdapterWorkflowRequest" />
@@ -96,16 +79,10 @@ createVnf.preProcessSDNCActivateRequest(execution)]]></bpmn2:script>
       <bpmn2:incoming>SequenceFlow_1lalmvp</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_0eb41vb</bpmn2:outgoing>
     </bpmn2:callActivity>
-    <bpmn2:scriptTask id="postProcessSDNCActivateRequest" name="PostProcess SDNC Activate Request" scriptFormat="groovy">
+    <bpmn2:serviceTask id="postProcessSDNCActivateRequest" name="PostProcess SDNC Activate Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateVnf$ValidateActivation">
       <bpmn2:incoming>SequenceFlow_0eb41vb</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_15z3gpq</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-
-String response = execution.getVariable("DoCVNF_assignSDNCAdapterResponse")
-
-def createVnfInfra = new DoCreateVnf()
-createVnfInfra.validateSDNCResponse(execution, response, "activate")]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:exclusiveGateway id="ExclusiveGateway_045rm8i" name="Is SDNC Interaction Enabled?" default="SdncInteractionNotEnabled">
       <bpmn2:incoming>SequenceFlow_1gc18ih</bpmn2:incoming>
       <bpmn2:outgoing>SdncInteractionEnabled</bpmn2:outgoing>
@@ -116,13 +93,10 @@ createVnfInfra.validateSDNCResponse(execution, response, "activate")]]></bpmn2:s
     </bpmn2:sequenceFlow>
     <bpmn2:sequenceFlow id="SdncInteractionNotEnabled" name="No" sourceRef="ExclusiveGateway_045rm8i" targetRef="EndEvent_3" />
     <bpmn2:sequenceFlow id="SequenceFlow_1gc18ih" sourceRef="postProcessCreateGenericVnf" targetRef="ExclusiveGateway_045rm8i" />
-    <bpmn2:scriptTask id="postProcessCreateGenericVnf" name="PostProcess Create Generic Vnf" scriptFormat="groovy">
+    <bpmn2:serviceTask id="postProcessCreateGenericVnf" name="PostProcess Create Generic Vnf" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateVnf$PostProcessCreateGenericVnf">
       <bpmn2:incoming>SequenceFlow_11</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1gc18ih</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-DoCreateVnf createVnf = new DoCreateVnf()
-createVnf.postProcessCreateGenericVnf(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_1h9jdgr" sourceRef="PreProcessSDNCGetRequest" targetRef="CallSDNCAdapterVNFTopologyGet" />
     <bpmn2:sequenceFlow id="SequenceFlow_14xac2y" sourceRef="CallSDNCAdapterVNFTopologyGet" targetRef="PostProcessSDNCGetRequest" />
     <bpmn2:sequenceFlow id="SequenceFlow_1q1poly" sourceRef="PostProcessSDNCGetRequest" targetRef="preProcessSDNCActivateRequest" />
@@ -136,13 +110,10 @@ createVnf.postProcessCreateGenericVnf(execution)]]></bpmn2:script>
       <bpmn2:conditionExpression xsi:type="bpmn2:tFormalExpression"><![CDATA[#{execution.getVariable("DoCVNF_vnfName" ) == null}]]></bpmn2:conditionExpression>
     </bpmn2:sequenceFlow>
     <bpmn2:sequenceFlow id="VnfNameSpecified2" name="Yes" sourceRef="ExclusiveGateway_0qnhlm1" targetRef="preProcessSDNCActivateRequest" />
-    <bpmn2:scriptTask id="PreProcessSDNCGetRequest" name="PreProcess SDNC Get Request" scriptFormat="groovy">
+    <bpmn2:serviceTask id="PreProcessSDNCGetRequest" name="PreProcess SDNC Get Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateVnf$PreProcessSDNCGetRequest">
       <bpmn2:incoming>VnfNameNotSpecified2</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1h9jdgr</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-DoCreateVnf createVnf = new DoCreateVnf()
-createVnf.preProcessSDNCGetRequest(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:callActivity id="CallSDNCAdapterVNFTopologyGet" name="Call SDNC Adapter VNF Topology Get" calledElement="sdncAdapter">
       <bpmn2:extensionElements>
         <camunda:in source="DoCVNF_getSDNCRequest" target="sdncAdapterWorkflowRequest" />
@@ -156,16 +127,10 @@ createVnf.preProcessSDNCGetRequest(execution)]]></bpmn2:script>
       <bpmn2:incoming>SequenceFlow_1h9jdgr</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_14xac2y</bpmn2:outgoing>
     </bpmn2:callActivity>
-    <bpmn2:scriptTask id="PostProcessSDNCGetRequest" name="PostProcess SDNC Get Request" scriptFormat="groovy">
+    <bpmn2:serviceTask id="PostProcessSDNCGetRequest" name="PostProcess SDNC Get Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateVnf$ValidateGet">
       <bpmn2:incoming>SequenceFlow_14xac2y</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1q1poly</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-
-String response = execution.getVariable("DoCVNF_getSDNCAdapterResponse")
-
-def createVnfInfra = new DoCreateVnf()
-createVnfInfra.validateSDNCResponse(execution, response, "get")]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_0bj7c4s" sourceRef="UpdateAAIOrchestrationStatus" targetRef="EndEvent_3" />
     <bpmn2:callActivity id="UpdateAAIOrchestrationStatus" name="Update AAI Orchestration Status to Active" calledElement="UpdateAAIGenericVnf">
       <bpmn2:extensionElements>
@@ -179,20 +144,14 @@ createVnfInfra.validateSDNCResponse(execution, response, "get")]]></bpmn2:script
       <bpmn2:outgoing>SequenceFlow_0bj7c4s</bpmn2:outgoing>
     </bpmn2:callActivity>
     <bpmn2:sequenceFlow id="SequenceFlow_0nhsdmj" sourceRef="Task_053tb0h" targetRef="UpdateAAIOrchestrationStatus" />
-    <bpmn2:scriptTask id="Task_053tb0h" name="Prepare Update AAI Generic VNF" scriptFormat="groovy">
+    <bpmn2:serviceTask id="Task_053tb0h" name="Prepare Update AAI Generic VNF" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateVnf$PrepUpdateAAIGenericVnf">
       <bpmn2:incoming>SequenceFlow_15z3gpq</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_0nhsdmj</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def doCreateVnf = new DoCreateVnf()
-doCreateVnf.prepUpdateAAIGenericVnf(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
-    <bpmn2:scriptTask id="callGetService" name="AAI&#10;Query&#10;(svc instance)" scriptFormat="groovy">
+    </bpmn2:serviceTask>
+    <bpmn2:serviceTask id="callGetService" name="AAI&#10;Query&#10;(svc instance)" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateVnf$GetServiceInstance">
       <bpmn2:incoming>SequenceFlow_2</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_11b2sf3</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-DoCreateVnf createVnf = new DoCreateVnf()
-createVnf.getServiceInstance(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_11b2sf3" sourceRef="callGetService" targetRef="prepareCreateGenericVnf" />
   </bpmn2:process>
   <bpmn2:error id="Error_1" name="Java Lang Exception" errorCode="java.lang.Exception" />
