@@ -1,13 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn2:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmn2="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="_MagIIMOUEeW8asg-vCEgWQ" targetNamespace="http://camunda.org/schema/1.0/bpmn" exporter="Camunda Modeler" exporterVersion="1.10.0" xsi:schemaLocation="http://www.omg.org/spec/BPMN/20100524/MODEL BPMN20.xsd">
   <bpmn2:process id="DoCompareServiceInstanceData" name="DoCompareServiceInstanceData" isExecutable="true">
-    <bpmn2:scriptTask id="ScriptTask_04rn9mp" name="DoCompareServiceInstanceData" scriptFormat="groovy">
+    <bpmn2:serviceTask id="ScriptTask_04rn9mp" name="DoCompareServiceInstanceData" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCompareServiceInstanceData$CompareUuiRequestInput">
       <bpmn2:incoming>SequenceFlow_1rebkae</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1lkpfe2</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def csi = new  DoCompareServiceInstanceData()
-csi.doCompareUuiRquestInput(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_1rebkae" sourceRef="StartEvent_0jhv664" targetRef="ScriptTask_04rn9mp" />
     <bpmn2:intermediateCatchEvent id="StartEvent_0jhv664" name="StartCompare">
       <bpmn2:outgoing>SequenceFlow_1rebkae</bpmn2:outgoing>
@@ -40,13 +37,10 @@ csi.doCompareUuiRquestInput(execution)]]></bpmn2:script>
       <bpmn2:incoming>SequenceFlow_08zjjzw</bpmn2:incoming>
       <bpmn2:linkEventDefinition name="StartCompare" />
     </bpmn2:intermediateThrowEvent>
-    <bpmn2:scriptTask id="ScriptTask_1d9qb54" name="PostProcess&#10;Decompose&#10;Service&#10;" scriptFormat="groovy">
+    <bpmn2:serviceTask id="ScriptTask_1d9qb54" name="PostProcess&#10;Decompose&#10;Service&#10;" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCompareServiceInstanceData$ProcessDecompositionOriginal">
       <bpmn2:incoming>SequenceFlow_1wudpuj</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_08zjjzw</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def dcsi= new DoCompareServiceInstanceData()
-dcsi.processDecomposition_Original(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:callActivity id="CallActivity_1fc56sd" name="Call Decompose Service" calledElement="DecomposeService">
       <bpmn2:extensionElements>
         <camunda:in source="msoRequestId" target="msoRequestId" />
@@ -59,13 +53,10 @@ dcsi.processDecomposition_Original(execution)]]></bpmn2:script>
       <bpmn2:incoming>SequenceFlow_04ciw70</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1wudpuj</bpmn2:outgoing>
     </bpmn2:callActivity>
-    <bpmn2:scriptTask id="ScriptTask_1i06996" name="Prepare&#10;Decompose&#10;Service&#10;" scriptFormat="groovy">
+    <bpmn2:serviceTask id="ScriptTask_1i06996" name="Prepare&#10;Decompose&#10;Service&#10;" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCompareServiceInstanceData$PrepareDecomposeServiceOriginal">
       <bpmn2:incoming>SequenceFlow_1fgkvpr</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_04ciw70</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def dcsi= new DoCompareServiceInstanceData()
-dcsi.prepareDecomposeService_Original(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:intermediateCatchEvent id="IntermediateCatchEvent_1m9q0j7" name="Decompose_Service_Original">
       <bpmn2:outgoing>SequenceFlow_1fgkvpr</bpmn2:outgoing>
       <bpmn2:linkEventDefinition name="Decompose_Service_Original" />
@@ -77,14 +68,10 @@ dcsi.prepareDecomposeService_Original(execution)]]></bpmn2:script>
     <bpmn2:startEvent id="StartEvent_13da9hl" name="Start Flow">
       <bpmn2:outgoing>SequenceFlow_1chfao3</bpmn2:outgoing>
     </bpmn2:startEvent>
-    <bpmn2:scriptTask id="ScriptTask_0nie46r" name="PreProcess Incoming Request" scriptFormat="groovy">
+    <bpmn2:serviceTask id="ScriptTask_0nie46r" name="PreProcess Incoming Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCompareServiceInstanceData$PreProcessRequest">
       <bpmn2:incoming>SequenceFlow_1chfao3</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1o9916j</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def dcsi = new DoCompareServiceInstanceData()
-dcsi.preProcessRequest(execution)
-]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_1chfao3" name="" sourceRef="StartEvent_13da9hl" targetRef="ScriptTask_0nie46r" />
     <bpmn2:sequenceFlow id="SequenceFlow_1o9916j" sourceRef="ScriptTask_0nie46r" targetRef="IntermediateThrowEvent_0se5nzs" />
   </bpmn2:process>

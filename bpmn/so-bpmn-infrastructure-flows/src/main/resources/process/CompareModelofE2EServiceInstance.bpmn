@@ -45,13 +45,10 @@
     <bpmn:endEvent id="EndEvent_0bpd6c0" name="End">
       <bpmn:incoming>SequenceFlow_0yayvrf</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:scriptTask id="ScriptTask_1s09c7d" name="Pre Process Incoming Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_1s09c7d" name="Pre Process Incoming Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CompareModelofE2EServiceInstance$PreProcessRequest">
       <bpmn:incoming>SequenceFlow_0s2spoq</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0tm7z1o</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def csi= new CompareModelofE2EServiceInstance()
-csi.preProcessRequest(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:subProcess id="SubProcess_0vaws86" name="Sub-process for FalloutHandler and Rollback" triggeredByEvent="true">
       <bpmn:startEvent id="StartEvent_0dug28e">
         <bpmn:outgoing>SequenceFlow_0e1r62n</bpmn:outgoing>
@@ -60,13 +57,10 @@ csi.preProcessRequest(execution)]]></bpmn:script>
       <bpmn:endEvent id="EndEvent_03wysuk">
         <bpmn:incoming>SequenceFlow_1ysapam</bpmn:incoming>
       </bpmn:endEvent>
-      <bpmn:scriptTask id="ScriptTask_0u8o9p2" name="Prepare Fallout Request" scriptFormat="groovy">
+      <bpmn:serviceTask id="ScriptTask_0u8o9p2" name="Prepare Fallout Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CompareModelofE2EServiceInstance$PrepareFalloutRequest">
         <bpmn:incoming>SequenceFlow_0n9pexp</bpmn:incoming>
         <bpmn:outgoing>SequenceFlow_01umodj</bpmn:outgoing>
-        <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def csi = new CompareModelofE2EServiceInstance()
-csi.prepareFalloutRequest(execution)]]></bpmn:script>
-      </bpmn:scriptTask>
+      </bpmn:serviceTask>
       <bpmn:callActivity id="CallActivity_1ang7q8" name="Call FalloutHandler" calledElement="FalloutHandler">
         <bpmn:extensionElements>
           <camunda:in source="falloutRequest" target="FalloutHandlerRequest" />
@@ -79,25 +73,20 @@ csi.prepareFalloutRequest(execution)]]></bpmn:script>
         <bpmn:incoming>SequenceFlow_01umodj</bpmn:incoming>
         <bpmn:outgoing>SequenceFlow_1ysapam</bpmn:outgoing>
       </bpmn:callActivity>
-      <bpmn:scriptTask id="ScriptTask_1rn6nqi" name="Send Error Response">
+      <!-- The previous task used a literal JUEL script and had no side effects. -->
+      <bpmn:task id="ScriptTask_1rn6nqi" name="Send Error Response">
         <bpmn:incoming>SequenceFlow_0e1r62n</bpmn:incoming>
         <bpmn:outgoing>SequenceFlow_0n9pexp</bpmn:outgoing>
-        <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def csi = new  CompareModelofE2EServiceInstance()
-csi.sendSyncError(execution)]]></bpmn:script>
-      </bpmn:scriptTask>
+      </bpmn:task>
       <bpmn:sequenceFlow id="SequenceFlow_0e1r62n" sourceRef="StartEvent_0dug28e" targetRef="ScriptTask_1rn6nqi" />
       <bpmn:sequenceFlow id="SequenceFlow_1ysapam" sourceRef="CallActivity_1ang7q8" targetRef="EndEvent_03wysuk" />
       <bpmn:sequenceFlow id="SequenceFlow_0n9pexp" sourceRef="ScriptTask_1rn6nqi" targetRef="ScriptTask_0u8o9p2" />
       <bpmn:sequenceFlow id="SequenceFlow_01umodj" sourceRef="ScriptTask_0u8o9p2" targetRef="CallActivity_1ang7q8" />
     </bpmn:subProcess>
-    <bpmn:scriptTask id="ScriptTask_0xupxj9" name="Send Sync Ack Response" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_0xupxj9" name="Send Sync Ack Response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CompareModelofE2EServiceInstance$SendSyncResponse">
       <bpmn:incoming>SequenceFlow_0klbpxx</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_12jdmq5</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def csi = new  CompareModelofE2EServiceInstance()
-csi.sendSyncResponse(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:exclusiveGateway id="ExclusiveGateway_0aqn64l" name="Success?">
       <bpmn:incoming>SequenceFlow_12jdmq5</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1fueo69</bpmn:outgoing>
@@ -127,13 +116,10 @@ csi.sendSyncResponse(execution)]]></bpmn:script>
     </bpmn:callActivity>
     <bpmn:sequenceFlow id="SequenceFlow_0yayvrf" sourceRef="CallActivity_02fyxz0" targetRef="EndEvent_0bpd6c0" />
     <bpmn:sequenceFlow id="SequenceFlow_12jdmq5" sourceRef="ScriptTask_0xupxj9" targetRef="ExclusiveGateway_0aqn64l" />
-    <bpmn:scriptTask id="ScriptTask_0hkyfdj" name="Prepare Completion Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_0hkyfdj" name="Prepare Completion Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CompareModelofE2EServiceInstance$PrepareCompletionRequest">
       <bpmn:incoming>SequenceFlow_0y8s0kd</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0a01ez6</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def csi = new CompareModelofE2EServiceInstance()
-csi.prepareCompletionRequest(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_0a01ez6" sourceRef="ScriptTask_0hkyfdj" targetRef="CallActivity_02fyxz0" />
     <bpmn:sequenceFlow id="SequenceFlow_0y8s0kd" name="yes" sourceRef="ExclusiveGateway_0aqn64l" targetRef="ScriptTask_0hkyfdj">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression"><![CDATA[#{execution.getVariable("WorkflowException") == null}]]></bpmn:conditionExpression>

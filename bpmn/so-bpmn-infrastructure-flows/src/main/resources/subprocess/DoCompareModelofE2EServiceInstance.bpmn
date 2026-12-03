@@ -51,29 +51,19 @@
       <bpmn2:incoming>SequenceFlow_1rebkae</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1pe6r93</bpmn2:outgoing>
     </bpmn2:callActivity>
-    <bpmn2:scriptTask id="ScriptTask_1odhh8p" name="Post for Compare Model Versions&#10;" scriptFormat="groovy">
+    <bpmn2:serviceTask id="ScriptTask_1odhh8p" name="Post for Compare Model Versions&#10;" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCompareModelofE2EServiceInstance$PostCompareModelVersions">
       <bpmn2:incoming>SequenceFlow_1pe6r93</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1lkpfe2</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def dcsi= new DoCompareModelofE2EServiceInstance()
-dcsi.postCompareModelVersions(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_1pe6r93" sourceRef="CallActivity_1va14ul" targetRef="ScriptTask_1odhh8p" />
-    <bpmn2:scriptTask id="ScriptTask_0ba0el1" name="PreProcess Incoming Request" scriptFormat="groovy">
+    <bpmn2:serviceTask id="ScriptTask_0ba0el1" name="PreProcess Incoming Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCompareModelofE2EServiceInstance$PreProcessRequest">
       <bpmn2:incoming>SequenceFlow_1chfao3</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1xzphe4</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def dcsi = new DoCompareModelofE2EServiceInstance()
-dcsi.preProcessRequest(execution)
-]]></bpmn2:script>
-    </bpmn2:scriptTask>
-    <bpmn2:scriptTask id="ScriptTask_18k4xnm" name="&#10;AAI&#10;Query&#10;(svc instance)&#10;" scriptFormat="groovy">
+    </bpmn2:serviceTask>
+    <bpmn2:serviceTask id="ScriptTask_18k4xnm" name="&#10;AAI&#10;Query&#10;(svc instance)&#10;" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCompareModelofE2EServiceInstance$GetServiceInstance">
       <bpmn2:incoming>SequenceFlow_1xzphe4</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1cpg3ku</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def dcsi = new DoCompareModelofE2EServiceInstance()
-dcsi.getServiceInstance(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_1xzphe4" name="" sourceRef="ScriptTask_0ba0el1" targetRef="ScriptTask_18k4xnm" />
     <bpmn2:sequenceFlow id="SequenceFlow_1cpg3ku" sourceRef="ScriptTask_18k4xnm" targetRef="IntermediateThrowEvent_1dhdmdy" />
   </bpmn2:process>

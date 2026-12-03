@@ -42,6 +42,8 @@ import java.util.UUID;
 import org.camunda.bpm.engine.history.HistoricVariableInstance;
 import org.camunda.bpm.engine.repository.ProcessDefinition;
 import org.camunda.bpm.engine.runtime.ProcessInstance;
+import org.camunda.bpm.model.bpmn.instance.ScriptTask;
+import org.camunda.bpm.model.bpmn.instance.ServiceTask;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.After;
@@ -86,6 +88,16 @@ public class E2EServiceRollbackProcessTest extends BaseBPMNTest {
                         .withBody(new JSONObject().put("results", new JSONArray().put(location)).toString())));
         wireMockServer.stubFor(post(urlPathMatching(INVENTORY)).withHeader("X-HTTP-Method-Override", equalTo("PATCH"))
                 .willReturn(aResponse().withStatus(200).withHeader("Connection", "close")));
+    }
+
+    @Test
+    public void updateDefinitionUsesJavaTasks() {
+        var definition = repositoryService.createProcessDefinitionQuery()
+                .processDefinitionKey("DoUpdateE2EServiceInstance").singleResult();
+        var model = repositoryService.getBpmnModelInstance(definition.getId());
+        assertTrue(model.getModelElementsByType(ScriptTask.class).isEmpty());
+        assertTrue(model.getModelElementById("preProcessRequest_ScriptTask") instanceof ServiceTask);
+        assertTrue(model.getModelElementById("ScriptTask_1awrp72") instanceof ServiceTask);
     }
 
     @Test
