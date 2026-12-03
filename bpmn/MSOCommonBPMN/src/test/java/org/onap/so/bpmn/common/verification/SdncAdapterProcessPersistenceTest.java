@@ -35,6 +35,7 @@ import org.camunda.bpm.engine.history.HistoricVariableInstance;
 import org.camunda.bpm.engine.impl.util.ClockUtil;
 import org.camunda.bpm.engine.runtime.Job;
 import org.camunda.bpm.engine.runtime.ProcessInstance;
+import org.codehaus.groovy.runtime.GStringImpl;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -48,26 +49,8 @@ public class SdncAdapterProcessPersistenceTest extends WorkflowPersistenceSuppor
 
     @Before
     public void deployProductionResourcesAndConfigureAdapter() throws Exception {
-        for (String name : new String[] {"SDNCAdapterRestV2", "GenericNotificationService"}) {
-            String path = "subprocess/" + name + ".bpmn";
-            URL resource = getClass().getClassLoader().getResource(path);
-            assertNotNull(path, resource);
-            String location = resource.toExternalForm();
-            assertTrue(location,
-                    location.contains("/MSOCommonBPMN/target/classes/")
-                            || (location.matches("jar:.*/MSOCommonBPMN-[^/]+\\.jar!/" + path)
-                                    && !location.contains("-tests.jar!/")));
-            try (InputStream input = resource.openStream()) {
-                engine.getRepositoryService().createDeployment().addInputStream(path, input).deploy();
-            }
-            var definition = engine.getRepositoryService().createProcessDefinitionQuery().processDefinitionKey(name)
-                    .singleResult();
-            try (InputStream original = resource.openStream();
-                    InputStream deployed = engine.getRepositoryService()
-                            .getResourceAsStream(definition.getDeploymentId(), definition.getResourceName())) {
-                assertArrayEquals(original.readAllBytes(), deployed.readAllBytes());
-            }
-        }
+        deployProductionResource("SDNCAdapterRestV2", "SDNCAdapterRestV2");
+        deployProductionResource("GenericNotificationService", "GenericNotificationService");
         adapter = new WireMockServer(0);
         adapter.start();
         adapter.stubFor(post(urlEqualTo("/sdnc")).willReturn(aResponse().withStatus(202).withBody("{}")));
@@ -76,6 +59,27 @@ public class SdncAdapterProcessPersistenceTest extends WorkflowPersistenceSuppor
                 any(DelegateExecution.class))).thenReturn("http://localhost:" + adapter.port() + "/sdnc///");
         properties.when(() -> UrnPropertiesReader.getVariable(eq("mso.workflow.notification.name"),
                 any(DelegateExecution.class))).thenReturn("GenericNotificationService");
+    }
+
+    private void deployProductionResource(String resourceName, String processKey) throws Exception {
+        String path = "subprocess/" + resourceName + ".bpmn";
+        URL resource = getClass().getClassLoader().getResource(path);
+        assertNotNull(path, resource);
+        String location = resource.toExternalForm();
+        assertTrue(location,
+                location.contains("/MSOCommonBPMN/target/classes/")
+                        || (location.matches("jar:.*/MSOCommonBPMN-[^/]+\\.jar!/" + path)
+                                && !location.contains("-tests.jar!/")));
+        try (InputStream input = resource.openStream()) {
+            engine.getRepositoryService().createDeployment().addInputStream(path, input).deploy();
+        }
+        var definition = engine.getRepositoryService().createProcessDefinitionQuery().processDefinitionKey(processKey)
+                .singleResult();
+        try (InputStream original = resource.openStream();
+                InputStream deployed = engine.getRepositoryService().getResourceAsStream(definition.getDeploymentId(),
+                        definition.getResourceName())) {
+            assertArrayEquals(original.readAllBytes(), deployed.readAllBytes());
+        }
     }
 
     @After
@@ -124,10 +128,16 @@ public class SdncAdapterProcessPersistenceTest extends WorkflowPersistenceSuppor
         assertEquals("Gr\u00fc\u00dfe & SO",
                 engine.getRuntimeService().getVariable(process.getId(), "notificationText"));
         restart();
+        callback("interim", response("N"));
+        assertEquals(1, engine.getHistoryService().createHistoricActivityInstanceQuery()
+                .processInstanceId(process.getId()).activityId("Task_1ashvem").finished().count());
+        assertEquals(Boolean.FALSE,
+                engine.getRuntimeService().getVariable(process.getId(), "SDNCREST_doInterimNotification"));
         callback("interim", response("Y"));
         completeAsync(process);
         assertEquals(response("N"), historic(process, "SDNCREST_callback1"));
-        assertEquals(response("Y"), historic(process, "SDNCREST_callback2"));
+        assertEquals(response("N"), historic(process, "SDNCREST_callback2"));
+        assertEquals(response("Y"), historic(process, "SDNCREST_callback3"));
         assertEquals(response("Y"), historic(process, "WorkflowResponse"));
         assertPosts(1);
     }
@@ -150,6 +160,20 @@ public class SdncAdapterProcessPersistenceTest extends WorkflowPersistenceSuppor
         assertEquals(0,
                 engine.getRuntimeService().createEventSubscriptionQuery().processInstanceId(process.getId()).count());
         assertEquals(0, engine.getManagementService().createJobQuery().processInstanceId(process.getId()).count());
+        assertPosts(1);
+    }
+
+    @Test
+    public void adapterErrorResponsePreservesItsMappedWorkflowException() {
+        adapter.stubFor(post(urlEqualTo("/sdnc")).willReturn(aResponse().withStatus(500)
+                .withBody("{\"SDNCServiceError\":{\"responseCode\":\"500\",\"responseMessage\":\"adapter failed\"}}")));
+        ProcessInstance process = start("adapter-error", null);
+        assertError(process, 5310);
+        WorkflowException error = (WorkflowException) historic(process, "WorkflowException");
+        assertEquals("Received SDNCServiceError from SDNCAdapter: responseCode='500' responseMessage='adapter failed'",
+                error.getErrorMessage());
+        assertEquals(0,
+                engine.getRuntimeService().createEventSubscriptionQuery().processInstanceId(process.getId()).count());
         assertPosts(1);
     }
 
@@ -185,7 +209,104 @@ public class SdncAdapterProcessPersistenceTest extends WorkflowPersistenceSuppor
         assertPosts(1);
     }
 
+    @Test
+    public void restV1ResumesAfterRestartAndReturnsTheFinalCallback() throws Exception {
+        deployProductionResource("SDNCAdapterRestV1", "SDNCAdapterRestV1");
+        ProcessInstance process = start("SDNCAdapterRestV1", "rest-v1", null);
+        callback("rest-v1", response("N"));
+        restart();
+        callback("rest-v1", response("Y"));
+        completeAsync(process);
+
+        assertEquals(response("N"), historic(process, "SDNCREST_callback1"));
+        assertEquals(response("Y"), historic(process, "WorkflowResponse"));
+        assertEquals(Boolean.TRUE, historic(process, "SDNCREST_SuccessIndicator"));
+        assertNoCallbackMessage(process);
+        assertPosts(1);
+    }
+
+    @Test
+    public void restV1AcceptsPersistedGroovyStringsAndTextualCallbackFlags() throws Exception {
+        deployProductionResource("SDNCAdapterRestV1", "SDNCAdapterRestV1");
+        String id = "legacy-types";
+        String request = "{\"SDNCServiceRequest\":{\"sdncRequestId\":\"legacy-types\","
+                + "\"bpNotificationUrl\":\"http://callback.invalid/legacy-types\",\"bpTimeout\":\"PT1M\"}}";
+        ProcessInstance process = engine.getRuntimeService().startProcessInstanceByKey("SDNCAdapterRestV1", id,
+                Map.of("mso-request-id", legacyText("request-" + id), "mso-service-instance-id", "service-" + id,
+                        "bpmnRequest", request, "failOnCallbackError", ""));
+        adapter.verify(1, postRequestedFor(urlEqualTo("/sdnc")).withHeader("mso-request-id", equalTo("request-" + id)));
+
+        String interim = "{\"SDNCServiceError\":{\"responseCode\":\"500\",\"ackFinalIndicator\":\"N\"}}";
+        callback(id, legacyText(interim));
+        restart();
+        callback(id, legacyText(response("Y")));
+        completeAsync(process);
+
+        assertEquals(interim, historic(process, "SDNCREST_callback1"));
+        assertEquals(response("Y"), historic(process, "WorkflowResponse"));
+        assertEquals(Boolean.TRUE, historic(process, "SDNCREST_SuccessIndicator"));
+    }
+
+    private GStringImpl legacyText(String value) {
+        return new GStringImpl(new Object[] {value}, new String[] {"", ""});
+    }
+
+    @Test
+    public void soapV1ResumesAfterRestartAndReturnsTheFinalCallback() throws Exception {
+        deployProductionResource("SDNCAdapterV1", "sdncAdapter");
+        adapter.stubFor(post(urlEqualTo("/soap-sdnc")).willReturn(aResponse().withStatus(200)
+                .withHeader("Content-Type", "application/soap+xml").withBody("<ok/>")));
+        String workflowRequest = """
+                <SDNCAdapterWorkflowRequest>
+                    <RequestHeader>
+                        <RequestId>soap-correlation</RequestId>
+                        <SvcInstanceId>soap-service</SvcInstanceId>
+                        <SvcAction>assign</SvcAction>
+                        <SvcOperation>service-configuration-operation</SvcOperation>
+                        <CallbackUrl>http://old.invalid/soap</CallbackUrl>
+                    </RequestHeader>
+                    <SDNCRequestData><service-type>example</service-type></SDNCRequestData>
+                    <SDNCTimeOutValueInMinutes>1</SDNCTimeOutValueInMinutes>
+                </SDNCAdapterWorkflowRequest>
+                """;
+        ProcessInstance process = engine.getRuntimeService().startProcessInstanceByMessage(
+                "sdncAdapterWorkflowRequest", "soap-v1", Map.of(
+                        "sdncAdapterWorkflowRequest", workflowRequest,
+                        "mso-request-id", "soap-request",
+                        "mso.adapters.sdnc.endpoint", "http://localhost:" + adapter.port() + "/soap-sdnc",
+                        "mso.workflow.sdncadapter.callback", "http://callback.invalid/soap",
+                        "so.auth.username", "contract",
+                        "so.auth.password", "contract"));
+        assertEquals("soap-correlation", engine.getRuntimeService().getVariable(process.getId(), "SDNCA_requestId"));
+        assertEquals("PT1M", engine.getRuntimeService().getVariable(process.getId(), "sdncTimeoutValue"));
+        restart();
+        engine.getRuntimeService().createMessageCorrelation("sdncAdapterCallbackRequest")
+                .processInstanceId(process.getId())
+                .setVariable("sdncAdapterCallbackRequest", """
+                        <SDNCAdapterCallbackRequest>
+                            <CallbackHeader>
+                                <RequestId>soap-correlation</RequestId>
+                                <ResponseCode>200</ResponseCode>
+                            </CallbackHeader>
+                            <RequestData><ack-final-indicator>Y</ack-final-indicator></RequestData>
+                        </SDNCAdapterCallbackRequest>
+                        """)
+                .correlate();
+        completeAsync(process);
+
+        assertEquals(Boolean.TRUE, historic(process, "SDNCA_SuccessIndicator"));
+        assertEquals(Boolean.FALSE, historic(process, "SDNCA_InterimNotify"));
+        assertTrue(historic(process, "WorkflowResponse").toString().contains("<ResponseCode>200</ResponseCode>"));
+        adapter.verify(1, postRequestedFor(urlEqualTo("/soap-sdnc"))
+                .withHeader("X-ONAP-RequestID", equalTo("soap-request"))
+                .withRequestBody(containing("<sdncadapter:CallbackUrl>http://callback.invalid/soap</sdncadapter:CallbackUrl>")));
+    }
+
     private ProcessInstance start(String id, String notification) {
+        return start("SDNCAdapterRestV2", id, notification);
+    }
+
+    private ProcessInstance start(String processKey, String id, String notification) {
         String request = "{\"SDNCServiceRequest\":{\"sdncRequestId\":\"" + id
                 + "\",\"bpNotificationUrl\":\"http://callback.invalid/" + id + "\",\"bpTimeout\":\"PT1M\","
                 + "\"capacity\":0,\"enabled\":false}}";
@@ -196,7 +317,7 @@ public class SdncAdapterProcessPersistenceTest extends WorkflowPersistenceSuppor
         if (notification != null) {
             input.put("SDNCREST_InterimNotification1", notification);
         }
-        ProcessInstance process = engine.getRuntimeService().startProcessInstanceByKey("SDNCAdapterRestV2", id, input);
+        ProcessInstance process = engine.getRuntimeService().startProcessInstanceByKey(processKey, id, input);
         adapter.verify(1,
                 postRequestedFor(urlEqualTo("/sdnc")).withHeader("mso-request-id", equalTo("request-" + id))
                         .withHeader("mso-service-instance-id", equalTo("service-" + id))
@@ -208,7 +329,7 @@ public class SdncAdapterProcessPersistenceTest extends WorkflowPersistenceSuppor
         return "{\"SDNCServiceResponse\":{\"responseCode\":\"200\",\"ackFinalIndicator\":\"" + indicator + "\"}}";
     }
 
-    private void callback(String id, String body) {
+    private void callback(String id, Object body) {
         engine.getRuntimeService().createMessageCorrelation("WorkflowMessage")
                 .processInstanceVariableEquals("SDNCAResponse_CORRELATOR", id)
                 .setVariable("SDNCAResponse_MESSAGE", body).correlate();

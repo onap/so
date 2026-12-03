@@ -2,14 +2,75 @@
   "schemaVersion": 1,
   "baseline": {
     "originRevision": "9ab75d74efaf02ae1f74d62d4b1d8b20dc7189d6",
-    "sha256": "56a9e2b9ec0aaedc6d685c7fa8deb99191ec66d79a8f10766d9d0d12128b7350",
+    "sha256": "a4d86b7cfcff5043d3e7a95195126249de88b0b86bb6918d3e3cab3369772cf5",
     "resources": 240,
     "processes": 240,
-    "groovySurfaces": 1204,
+    "groovySurfaces": 1176,
     "detection": "Groovy scriptFormat and explicit language attributes"
   },
   "protectedSurfaces": [],
   "scenarios": [
+    {
+      "id": "productionHomingUsesJavaForBothScriptActivities",
+      "module": "MSOCommonBPMN",
+      "test": "org.onap.so.bpmn.common.verification.HomingProcessPersistenceTest#productionHomingUsesJavaForBothScriptActivities",
+      "processId": "Homing",
+      "entryActivity": "callSniro"
+    },
+    {
+      "id": "bothAdapterRoutesPreserveRequestAndPersistedSolutionTypes",
+      "module": "MSOCommonBPMN",
+      "test": "org.onap.so.bpmn.common.verification.HomingProcessPersistenceTest#bothAdapterRoutesPreserveRequestAndPersistedSolutionTypes",
+      "processId": "Homing",
+      "entryActivity": "callSniro"
+    },
+    {
+      "id": "legacyDefinitionResumesAfterJavaDefinitionIsDeployedAndEngineRestarts",
+      "module": "MSOCommonBPMN",
+      "test": "org.onap.so.bpmn.common.verification.HomingProcessPersistenceTest#legacyDefinitionResumesAfterJavaDefinitionIsDeployedAndEngineRestarts",
+      "processId": "Homing",
+      "entryActivity": "callSniro"
+    },
+    {
+      "id": "timeoutRetainsTheChildErrorAndRejectsLateCallbacks",
+      "module": "MSOCommonBPMN",
+      "test": "org.onap.so.bpmn.common.verification.HomingProcessPersistenceTest#timeoutRetainsTheChildErrorAndRejectsLateCallbacks",
+      "processId": "Homing",
+      "entryActivity": "callSniro"
+    },
+    {
+      "id": "adapterErrorResponsePreservesItsMappedWorkflowException",
+      "module": "MSOCommonBPMN",
+      "test": "org.onap.so.bpmn.common.verification.SdncAdapterProcessPersistenceTest#adapterErrorResponsePreservesItsMappedWorkflowException",
+      "processId": "SDNCAdapterRestV2",
+      "entryActivity": "ScriptTask_1"
+    },
+    {
+      "id": "restV1ResumesAfterRestartAndReturnsTheFinalCallback",
+      "module": "MSOCommonBPMN",
+      "test": "org.onap.so.bpmn.common.verification.SdncAdapterProcessPersistenceTest#restV1ResumesAfterRestartAndReturnsTheFinalCallback",
+      "processId": "SDNCAdapterRestV1",
+      "entryActivity": "ScriptTask_1"
+    },
+    {
+      "id": "restV1AcceptsPersistedGroovyStringsAndTextualCallbackFlags",
+      "module": "MSOCommonBPMN",
+      "test": "org.onap.so.bpmn.common.verification.SdncAdapterProcessPersistenceTest#restV1AcceptsPersistedGroovyStringsAndTextualCallbackFlags",
+      "processId": "SDNCAdapterRestV1",
+      "entryActivity": "ScriptTask_1"
+    },
+    {
+      "id": "soapV1ResumesAfterRestartAndReturnsTheFinalCallback",
+      "module": "MSOCommonBPMN",
+      "test": "org.onap.so.bpmn.common.verification.SdncAdapterProcessPersistenceTest#soapV1ResumesAfterRestartAndReturnsTheFinalCallback",
+      "processId": "sdncAdapter",
+      "entryActivity": "processMessage"
+    },
+    {
+      "id": "deployedDefinitionCanRunWithoutGroovyScriptTasks",
+      "module": "MSOCommonBPMN",
+      "test": "org.onap.so.bpmn.common.scripts.SdncRestV2InputContractTest#deployedDefinitionCanRunWithoutGroovyScriptTasks"
+    },
     {
       "id": "query-job-finished",
       "module": "so-bpmn-infrastructure-flows",

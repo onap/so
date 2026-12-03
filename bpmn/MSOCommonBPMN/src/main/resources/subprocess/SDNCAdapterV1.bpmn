@@ -10,15 +10,10 @@
     <bpmn2:sequenceFlow id="goodSynchronousResponse" name="Good synchronous response" sourceRef="isResponseOK" targetRef="resetCallbackRequest">
       <bpmn2:conditionExpression xsi:type="bpmn2:tFormalExpression"><![CDATA[#{execution.getVariable("SDNCA_ResponseCode")=='200'}]]></bpmn2:conditionExpression>
     </bpmn2:sequenceFlow>
-    <bpmn2:scriptTask id="setBadResponse" name="Set Bad Response&#10;&#10;Exception" scriptFormat="groovy">
+    <bpmn2:serviceTask id="setBadResponse" name="Set Bad Response&#10;&#10;Exception" camunda:class="org.onap.so.bpmn.common.scripts.SDNCAdapterV1Delegates$SoapBadResponse">
       <bpmn2:incoming>badSynchronousResponse</bpmn2:incoming>
       <bpmn2:outgoing>Exception</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.common.scripts.*
-
-int responseCode = execution.getVariable("SDNCA_ResponseCode")
-ExceptionUtil exceptionUtil = new ExceptionUtil()
-exceptionUtil.buildWorkflowException(execution, 7000, "Could not communicate with the SDNC Adapter" )]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="Exception" name="Exception" sourceRef="setBadResponse" targetRef="badResponseEndFlow" />
     <bpmn2:serviceTask id="invokeSDNCAdapter" name="Invoke SDNC Adapter" camunda:class="">
       <bpmn2:extensionElements>
@@ -53,7 +48,7 @@ exceptionUtil.buildWorkflowException(execution, 7000, "Could not communicate wit
       <bpmn2:messageEventDefinition id="_MessageEventDefinition_3" messageRef="Message_1" />
     </bpmn2:startEvent>
     <bpmn2:sequenceFlow id="SequenceFlow_1" sourceRef="SDNCAdapter_Start" targetRef="processMessage" />
-    <bpmn2:scriptTask id="processMessage" name="Process message" scriptFormat="groovy">
+    <bpmn2:serviceTask id="processMessage" name="Process message" camunda:class="org.onap.so.bpmn.common.scripts.SDNCAdapterV1Delegates$SoapPreProcessRequest">
       <bpmn2:extensionElements>
         <camunda:inputOutput>
           <camunda:inputParameter name="ScriptObject">
@@ -66,19 +61,13 @@ exceptionUtil.buildWorkflowException(execution, 7000, "Could not communicate wit
       </bpmn2:extensionElements>
       <bpmn2:incoming>SequenceFlow_1</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_8</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.common.scripts.*
-def sdnc= new SDNCAdapter()
-sdnc.preProcessRequest(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_8" sourceRef="processMessage" targetRef="invokeSDNCAdapter" />
-    <bpmn2:scriptTask id="returnWorkflowResult" name="Return workflow result" scriptFormat="groovy">
+    <bpmn2:serviceTask id="returnWorkflowResult" name="Return workflow result" camunda:class="org.onap.so.bpmn.common.scripts.SDNCAdapterV1Delegates$SoapPostProcessResponse">
       <bpmn2:incoming>SequenceFlow_9</bpmn2:incoming>
       <bpmn2:incoming>SequenceFlow_11ah5pw</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_14</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.common.scripts.*
-def sdnc= new SDNCAdapter()
-sdnc.postProcessResponse(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_14" sourceRef="returnWorkflowResult" targetRef="timeoutError" />
     <bpmn2:exclusiveGateway id="timeoutError" name="Did Timeout occur?" default="noTimeoutError">
       <bpmn2:incoming>SequenceFlow_14</bpmn2:incoming>
@@ -107,21 +96,15 @@ sdnc.postProcessResponse(execution)]]></bpmn2:script>
       </bpmn2:endEvent>
     </bpmn2:subProcess>
     <bpmn2:sequenceFlow id="SequenceFlow_9" sourceRef="SubProcess" targetRef="returnWorkflowResult" />
-    <bpmn2:scriptTask id="setTimeoutEx" name="Set Timeout&#10;and Stop Listening for Callback" scriptFormat="groovy">
+    <bpmn2:serviceTask id="setTimeoutEx" name="Set Timeout&#10;and Stop Listening for Callback" camunda:class="org.onap.so.bpmn.common.scripts.SDNCAdapterV1Delegates$SoapCallbackTimeout">
       <bpmn2:incoming>SequenceFlow_0mzs1ze</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_11ah5pw</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.common.scripts.*
-def sdnc= new SDNCAdapter()
-sdnc.setTimeout(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
-    <bpmn2:scriptTask id="resetCallbackRequest" name="Reset callback request and set timer value" scriptFormat="groovy">
+    </bpmn2:serviceTask>
+    <bpmn2:serviceTask id="resetCallbackRequest" name="Reset callback request and set timer value" camunda:class="org.onap.so.bpmn.common.scripts.SDNCAdapterV1Delegates$SoapResetCallbackRequest">
       <bpmn2:incoming>goodSynchronousResponse</bpmn2:incoming>
       <bpmn2:incoming>SequenceFlow_26</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_2</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.common.scripts.*
-def sdnc= new SDNCAdapter()
-sdnc.resetCallbackRequest(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_2" name="" sourceRef="resetCallbackRequest" targetRef="SubProcess" />
     <bpmn2:exclusiveGateway id="ExclusiveGateway_1" name="Check final indicator" default="Done">
       <bpmn2:incoming>noTimeoutError</bpmn2:incoming>
@@ -132,13 +115,10 @@ sdnc.resetCallbackRequest(execution)]]></bpmn2:script>
     <bpmn2:sequenceFlow id="SequenceFlow_30" name="Not Done" sourceRef="ExclusiveGateway_1" targetRef="ParallelGateway_3">
       <bpmn2:conditionExpression xsi:type="bpmn2:tFormalExpression"><![CDATA[#{execution.getVariable("continueListening")==true}]]></bpmn2:conditionExpression>
     </bpmn2:sequenceFlow>
-    <bpmn2:scriptTask id="toggleSuccessIndicator" name="Toggle Success Indicator" scriptFormat="groovy">
+    <bpmn2:serviceTask id="toggleSuccessIndicator" name="Toggle Success Indicator" camunda:class="org.onap.so.bpmn.common.scripts.SDNCAdapterV1Delegates$SoapToggleSuccessIndicator">
       <bpmn2:incoming>SequenceFlow_1w1za5m</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_17</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.common.scripts.*
-def sdnc= new SDNCAdapter()
-sdnc.toggleSuccessIndicator(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_17" name="" sourceRef="toggleSuccessIndicator" targetRef="endEventFlow" />
     <bpmn2:endEvent id="endEventFlow" name="End Event Flow">
       <bpmn2:extensionElements>
@@ -164,13 +144,10 @@ sdnc.toggleSuccessIndicator(execution)]]></bpmn2:script>
         <bpmn2:errorEventDefinition id="_ErrorEventDefinition_78" errorRef="Error_3" />
       </bpmn2:startEvent>
       <bpmn2:sequenceFlow id="SequenceFlow_22" name="" sourceRef="catchErrors" targetRef="assignError" />
-      <bpmn2:scriptTask id="assignError" name="Assign Error" scriptFormat="groovy">
+      <bpmn2:serviceTask id="assignError" name="Assign Error" camunda:class="org.onap.so.bpmn.common.scripts.SDNCAdapterV1Delegates$SoapAssignError">
         <bpmn2:incoming>SequenceFlow_22</bpmn2:incoming>
         <bpmn2:outgoing>SequenceFlow_27</bpmn2:outgoing>
-        <bpmn2:script><![CDATA[import org.onap.so.bpmn.common.scripts.*
-def sdnc= new SDNCAdapter()
-sdnc.assignError(execution)]]></bpmn2:script>
-      </bpmn2:scriptTask>
+      </bpmn2:serviceTask>
       <bpmn2:sequenceFlow id="SequenceFlow_27" name="" sourceRef="assignError" targetRef="EndEvent_5" />
       <bpmn2:endEvent id="EndEvent_5">
         <bpmn2:incoming>SequenceFlow_27</bpmn2:incoming>
@@ -211,21 +188,19 @@ sdnc.assignError(execution)]]></bpmn2:script>
       <bpmn2:incoming>SequenceFlow_193cb6p</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1em7gys</bpmn2:outgoing>
     </bpmn2:callActivity>
-    <bpmn2:scriptTask id="SetInterimNotificationFlag" name="Set Interim Notification Flag" scriptFormat="groovy">
+    <bpmn2:serviceTask id="SetInterimNotificationFlag" name="Set Interim Notification Flag" camunda:class="org.onap.so.bpmn.common.scripts.SDNCAdapterV1Delegates$SoapSetInterimNotificationFlag">
       <bpmn2:incoming>SequenceFlow_4</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_193cb6p</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[execution.setVariable("SDNCA_InterimNotify", true)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_193cb6p" sourceRef="SetInterimNotificationFlag" targetRef="CallActivity_11xgv33" />
     <bpmn2:endEvent id="EndEvent_18rq0b6">
       <bpmn2:incoming>SequenceFlow_1em7gys</bpmn2:incoming>
     </bpmn2:endEvent>
     <bpmn2:sequenceFlow id="SequenceFlow_1em7gys" sourceRef="CallActivity_11xgv33" targetRef="EndEvent_18rq0b6" />
-    <bpmn2:scriptTask id="ResetInterimNotificationFlag" name="Reset Interim Notification Flag" scriptFormat="groovy">
+    <bpmn2:serviceTask id="ResetInterimNotificationFlag" name="Reset Interim Notification Flag" camunda:class="org.onap.so.bpmn.common.scripts.SDNCAdapterV1Delegates$SoapResetInterimNotificationFlag">
       <bpmn2:incoming>Done</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1w1za5m</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[execution.setVariable("SDNCA_InterimNotify", false)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_1w1za5m" sourceRef="ResetInterimNotificationFlag" targetRef="toggleSuccessIndicator" />
     <bpmn2:subProcess id="SubProcess_1j2zu8s" name="Java Exception Handling Sub Process" triggeredByEvent="true">
       <bpmn2:startEvent id="StartEvent_10rxj2o">
