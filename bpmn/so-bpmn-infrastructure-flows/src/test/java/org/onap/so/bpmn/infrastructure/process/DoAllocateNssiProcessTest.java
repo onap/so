@@ -22,6 +22,7 @@ package org.onap.so.bpmn.infrastructure.process;
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.containing;
 import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
+import static com.github.tomakehurst.wiremock.client.WireMock.matchingJsonPath;
 import static com.github.tomakehurst.wiremock.client.WireMock.post;
 import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.put;
@@ -33,6 +34,8 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
+import com.github.tomakehurst.wiremock.stubbing.Scenario;
 import java.io.InputStream;
 import java.net.URL;
 import java.util.ArrayList;
@@ -40,10 +43,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.camunda.bpm.engine.ProcessEngineException;
+import org.camunda.bpm.engine.TaskService;
 import org.camunda.bpm.engine.history.HistoricProcessInstance;
+import org.camunda.bpm.engine.repository.Deployment;
 import org.camunda.bpm.engine.repository.ProcessDefinition;
 import org.camunda.bpm.engine.runtime.ProcessInstance;
+import org.camunda.bpm.model.bpmn.Bpmn;
 import org.json.JSONObject;
 import org.junit.After;
 import org.junit.Assume;
@@ -60,6 +67,7 @@ import org.onap.so.beans.nsmf.SliceTaskParamsAdapter;
 import org.onap.so.beans.nsmf.SliceProfileAdapter;
 import org.onap.so.beans.nsmf.oof.SubnetType;
 import org.onap.so.bpmn.core.WorkflowException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 public class DoAllocateNssiProcessTest extends BaseBPMNTest {
     private static final String PROCESS = "DoAllocateNSSI";
@@ -67,6 +75,9 @@ public class DoAllocateNssiProcessTest extends BaseBPMNTest {
     private static final String JOB = "/api/rest/provMns/v1/NSS/jobs/job-1";
     private static final String TASK = "/orchestrationTask/task-1";
     private final List<String> instances = new ArrayList<>();
+
+    @Autowired
+    private TaskService taskService;
 
     @Before
     public void configureProductionProcessesAndExternalBoundaries() throws Exception {
@@ -132,6 +143,89 @@ public class DoAllocateNssiProcessTest extends BaseBPMNTest {
         assertCompleted(process);
         assertRequests("allocate", SubnetType.CN, false);
         assertTypedResult(process, SubnetType.CN);
+    }
+
+    @Test
+    public void incompleteProgressWaitsBeforePollingAgainWithTheDiscoveredNssi() {
+        allocation(202, "{\"jobId\":\"job-1\",\"status\":\"accepted\"}");
+        String scenario = "allocation polling";
+        wireMockServer.stubFor(post(urlEqualTo(JOB)).atPriority(1).inScenario(scenario)
+                .whenScenarioStateIs(Scenario.STARTED).willSetStateTo("progress reported")
+                .willReturn(jobResponse(40, "PROCESSING", "allocation underway")));
+        wireMockServer.stubFor(post(urlEqualTo(JOB)).atPriority(1).inScenario(scenario)
+                .whenScenarioStateIs("progress reported").willSetStateTo("job completed")
+                .willReturn(jobResponse(100, "FINISHED", "allocation complete")));
+        wireMockServer.stubFor(post(urlEqualTo(JOB)).atPriority(1).inScenario(scenario)
+                .whenScenarioStateIs("job completed").willReturn(aResponse().withStatus(200)
+                        .withHeader("Content-Type", "application/json").withBody("unexpected third poll")));
+
+        ProcessInstance process = start(inputs(SubnetType.CN, false));
+
+        assertEnded(process);
+        assertEquals(Boolean.TRUE, historic(process.getId(), "jobFinished"));
+        assertEquals(Integer.valueOf(1), historic(process.getId(), "currentCycle"));
+        assertActivity(process.getId(), "Task_1ym947s", 2);
+        assertActivity(process.getId(), "CallActivity_0knipxf", 2);
+        assertActivity(process.getId(), "IntermediateThrowEvent_10xe1qh", 1);
+        var delay = historyService.createHistoricActivityInstanceQuery().processInstanceId(process.getId())
+                .activityId("ScriptTask_1s7bt3s").finished().singleResult();
+        assertNotNull(delay);
+        assertTrue("allocation polling delay was " + delay.getDurationInMillis() + " ms",
+                delay.getDurationInMillis() >= 60_000);
+        wireMockServer.verify(1, postRequestedFor(urlEqualTo(ALLOCATION)));
+        wireMockServer.verify(2, postRequestedFor(urlEqualTo(JOB)));
+        wireMockServer.verify(1, postRequestedFor(urlEqualTo(JOB))
+                .withRequestBody(matchingJsonPath("$.serviceInfo.nssiId", equalTo("nssi-1"))));
+        wireMockServer.verify(2, putRequestedFor(urlEqualTo(TASK)));
+        var progress = wireMockServer.findAll(putRequestedFor(urlEqualTo(TASK))).stream()
+                .map(request -> new JSONObject(request.getBodyAsString()).getString("params"))
+                .map(params -> new JSONObject(params).getJSONObject("cnSliceTaskInfo").getString("progress")).sorted()
+                .collect(Collectors.toList());
+        assertEquals(List.of("100", "40"), progress);
+    }
+
+    @Test
+    public void pausedLegacyDefinitionCanStillModifyAnExistingNssiAfterNewDeployment() {
+        // Recreate the legacy script entry point behind a wait state so its definition stays pinned on resume.
+        Deployment legacy = repositoryService.createDeployment()
+                .addModelInstance("LegacyDoAllocateNSSI.bpmn",
+                        Bpmn.createExecutableProcess(PROCESS).startEvent().userTask("pauseBeforeAllocation")
+                                .scriptTask("ScriptTask_0n2z0z7").scriptFormat("groovy")
+                                .scriptText("import org.onap.so.bpmn.infrastructure.scripts.DoAllocateNSSI\n"
+                                        + "new DoAllocateNSSI().preProcessRequest(execution)")
+                                .endEvent().done())
+                .deploy();
+        Deployment replacement = null;
+        try {
+            ProcessDefinition original =
+                    repositoryService.createProcessDefinitionQuery().deploymentId(legacy.getId()).singleResult();
+            Map<String, Object> input = inputs(SubnetType.CN, true);
+            input.put("isNSIOptionAvailable", "true");
+            ProcessInstance process = runtimeService.startProcessInstanceById(original.getId(), input);
+            var task = taskService.createTaskQuery().processInstanceId(process.getId()).singleResult();
+            assertNotNull(task);
+
+            replacement = repositoryService.createDeployment().addClasspathResource("subprocess/DoAllocateNSSI.bpmn")
+                    .deploy();
+            ProcessDefinition latest = repositoryService.createProcessDefinitionQuery().processDefinitionKey(PROCESS)
+                    .latestVersion().singleResult();
+            assertEquals(replacement.getId(), latest.getDeploymentId());
+
+            taskService.complete(task.getId());
+
+            assertEnded(process);
+            assertEquals(original.getId(), historyService.createHistoricProcessInstanceQuery()
+                    .processInstanceId(process.getId()).singleResult().getProcessDefinitionId());
+            assertActivity(process.getId(), "ScriptTask_0n2z0z7", 1);
+            NssmfAdapterNBIRequest request = (NssmfAdapterNBIRequest) historic(process.getId(), "nbiRequest");
+            assertEquals("modify", request.getServiceInfo().getActionType());
+            assertEquals("nssi-1", request.getServiceInfo().getNssiId());
+        } finally {
+            if (replacement != null) {
+                repositoryService.deleteDeployment(replacement.getId(), true);
+            }
+            repositoryService.deleteDeployment(legacy.getId(), true);
+        }
     }
 
     @Test
@@ -361,12 +455,16 @@ public class DoAllocateNssiProcessTest extends BaseBPMNTest {
     }
 
     private void job(String status, String description) {
-        JSONObject descriptor = new JSONObject().put("progress", 100).put("status", status).put("nssiId", "nssi-1")
+        wireMockServer.stubFor(post(urlEqualTo(JOB)).willReturn(jobResponse(100, status, description)));
+    }
+
+    private ResponseDefinitionBuilder jobResponse(int progress, String status, String description) {
+        JSONObject descriptor = new JSONObject().put("progress", progress).put("status", status).put("nssiId", "nssi-1")
                 .put("statusDescription", description)
                 .put("errorCode", "FAILED".equals(status) ? "adapter-detail" : "0");
-        wireMockServer.stubFor(post(urlEqualTo(JOB)).willReturn(aResponse().withStatus(200)
-                .withHeader("Content-Type", "application/json").withHeader("Connection", "close")
-                .withBody(new JSONObject().put("responseDescriptor", descriptor).toString())));
+        return aResponse().withStatus(200).withHeader("Content-Type", "application/json")
+                .withHeader("Connection", "close")
+                .withBody(new JSONObject().put("responseDescriptor", descriptor).toString());
     }
 
     private void task(int status) {
