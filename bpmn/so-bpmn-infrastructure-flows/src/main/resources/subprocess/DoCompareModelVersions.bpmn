@@ -1,13 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn2:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmn2="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="_MagIIMOUEeW8asg-vCEgWQ" targetNamespace="http://camunda.org/schema/1.0/bpmn" exporter="Camunda Modeler" exporterVersion="1.11.3" xsi:schemaLocation="http://www.omg.org/spec/BPMN/20100524/MODEL BPMN20.xsd">
   <bpmn2:process id="DoCompareModelVersions" name="DoCompareModelVersions" isExecutable="true">
-    <bpmn2:scriptTask id="ScriptTask_04rn9mp" name="DoCompareModelVersions" scriptFormat="groovy">
+    <bpmn2:serviceTask id="ScriptTask_04rn9mp" name="DoCompareModelVersions" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCompareModelVersions$CompareModelVersions">
       <bpmn2:incoming>SequenceFlow_1rebkae</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1lkpfe2</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def csi = new  DoCompareModelVersions()
-csi.doCompareModelVersions(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_1rebkae" sourceRef="StartEvent_0jhv664" targetRef="ScriptTask_04rn9mp" />
     <bpmn2:intermediateCatchEvent id="StartEvent_0jhv664" name="StartCompare">
       <bpmn2:outgoing>SequenceFlow_1rebkae</bpmn2:outgoing>
@@ -36,13 +33,10 @@ csi.doCompareModelVersions(execution)]]></bpmn2:script>
       <bpmn2:incoming>SequenceFlow_0enm2cg</bpmn2:incoming>
       <bpmn2:linkEventDefinition name="Decompose_Service_Original" />
     </bpmn2:intermediateThrowEvent>
-    <bpmn2:scriptTask id="ScriptTask_1odhh8p" name="PostProcess&#10;Decompose&#10;Service&#10;" scriptFormat="groovy">
+    <bpmn2:serviceTask id="ScriptTask_1odhh8p" name="PostProcess&#10;Decompose&#10;Service&#10;" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCompareModelVersions$ProcessDecompositionTarget">
       <bpmn2:incoming>SequenceFlow_1pe6r93</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_0enm2cg</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def dcsi= new DoCompareModelVersions()
-dcsi.processDecomposition_Target(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:callActivity id="CallActivity_1va14ul" name="Call Decompose Service" calledElement="DecomposeService">
       <bpmn2:extensionElements>
         <camunda:in source="msoRequestId" target="msoRequestId" />
@@ -55,13 +49,10 @@ dcsi.processDecomposition_Target(execution)]]></bpmn2:script>
       <bpmn2:incoming>SequenceFlow_1lta49u</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1pe6r93</bpmn2:outgoing>
     </bpmn2:callActivity>
-    <bpmn2:scriptTask id="ScriptTask_1fau2rr" name="Prepare&#10;Decompose&#10;Service&#10;" scriptFormat="groovy">
+    <bpmn2:serviceTask id="ScriptTask_1fau2rr" name="Prepare&#10;Decompose&#10;Service&#10;" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCompareModelVersions$PrepareDecomposeServiceTarget">
       <bpmn2:incoming>SequenceFlow_0frea3k</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1lta49u</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def dcsi= new DoCompareModelVersions()
-dcsi.prepareDecomposeService_Target(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:intermediateCatchEvent id="IntermediateCatchEvent_07fy2ke" name="Decompose_Service_Target">
       <bpmn2:outgoing>SequenceFlow_0frea3k</bpmn2:outgoing>
       <bpmn2:linkEventDefinition name="Decompose_Service_Target" />
@@ -74,13 +65,10 @@ dcsi.prepareDecomposeService_Target(execution)]]></bpmn2:script>
       <bpmn2:incoming>SequenceFlow_08zjjzw</bpmn2:incoming>
       <bpmn2:linkEventDefinition name="StartCompare" />
     </bpmn2:intermediateThrowEvent>
-    <bpmn2:scriptTask id="ScriptTask_1d9qb54" name="PostProcess&#10;Decompose&#10;Service&#10;" scriptFormat="groovy">
+    <bpmn2:serviceTask id="ScriptTask_1d9qb54" name="PostProcess&#10;Decompose&#10;Service&#10;" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCompareModelVersions$ProcessDecompositionOriginal">
       <bpmn2:incoming>SequenceFlow_1wudpuj</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_08zjjzw</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def dcsi= new DoCompareModelVersions()
-dcsi.processDecomposition_Original(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:callActivity id="CallActivity_1fc56sd" name="Call Decompose Service" calledElement="DecomposeService">
       <bpmn2:extensionElements>
         <camunda:in source="msoRequestId" target="msoRequestId" />
@@ -93,13 +81,10 @@ dcsi.processDecomposition_Original(execution)]]></bpmn2:script>
       <bpmn2:incoming>SequenceFlow_04ciw70</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1wudpuj</bpmn2:outgoing>
     </bpmn2:callActivity>
-    <bpmn2:scriptTask id="ScriptTask_1i06996" name="Prepare&#10;Decompose&#10;Service&#10;" scriptFormat="groovy">
+    <bpmn2:serviceTask id="ScriptTask_1i06996" name="Prepare&#10;Decompose&#10;Service&#10;" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCompareModelVersions$PrepareDecomposeServiceOriginal">
       <bpmn2:incoming>SequenceFlow_1fgkvpr</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_04ciw70</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def dcsi= new DoCompareModelVersions()
-dcsi.prepareDecomposeService_Original(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:intermediateCatchEvent id="IntermediateCatchEvent_1m9q0j7" name="Decompose_Service_Original">
       <bpmn2:outgoing>SequenceFlow_1fgkvpr</bpmn2:outgoing>
       <bpmn2:linkEventDefinition name="Decompose_Service_Original" />
@@ -111,14 +96,10 @@ dcsi.prepareDecomposeService_Original(execution)]]></bpmn2:script>
     <bpmn2:startEvent id="StartEvent_13da9hl" name="Start Flow">
       <bpmn2:outgoing>SequenceFlow_1chfao3</bpmn2:outgoing>
     </bpmn2:startEvent>
-    <bpmn2:scriptTask id="ScriptTask_0nie46r" name="PreProcess Incoming Request" scriptFormat="groovy">
+    <bpmn2:serviceTask id="ScriptTask_0nie46r" name="PreProcess Incoming Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCompareModelVersions$PreProcessRequest">
       <bpmn2:incoming>SequenceFlow_1chfao3</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_164yb3r</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def dcsi = new DoCompareModelVersions()
-dcsi.preProcessRequest(execution)
-]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:intermediateThrowEvent id="IntermediateThrowEvent_1dhdmdy" name="GoTo Decompose_Service_Target">
       <bpmn2:incoming>SequenceFlow_164yb3r</bpmn2:incoming>
       <bpmn2:linkEventDefinition name="Decompose_Service_Target" />

@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "baseline": {
     "originRevision": "9ab75d74efaf02ae1f74d62d4b1d8b20dc7189d6",
-    "sha256": "a4d86b7cfcff5043d3e7a95195126249de88b0b86bb6918d3e3cab3369772cf5",
-    "resources": 240,
-    "processes": 240,
-    "groovySurfaces": 1176,
+    "sha256": "5636c81712f83be1f1a7f1c219d18f37fb88a385bbf0590a8d66252e71842f44",
+    "resources": 239,
+    "processes": 239,
+    "groovySurfaces": 858,
     "detection": "Groovy scriptFormat and explicit language attributes"
   },
   "protectedSurfaces": [],
@@ -4124,6 +4124,162 @@
       "id": "remaining-GroovyProcessTestIsolationTest-aProfileCannotSilentlyRemoveAnAutomaticTestOrRunItTwice",
       "module": "so-bpmn-infrastructure-flows",
       "test": "org.onap.so.bpmn.infrastructure.process.GroovyProcessTestIsolationTest#aProfileCannotSilentlyRemoveAnAutomaticTestOrRunItTwice"
+    },
+    {
+      "id": "brgCreationExecutesItsControllerLifecycleAndPersistsTheResource",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DoCreateAllottedResourceBRG",
+      "test": "org.onap.so.bpmn.infrastructure.process.AllottedResourceSdncRollbackProcessTest#brgCreationExecutesItsControllerLifecycleAndPersistsTheResource"
+    },
+    {
+      "id": "txcCreationExecutesItsControllerLifecycleAndPersistsTheResource",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DoCreateAllottedResourceTXC",
+      "test": "org.onap.so.bpmn.infrastructure.process.AllottedResourceSdncRollbackProcessTest#txcCreationExecutesItsControllerLifecycleAndPersistsTheResource"
+    },
+    {
+      "id": "brgDeletionWaitsForControllerCallbacksBeforeDeletingInventory",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DoDeleteAllottedResourceBRG",
+      "test": "org.onap.so.bpmn.infrastructure.process.AllottedResourceSdncRollbackProcessTest#brgDeletionWaitsForControllerCallbacksBeforeDeletingInventory"
+    },
+    {
+      "id": "txcDeletionWaitsForControllerCallbacksBeforeDeletingInventory",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DoDeleteAllottedResourceTXC",
+      "test": "org.onap.so.bpmn.infrastructure.process.AllottedResourceSdncRollbackProcessTest#txcDeletionWaitsForControllerCallbacksBeforeDeletingInventory"
+    },
+    {
+      "id": "bothParentDefinitionsDeployWithoutScriptTasks",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "CreateGenericALaCarteServiceInstance",
+      "test": "org.onap.so.bpmn.infrastructure.process.GenericALaCarteServiceProcessTest#bothParentDefinitionsDeployWithoutScriptTasks"
+    },
+    {
+      "id": "createPassesTypedParametersThroughHomingAndCompletes",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "CreateGenericALaCarteServiceInstance",
+      "test": "org.onap.so.bpmn.infrastructure.process.GenericALaCarteServiceProcessTest#createPassesTypedParametersThroughHomingAndCompletes"
+    },
+    {
+      "id": "deletePassesStringParametersAndCompletes",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DeleteGenericALaCarteServiceInstance",
+      "test": "org.onap.so.bpmn.infrastructure.process.GenericALaCarteServiceProcessTest#deletePassesStringParametersAndCompletes"
+    },
+    {
+      "id": "missingDeleteIdentityPreservesFalloutWithoutAnAcknowledgement",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DeleteGenericALaCarteServiceInstance",
+      "test": "org.onap.so.bpmn.infrastructure.process.GenericALaCarteServiceProcessTest#missingDeleteIdentityPreservesFalloutWithoutAnAcknowledgement"
+    },
+    {
+      "id": "missingCreateSubscriberPreservesFalloutWithoutAnAcknowledgement",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "CreateGenericALaCarteServiceInstance",
+      "test": "org.onap.so.bpmn.infrastructure.process.GenericALaCarteServiceProcessTest#missingCreateSubscriberPreservesFalloutWithoutAnAcknowledgement"
+    },
+    {
+      "id": "createRoutesIntakeToDecompositionAndCompletesAfterPonr",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "CreateVcpeResCustService",
+      "test": "org.onap.so.bpmn.infrastructure.process.VcpeParentProcessTest#createRoutesIntakeToDecompositionAndCompletesAfterPonr"
+    },
+    {
+      "id": "createV2RoutesIntakeToDecompositionAndCompletesAfterPonr",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "CreateVcpeResCustServiceV2",
+      "test": "org.onap.so.bpmn.infrastructure.process.VcpeParentProcessTest#createV2RoutesIntakeToDecompositionAndCompletesAfterPonr"
+    },
+    {
+      "id": "simplifiedCreateRoutesIntakeToDecompositionAndCompletesAfterPonr",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "CreateVcpeResCustService_simplified",
+      "test": "org.onap.so.bpmn.infrastructure.process.VcpeParentProcessTest#simplifiedCreateRoutesIntakeToDecompositionAndCompletesAfterPonr"
+    },
+    {
+      "id": "deleteAcknowledgesAndCompletesAtTheProductionBoundary",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DeleteVcpeResCustService",
+      "test": "org.onap.so.bpmn.infrastructure.process.VcpeParentProcessTest#deleteAcknowledgesAndCompletesAtTheProductionBoundary"
+    },
+    {
+      "id": "customParentsDeployWithoutScriptTasks",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "CreateCustomE2EServiceInstance",
+      "test": "org.onap.so.bpmn.infrastructure.process.CustomE2EServiceProcessTest#customParentsDeployWithoutScriptTasks"
+    },
+    {
+      "id": "scaleChildDefinitionDeploysWithoutScriptTasks",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DoScaleE2EServiceInstance",
+      "test": "org.onap.so.bpmn.infrastructure.process.CustomE2EServiceProcessTest#scaleChildDefinitionDeploysWithoutScriptTasks"
+    },
+    {
+      "id": "createInitializesOperationAndUpdatesInventoryWhenTheChildReturnsActiveVnfs",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "CreateCustomE2EServiceInstance",
+      "test": "org.onap.so.bpmn.infrastructure.process.CustomE2EServiceProcessTest#createInitializesOperationAndUpdatesInventoryWhenTheChildReturnsActiveVnfs"
+    },
+    {
+      "id": "updateWithoutModelChangesSendsTheNoChangeReplyAndFinishesOperationStatus",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "UpdateCustomE2EServiceInstance",
+      "test": "org.onap.so.bpmn.infrastructure.process.CustomE2EServiceProcessTest#updateWithoutModelChangesSendsTheNoChangeReplyAndFinishesOperationStatus"
+    },
+    {
+      "id": "deleteUpdatesOperationStatusAndPassesOriginalInstanceIdToChild",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DeleteCustomE2EServiceInstance",
+      "test": "org.onap.so.bpmn.infrastructure.process.CustomE2EServiceProcessTest#deleteUpdatesOperationStatusAndPassesOriginalInstanceIdToChild"
+    },
+    {
+      "id": "scaleUpdatesOperationStatusAndCompletesWhenTheChildReturnsAJobId",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "ScaleCustomE2EServiceInstance",
+      "test": "org.onap.so.bpmn.infrastructure.process.CustomE2EServiceProcessTest#scaleUpdatesOperationStatusAndCompletesWhenTheChildReturnsAJobId"
+    },
+    {
+      "id": "deleteWithoutInstanceIdUsesTheLegacyUnexpectedErrorSubprocess",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DeleteCustomE2EServiceInstance",
+      "test": "org.onap.so.bpmn.infrastructure.process.CustomE2EServiceProcessTest#deleteWithoutInstanceIdUsesTheLegacyUnexpectedErrorSubprocess"
+    },
+    {
+      "id": "scaleWithoutSubscriberSendsErrorBeforeWritingOperationStatus",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "ScaleCustomE2EServiceInstance",
+      "test": "org.onap.so.bpmn.infrastructure.process.CustomE2EServiceProcessTest#scaleWithoutSubscriberSendsErrorBeforeWritingOperationStatus"
+    },
+    {
+      "id": "productionRollbackUsesJavaTasks",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DoCreateServiceInstanceRollback",
+      "test": "org.onap.so.bpmn.infrastructure.process.ServiceInstanceRollbackProcessTest#productionRollbackUsesJavaTasks"
+    },
+    {
+      "id": "productionServiceDeletionUsesJavaTasks",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DoDeleteServiceInstance",
+      "test": "org.onap.so.bpmn.infrastructure.process.ServiceInstanceRollbackProcessTest#productionServiceDeletionUsesJavaTasks"
+    },
+    {
+      "id": "updateDefinitionUsesJavaTasks",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DoUpdateE2EServiceInstance",
+      "test": "org.onap.so.bpmn.infrastructure.process.E2EServiceRollbackProcessTest#updateDefinitionUsesJavaTasks"
+    },
+    {
+      "id": "missingCallbackConfigurationTakesTheExistingWorkflowErrorRoute",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DoCustomDeleteE2EServiceInstanceV2",
+      "test": "org.onap.so.bpmn.infrastructure.process.CustomDeleteE2EServiceV2ProcessTest#missingCallbackConfigurationTakesTheExistingWorkflowErrorRoute"
+    },
+    {
+      "id": "finishedOperationPostsEncodedServiceIdentityAndStringProgress",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DoCustomDeleteE2EServiceInstanceV2",
+      "test": "org.onap.so.bpmn.infrastructure.process.CustomDeleteE2EServiceV2ProcessTest#finishedOperationPostsEncodedServiceIdentityAndStringProgress"
     }
   ],
   "coverageSlices": [],

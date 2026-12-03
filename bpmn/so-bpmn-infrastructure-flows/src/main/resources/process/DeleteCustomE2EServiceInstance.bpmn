@@ -42,20 +42,14 @@
     <bpmn:endEvent id="EndEvent_0db8bs6" name="End">
       <bpmn:incoming>SequenceFlow_1ab5l2q</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:scriptTask id="ScriptTask_0a63hms" name="Pre Process Incoming Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_0a63hms" name="Pre Process Incoming Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DeleteCustomE2EServiceInstance$PreProcessRequest">
       <bpmn:incoming>SequenceFlow_1wxumid</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0yowshs</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def csi= new DeleteCustomE2EServiceInstance()
-csi.preProcessRequest(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="ScriptTask_1fzpbop" name="Prepare Completion Request" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ScriptTask_1fzpbop" name="Prepare Completion Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DeleteCustomE2EServiceInstance$PrepareCompletionRequest">
       <bpmn:incoming>SequenceFlow_04urx2e</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1ii935p</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def csi = new DeleteCustomE2EServiceInstance()
-csi.prepareCompletionRequest(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:callActivity id="CallActivity_1wx4ihe" name="Call CompleteMsoProcess" calledElement="CompleteMsoProcess">
       <bpmn:extensionElements>
         <camunda:in source="completionRequest" target="CompleteMsoProcessRequest" />
@@ -76,13 +70,10 @@ csi.prepareCompletionRequest(execution)]]></bpmn:script>
       <bpmn:endEvent id="EndEvent_1jegbhy">
         <bpmn:incoming>SequenceFlow_0hrazlh</bpmn:incoming>
       </bpmn:endEvent>
-      <bpmn:scriptTask id="ScriptTask_0so3xj0" name="Prepare Fallout Request" scriptFormat="groovy">
+      <bpmn:serviceTask id="ScriptTask_0so3xj0" name="Prepare Fallout Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DeleteCustomE2EServiceInstance$PrepareFalloutRequest">
         <bpmn:incoming>SequenceFlow_1s1cbgf</bpmn:incoming>
         <bpmn:outgoing>SequenceFlow_1py6yqz</bpmn:outgoing>
-        <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def csi = new DeleteCustomE2EServiceInstance()
-csi.prepareFalloutRequest(execution)]]></bpmn:script>
-      </bpmn:scriptTask>
+      </bpmn:serviceTask>
       <bpmn:callActivity id="CallActivity_1qhekgt" name="Call FalloutHandler" calledElement="FalloutHandler">
         <bpmn:extensionElements>
           <camunda:in source="falloutRequest" target="FalloutHandlerRequest" />
@@ -95,25 +86,20 @@ csi.prepareFalloutRequest(execution)]]></bpmn:script>
         <bpmn:incoming>SequenceFlow_1py6yqz</bpmn:incoming>
         <bpmn:outgoing>SequenceFlow_0hrazlh</bpmn:outgoing>
       </bpmn:callActivity>
-      <bpmn:scriptTask id="ScriptTask_006nty7" name="Send Error Response">
+      <bpmn:task id="ScriptTask_006nty7" name="Send Error Response">
+        <bpmn:documentation>The previous script used the default JUEL language and sent no response.</bpmn:documentation>
         <bpmn:incoming>SequenceFlow_0for83z</bpmn:incoming>
         <bpmn:outgoing>SequenceFlow_1s1cbgf</bpmn:outgoing>
-        <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def csi = new  DeleteCustomE2EServiceInstance()
-csi.sendSyncError(execution)]]></bpmn:script>
-      </bpmn:scriptTask>
+      </bpmn:task>
       <bpmn:sequenceFlow id="SequenceFlow_0for83z" sourceRef="StartEvent_0jybicw" targetRef="ScriptTask_006nty7" />
       <bpmn:sequenceFlow id="SequenceFlow_0hrazlh" sourceRef="CallActivity_1qhekgt" targetRef="EndEvent_1jegbhy" />
       <bpmn:sequenceFlow id="SequenceFlow_1s1cbgf" sourceRef="ScriptTask_006nty7" targetRef="ScriptTask_0so3xj0" />
       <bpmn:sequenceFlow id="SequenceFlow_1py6yqz" sourceRef="ScriptTask_0so3xj0" targetRef="CallActivity_1qhekgt" />
     </bpmn:subProcess>
-    <bpmn:scriptTask id="ScriptTask_1mao77y" name="Send Sync Ack Response" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_1mao77y" name="Send Sync Ack Response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DeleteCustomE2EServiceInstance$SendSyncResponse">
       <bpmn:incoming>SequenceFlow_1dkcu9o</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0zf2qyk</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def csi = new  DeleteCustomE2EServiceInstance()
-csi.sendSyncResponse(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:exclusiveGateway id="ExclusiveGateway_0vu8gx6" name="Success?" default="SequenceFlow_1t6ekab">
       <bpmn:incoming>SequenceFlow_07hrbs0</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_04urx2e</bpmn:outgoing>
@@ -134,13 +120,10 @@ csi.sendSyncResponse(execution)]]></bpmn:script>
     <bpmn:sequenceFlow id="SequenceFlow_1ii935p" sourceRef="ScriptTask_1fzpbop" targetRef="CallActivity_1wx4ihe" />
     <bpmn:sequenceFlow id="SequenceFlow_1t6ekab" name="no" sourceRef="ExclusiveGateway_0vu8gx6" targetRef="EndEvent_1i1g9s6" />
     <bpmn:sequenceFlow id="SequenceFlow_0c4t26p" sourceRef="Task_1jksf62" targetRef="ServiceTask_0j9q5xe" />
-    <bpmn:scriptTask id="Task_1jksf62" name="prepare init operation status" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_1jksf62" name="prepare init operation status" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DeleteCustomE2EServiceInstance$PrepareInitServiceOperationStatus">
       <bpmn:incoming>SequenceFlow_0yowshs</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0c4t26p</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def csi= new DeleteCustomE2EServiceInstance()
-csi.prepareInitServiceOperationStatus(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:serviceTask id="ServiceTask_0j9q5xe" name="Update Service Operation Status">
       <bpmn:extensionElements>
         <camunda:connector>

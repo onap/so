@@ -36,6 +36,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.camunda.bpm.engine.runtime.ProcessInstance;
+import org.camunda.bpm.model.bpmn.instance.ScriptTask;
+import org.camunda.bpm.model.bpmn.instance.ServiceTask;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Assume;
@@ -105,6 +107,27 @@ public class ServiceInstanceRollbackProcessTest extends WorkflowPersistenceSuppo
         if (clients != null) {
             clients.close();
         }
+    }
+
+    @Test
+    public void productionRollbackUsesJavaTasks() {
+        var definition = engine.getRepositoryService().createProcessDefinitionQuery().processDefinitionKey(PROCESS)
+                .singleResult();
+        var model = engine.getRepositoryService().getBpmnModelInstance(definition.getId());
+        assertTrue(model.getModelElementsByType(ScriptTask.class).isEmpty());
+        assertTrue(model.getModelElementById("preProcessRequest_ScriptTask") instanceof ServiceTask);
+        assertTrue(model.getModelElementById("ScriptTask_1uxr0cx") instanceof ServiceTask);
+    }
+
+    @Test
+    public void productionServiceDeletionUsesJavaTasks() throws Exception {
+        deployProduction("DoDeleteServiceInstance");
+        var definition = engine.getRepositoryService().createProcessDefinitionQuery()
+                .processDefinitionKey("DoDeleteServiceInstance").singleResult();
+        var model = engine.getRepositoryService().getBpmnModelInstance(definition.getId());
+        assertTrue(model.getModelElementsByType(ScriptTask.class).isEmpty());
+        assertTrue(model.getModelElementById("preProcessRequest_ScriptTask") instanceof ServiceTask);
+        assertTrue(model.getModelElementById("ScriptTask_1ybdq3e") instanceof ServiceTask);
     }
 
     @Test

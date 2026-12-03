@@ -44,21 +44,15 @@
       <bpmn2:incoming>SequenceFlow_095crcd</bpmn2:incoming>
     </bpmn2:endEvent>
     <bpmn2:sequenceFlow id="SequenceFlow_1lj31zp" sourceRef="doCreateServiceInstance_CallActivity" targetRef="ExclusiveGateway_1x5i9c1" />
-    <bpmn2:scriptTask id="ScriptTask_0pvcr6j" name="Pre Process Incoming Request" scriptFormat="groovy">
+    <bpmn2:serviceTask id="ScriptTask_0pvcr6j" name="Pre Process Incoming Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateGenericALaCarteServiceInstance$PreProcessRequest">
       <bpmn2:incoming>SequenceFlow_0lp2z7l</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_0ktadna</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def csi = new CreateGenericALaCarteServiceInstance()
-csi.preProcessRequest(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_0lp2z7l" sourceRef="createSI_startEvent" targetRef="ScriptTask_0pvcr6j" />
-    <bpmn2:scriptTask id="ScriptTask_0cihgpv" name="Prepare Completion Request" scriptFormat="groovy">
+    <bpmn2:serviceTask id="ScriptTask_0cihgpv" name="Prepare Completion Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateGenericALaCarteServiceInstance$PrepareCompletionRequest">
       <bpmn2:incoming>SequenceFlow_1o4wwba</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_0xxvjxq</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def csi = new CreateGenericALaCarteServiceInstance()
-csi.prepareCompletionRequest(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:callActivity id="CallActivity_0sevgre" name="Call CompleteMsoProcess" calledElement="CompleteMsoProcess">
       <bpmn2:extensionElements>
         <camunda:in source="completionRequest" target="CompleteMsoProcessRequest" />
@@ -80,13 +74,10 @@ csi.prepareCompletionRequest(execution)]]></bpmn2:script>
       <bpmn2:endEvent id="EndEvent_1rqikib">
         <bpmn2:incoming>SequenceFlow_1ghqolv</bpmn2:incoming>
       </bpmn2:endEvent>
-      <bpmn2:scriptTask id="ScriptTask_1hql91g" name="Prepare Fallout Request" scriptFormat="groovy">
+      <bpmn2:serviceTask id="ScriptTask_1hql91g" name="Prepare Fallout Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateGenericALaCarteServiceInstance$PrepareFalloutRequest">
         <bpmn2:incoming>SequenceFlow_14eadeb</bpmn2:incoming>
         <bpmn2:outgoing>SequenceFlow_1reso2f</bpmn2:outgoing>
-        <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def csi = new CreateGenericALaCarteServiceInstance()
-csi.prepareFalloutRequest(execution)]]></bpmn2:script>
-      </bpmn2:scriptTask>
+      </bpmn2:serviceTask>
       <bpmn2:callActivity id="CallActivity_1ksm1dz" name="Call FalloutHandler" calledElement="FalloutHandler">
         <bpmn2:extensionElements>
           <camunda:in source="falloutRequest" target="FalloutHandlerRequest" />
@@ -102,23 +93,18 @@ csi.prepareFalloutRequest(execution)]]></bpmn2:script>
       <bpmn2:sequenceFlow id="SequenceFlow_1reso2f" sourceRef="ScriptTask_1hql91g" targetRef="CallActivity_1ksm1dz" />
       <bpmn2:sequenceFlow id="SequenceFlow_1ghqolv" sourceRef="CallActivity_1ksm1dz" targetRef="EndEvent_1rqikib" />
       <bpmn2:sequenceFlow id="SequenceFlow_0n4umjf" sourceRef="StartEvent_110xxgx" targetRef="ScriptTask_0o4smqp" />
-      <bpmn2:scriptTask id="ScriptTask_0o4smqp" name="Send Error Response">
+      <bpmn2:task id="ScriptTask_0o4smqp" name="Send Error Response">
+        <bpmn2:documentation>The previous script used the default JUEL language and sent no response.</bpmn2:documentation>
         <bpmn2:incoming>SequenceFlow_0n4umjf</bpmn2:incoming>
         <bpmn2:outgoing>SequenceFlow_14eadeb</bpmn2:outgoing>
-        <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def csi = new  CreateGenericALaCarteServiceInstance()
-csi.sendSyncError(execution)]]></bpmn2:script>
-      </bpmn2:scriptTask>
+      </bpmn2:task>
       <bpmn2:sequenceFlow id="SequenceFlow_14eadeb" sourceRef="ScriptTask_0o4smqp" targetRef="ScriptTask_1hql91g" />
     </bpmn2:subProcess>
     <bpmn2:sequenceFlow id="SequenceFlow_095crcd" sourceRef="CallActivity_0sevgre" targetRef="EndEvent_0o440av" />
-    <bpmn2:scriptTask id="Task_1nko5zz" name="Send Sync Ack Response" scriptFormat="groovy">
+    <bpmn2:serviceTask id="Task_1nko5zz" name="Send Sync Ack Response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateGenericALaCarteServiceInstance$SendSyncResponse">
       <bpmn2:incoming>SequenceFlow_0ktadna</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_16vhtu8</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def csi = new  CreateGenericALaCarteServiceInstance()
-csi.sendSyncResponse(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_0ktadna" sourceRef="ScriptTask_0pvcr6j" targetRef="Task_1nko5zz" />
     <bpmn2:exclusiveGateway id="ExclusiveGateway_1x5i9c1" name="Success?">
       <bpmn2:incoming>SequenceFlow_1lj31zp</bpmn2:incoming>
@@ -152,13 +138,10 @@ csi.sendSyncResponse(execution)]]></bpmn2:script>
       <bpmn2:incoming>SequenceFlow_14ajbme</bpmn2:incoming>
       <bpmn2:linkEventDefinition name="CreateSI" />
     </bpmn2:intermediateThrowEvent>
-    <bpmn2:scriptTask id="ScriptTask_1vr3ks5" name="Prepare&#10;Decompose&#10;Service&#10;" scriptFormat="groovy">
+    <bpmn2:serviceTask id="ScriptTask_1vr3ks5" name="Prepare&#10;Decompose&#10;Service&#10;" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateGenericALaCarteServiceInstance$PrepareDecomposeService">
       <bpmn2:incoming>SequenceFlow_1tfe975</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_0xhu1k3</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def csi= new CreateGenericALaCarteServiceInstance()
-csi.prepareDecomposeService(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:callActivity id="CallActivity_1oc1h9q" name="DecomposeService" calledElement="DecomposeService">
       <bpmn2:extensionElements>
         <camunda:in source="msoRequestId" target="msoRequestId" />
@@ -172,13 +155,10 @@ csi.prepareDecomposeService(execution)]]></bpmn2:script>
       <bpmn2:incoming>SequenceFlow_0xhu1k3</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1o3ihrh</bpmn2:outgoing>
     </bpmn2:callActivity>
-    <bpmn2:scriptTask id="ScriptTask_04zaa1o" name="Prepare&#10;Create&#10;Service&#10;" scriptFormat="groovy">
+    <bpmn2:serviceTask id="ScriptTask_04zaa1o" name="Prepare&#10;Create&#10;Service&#10;" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateGenericALaCarteServiceInstance$PrepareCreateServiceInstance">
       <bpmn2:incoming>SequenceFlow_1hjh5zy</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1fv5tk6</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def csi= new CreateGenericALaCarteServiceInstance()
-csi.prepareCreateServiceInstance(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_0xhu1k3" sourceRef="ScriptTask_1vr3ks5" targetRef="CallActivity_1oc1h9q" />
     <bpmn2:sequenceFlow id="SequenceFlow_1o3ihrh" sourceRef="CallActivity_1oc1h9q" targetRef="ExclusiveGateway_0h0cq5k" />
     <bpmn2:sequenceFlow id="SequenceFlow_1tfe975" sourceRef="IntermediateCatchEvent_00tv706" targetRef="ScriptTask_1vr3ks5" />
@@ -208,13 +188,10 @@ csi.prepareCreateServiceInstance(execution)]]></bpmn2:script>
       <bpmn2:incoming>SequenceFlow_0bng27u</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_14ajbme</bpmn2:outgoing>
     </bpmn2:callActivity>
-    <bpmn2:scriptTask id="ScriptTask_1imcb54" name="PostProcess&#10;Decompose&#10;Service&#10;" scriptFormat="groovy">
+    <bpmn2:serviceTask id="ScriptTask_1imcb54" name="PostProcess&#10;Decompose&#10;Service&#10;" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateGenericALaCarteServiceInstance$ProcessDecomposition">
       <bpmn2:incoming>SequenceFlow_0vcumrm</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_0bng27u</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def csi= new CreateGenericALaCarteServiceInstance()
-csi.processDecomposition(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_0bng27u" sourceRef="ScriptTask_1imcb54" targetRef="CallActivity_1y1p4bd" />
     <bpmn2:sequenceFlow id="SequenceFlow_1fv5tk6" sourceRef="ScriptTask_04zaa1o" targetRef="doCreateServiceInstance_CallActivity" />
     <bpmn2:exclusiveGateway id="ExclusiveGateway_0h0cq5k" name="Home Service?">
