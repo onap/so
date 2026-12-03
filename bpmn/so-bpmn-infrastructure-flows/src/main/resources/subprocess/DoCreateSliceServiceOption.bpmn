@@ -1,13 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="3.4.1">
   <bpmn:process id="DoCreateSliceServiceOption" name="DoCreateSliceServiceOption" isExecutable="true">
-    <bpmn:scriptTask id="ScriptTask_11rb2ju" name="prepare NST decomposition" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_11rb2ju" name="prepare NST decomposition" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateSliceServiceOption$PrepareDecomposeNST">
       <bpmn:incoming>SequenceFlow_067xdx1</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1kzy63m</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcso = new DoCreateSliceServiceOption()
-dcso.prepareDecomposeNST(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:callActivity id="CallActivity_0c567r4" name="Call Decompose Service" calledElement="DecomposeService">
       <bpmn:extensionElements>
         <camunda:in source="msoRequestId" target="msoRequestId" />
@@ -20,13 +17,10 @@ dcso.prepareDecomposeNST(execution)</bpmn:script>
       <bpmn:incoming>SequenceFlow_1kzy63m</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1t317y2</bpmn:outgoing>
     </bpmn:callActivity>
-    <bpmn:scriptTask id="ScriptTask_0z0dwk2" name="Process Decomposition NST" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_0z0dwk2" name="Process Decomposition NST" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateSliceServiceOption$ProcessDecompositionNST">
       <bpmn:incoming>SequenceFlow_1t317y2</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0t4gmix</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcso = new DoCreateSliceServiceOption()
-dcso.processDecompositionNST(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_1kzy63m" sourceRef="ScriptTask_11rb2ju" targetRef="CallActivity_0c567r4" />
     <bpmn:sequenceFlow id="SequenceFlow_1t317y2" sourceRef="CallActivity_0c567r4" targetRef="ScriptTask_0z0dwk2" />
     <bpmn:callActivity id="CallActivity_0tzazs0" name="Handle NSSI Selection OOF request" calledElement="DoHandleOofRequest">
@@ -45,57 +39,36 @@ dcso.processDecompositionNST(execution)</bpmn:script>
     <bpmn:startEvent id="StartEvent_0mwlirs" name="Start">
       <bpmn:outgoing>SequenceFlow_1fuwy35</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:scriptTask id="ScriptTask_0w34e57" name="Preprocess Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_0w34e57" name="Preprocess Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateSliceServiceOption$PreProcessRequest">
       <bpmn:incoming>SequenceFlow_1fuwy35</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_067xdx1</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcso = new DoCreateSliceServiceOption()
-dcso.preProcessRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_1fuwy35" sourceRef="StartEvent_0mwlirs" targetRef="ScriptTask_0w34e57" />
-    <bpmn:scriptTask id="CallActivity_1vzxvna" name="TN NSSMF supports NSSI" scriptFormat="groovy">
+    <bpmn:serviceTask id="CallActivity_1vzxvna" name="TN NSSMF supports NSSI" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateSliceServiceOption$GetNSSISelectionCap4TN">
       <bpmn:incoming>SequenceFlow_05250mp</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_14rhmx9</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcso = new DoCreateSliceServiceOption()
-dcso.getNSSISelectionCap4TN(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="CallActivity_0melx8d" name="CN NSSMF supports NSSI" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="CallActivity_0melx8d" name="CN NSSMF supports NSSI" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateSliceServiceOption$GetNSSISelectionCap4CN">
       <bpmn:incoming>SequenceFlow_0euwvgf</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_103oxyw</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcso = new DoCreateSliceServiceOption()
-dcso.getNSSISelectionCap4CN(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="CallActivity_0otry7e" name="AN NSSMF supports NSSI" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="CallActivity_0otry7e" name="AN NSSMF supports NSSI" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateSliceServiceOption$GetNSSISelectionCap4AN">
       <bpmn:incoming>SequenceFlow_0il5j01</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0aasemn</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcso = new DoCreateSliceServiceOption()
-dcso.getNSSISelectionCap4AN(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Task_1m9qoo3" name="Prepare NSSI Selection" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_1m9qoo3" name="Prepare NSSI Selection" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateSliceServiceOption$PreNSSIRequest">
       <bpmn:incoming>SequenceFlow_126j77n</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0abqxa1</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcso = new DoCreateSliceServiceOption()
-dcso.preNSSIRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Task_00nfg5x" name="Process NSST Solutions" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_00nfg5x" name="Process NSST Solutions" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateSliceServiceOption$ProcessNSSIResp">
       <bpmn:incoming>SequenceFlow_1tqg26p</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1ezi1oi</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcso = new DoCreateSliceServiceOption()
-dcso.processNSSIResp(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="ScriptTask_12sydez" name="prepare NSST decomposition" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ScriptTask_12sydez" name="prepare NSST decomposition" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateSliceServiceOption$PrepareDecomposeNSST">
       <bpmn:incoming>SequenceFlow_0zglfyw</bpmn:incoming>
       <bpmn:incoming>SequenceFlow_0t4gmix</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_12pvazb</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcso = new DoCreateSliceServiceOption()
-dcso.prepareDecomposeNSST(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:callActivity id="CallActivity_0hfiogq" name="Call Decompose Service" calledElement="DecomposeService">
       <bpmn:extensionElements>
         <camunda:in source="msoRequestId" target="msoRequestId" />
@@ -108,14 +81,11 @@ dcso.prepareDecomposeNSST(execution)</bpmn:script>
       <bpmn:incoming>SequenceFlow_12pvazb</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1inonqp</bpmn:outgoing>
     </bpmn:callActivity>
-    <bpmn:scriptTask id="ScriptTask_14j28c2" name="Process NSST Decomposition" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_14j28c2" name="Process NSST Decomposition" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateSliceServiceOption$ProcessDecompositionNSST">
       <bpmn:incoming>SequenceFlow_1inonqp</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_049glzl</bpmn:outgoing>
       <bpmn:outgoing>SequenceFlow_0zglfyw</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcso = new DoCreateSliceServiceOption()
-dcso.processDecompositionNSST(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_12pvazb" sourceRef="ScriptTask_12sydez" targetRef="CallActivity_0hfiogq" />
     <bpmn:sequenceFlow id="SequenceFlow_1inonqp" sourceRef="CallActivity_0hfiogq" targetRef="ScriptTask_14j28c2" />
     <bpmn:intermediateThrowEvent id="IntermediateThrowEvent_1bxdugq" name="Goto Select NSSI ">
@@ -130,13 +100,10 @@ dcso.processDecompositionNSST(execution)</bpmn:script>
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">#{(execution.getVariable("nsstHandleContinue" ) == "true")}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="SequenceFlow_0t4gmix" sourceRef="ScriptTask_0z0dwk2" targetRef="ScriptTask_12sydez" />
-    <bpmn:scriptTask id="Task_1xqjkqx" name="handle Nsst By Type&#10;" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_1xqjkqx" name="handle Nsst By Type&#10;" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateSliceServiceOption$HandleNsstByType">
       <bpmn:incoming>SequenceFlow_049glzl</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_16akt81</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcso = new DoCreateSliceServiceOption()
-dcso.handleNsstByType(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_16akt81" sourceRef="Task_1xqjkqx" targetRef="IntermediateThrowEvent_1bxdugq" />
     <bpmn:callActivity id="CallActivity_0vs5jgq" name="Handle NSI Selection OOF request" calledElement="DoHandleOofRequest">
       <bpmn:extensionElements>
@@ -151,21 +118,15 @@ dcso.handleNsstByType(execution)</bpmn:script>
       <bpmn:incoming>SequenceFlow_14o0fxe</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0nwt0ci</bpmn:outgoing>
     </bpmn:callActivity>
-    <bpmn:scriptTask id="ScriptTask_12t6v71" name="Process OOF response " scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_12t6v71" name="Process OOF response " camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateSliceServiceOption$ProcessNSIResp">
       <bpmn:incoming>SequenceFlow_0nwt0ci</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1h3kdce</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcso = new DoCreateSliceServiceOption()
-dcso.processNSIResp(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="ScriptTask_0bgvphs" name="Prepare OOF Select NSI options request" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ScriptTask_0bgvphs" name="Prepare OOF Select NSI options request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateSliceServiceOption$PreNSIRequest">
       <bpmn:incoming>SequenceFlow_1iawj3m</bpmn:incoming>
       <bpmn:incoming>SequenceFlow_1e7iqkm</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_14o0fxe</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcso = new DoCreateSliceServiceOption()
-dcso.preNSIRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:intermediateCatchEvent id="IntermediateCatchEvent_00uke3g" name=" Select NSSI ">
       <bpmn:outgoing>SequenceFlow_1iawj3m</bpmn:outgoing>
       <bpmn:linkEventDefinition id="LinkEventDefinition_0czx4vp" name="SelectNSSI" />
@@ -173,13 +134,10 @@ dcso.preNSIRequest(execution)</bpmn:script>
     <bpmn:sequenceFlow id="SequenceFlow_14o0fxe" sourceRef="ScriptTask_0bgvphs" targetRef="CallActivity_0vs5jgq" />
     <bpmn:sequenceFlow id="SequenceFlow_0nwt0ci" sourceRef="CallActivity_0vs5jgq" targetRef="ScriptTask_12t6v71" />
     <bpmn:sequenceFlow id="SequenceFlow_1iawj3m" sourceRef="IntermediateCatchEvent_00uke3g" targetRef="ScriptTask_0bgvphs" />
-    <bpmn:scriptTask id="Task_1jyj2vs" name="handle Nssi select " scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_1jyj2vs" name="handle Nssi select " camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateSliceServiceOption$HandleNssiSelect">
       <bpmn:incoming>SequenceFlow_1tr3i9d</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1tey3hz</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcso = new DoCreateSliceServiceOption()
-dcso.handleNssiSelect(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:parallelGateway id="ParallelGateway_06a2n9u">
       <bpmn:incoming>SequenceFlow_0aasemn</bpmn:incoming>
       <bpmn:incoming>SequenceFlow_103oxyw</bpmn:incoming>

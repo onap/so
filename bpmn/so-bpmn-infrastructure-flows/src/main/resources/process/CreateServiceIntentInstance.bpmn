@@ -4,20 +4,14 @@
     <bpmn:startEvent id="Event_16inlk9" name="Start">
       <bpmn:outgoing>Flow_0cmaj9d</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:scriptTask id="Activity_1hyt0pb" name="Preprocess Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_1hyt0pb" name="Preprocess Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateServiceIntentInstance$PreProcessRequest">
       <bpmn:incoming>Flow_0cmaj9d</bpmn:incoming>
       <bpmn:outgoing>Flow_0ou7wr9</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new CreateServiceIntentInstance()
-nss.preProcessRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Activity_1usi32q" name="Send Sync Response" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Activity_1usi32q" name="Send Sync Response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateServiceIntentInstance$SendSyncResponse">
       <bpmn:incoming>Flow_0ayd6dj</bpmn:incoming>
       <bpmn:outgoing>Flow_0m5n6md</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new CreateServiceIntentInstance()
-nss.sendSyncResponse(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:exclusiveGateway id="Gateway_15a04ct" name="which Intent&#10; service ?">
       <bpmn:incoming>Flow_0m5n6md</bpmn:incoming>
       <bpmn:outgoing>Flow_1fij4ds</bpmn:outgoing>
@@ -63,13 +57,10 @@ nss.sendSyncResponse(execution)</bpmn:script>
     <bpmn:sequenceFlow id="Flow_1kk0exp" sourceRef="Gateway_15a04ct" targetRef="Event_18u424w">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">#{execution.getVariable("networkType") == "AN"}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
-    <bpmn:scriptTask id="Activity_1ydx2rx" name="Init Resource Operation Status" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_1ydx2rx" name="Init Resource Operation Status" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateServiceIntentInstance$PrepareInitOperationStatus">
       <bpmn:incoming>Flow_0ou7wr9</bpmn:incoming>
       <bpmn:outgoing>Flow_18cgkru</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new CreateServiceIntentInstance()
-nss.prepareInitOperationStatus(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_0ou7wr9" sourceRef="Activity_1hyt0pb" targetRef="Activity_1ydx2rx" />
     <bpmn:sequenceFlow id="Flow_18cgkru" sourceRef="Activity_1ydx2rx" targetRef="Activity_0qlstj2" />
     <bpmn:sequenceFlow id="Flow_189zwjw" sourceRef="CallDoCloudLeasedLineCreate" targetRef="Event_18u424w" />

@@ -8,20 +8,14 @@
       <bpmn:outgoing>SequenceFlow_0sub2c2</bpmn:outgoing>
       <bpmn:linkEventDefinition id="LinkEventDefinition_197u5pe" name="WaitingForConfirmation" />
     </bpmn:intermediateCatchEvent>
-    <bpmn:scriptTask id="ScriptTask_1tc44ge" name="PreProcess Incoming Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_1tc44ge" name="PreProcess Incoming Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateSliceService$PreProcessRequest">
       <bpmn:incoming>SequenceFlow_03s744c</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_07e12rt</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def css= new CreateSliceService()
-css.preProcessRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="ScriptTask_1jgtb0y" name="Process User Options" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ScriptTask_1jgtb0y" name="Process User Options" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateSliceService$ProcessUserOptions">
       <bpmn:incoming>SequenceFlow_1whq7vc</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_197cm2e</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def css = new CreateSliceService()
-css.processUserOptions(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:exclusiveGateway id="ExclusiveGateway_0elbczl" name="Continue Slice?" default="SequenceFlow_038lb9m">
       <bpmn:incoming>SequenceFlow_197cm2e</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_12t5exy</bpmn:outgoing>
@@ -53,14 +47,10 @@ css.processUserOptions(execution)</bpmn:script>
       <bpmn:incoming>SequenceFlow_00kcej9</bpmn:incoming>
       <bpmn:linkEventDefinition id="LinkEventDefinition_0uj34dx" name="WaitingForConfirmation" />
     </bpmn:intermediateThrowEvent>
-    <bpmn:scriptTask id="ScriptTask_0gb975b" name="Prepare Update Orchestration Task" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_0gb975b" name="Prepare Update Orchestration Task" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateSliceService$PrepareUpdateOrchestrationTaskWaitingToConfirm">
       <bpmn:incoming>SequenceFlow_1aaozcg</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_18kur12</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-execution.setVariable("taskStatus", "WaitingToConfirm")
-def css = new CreateSliceService()
-css.prepareUpdateOrchestrationTask(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:exclusiveGateway id="ExclusiveGateway_18eld2o" name="Is Slice Successful?" default="SequenceFlow_1c6ka9h">
       <bpmn:incoming>SequenceFlow_0mlrlbv</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1c6ka9h</bpmn:outgoing>
@@ -85,42 +75,27 @@ css.prepareUpdateOrchestrationTask(execution)</bpmn:script>
       <bpmn:sequenceFlow id="SequenceFlow_1w67v6s" sourceRef="StartEvent_1omdx56" targetRef="ScriptTask_1swzdpw" />
       <bpmn:sequenceFlow id="SequenceFlow_08mlzwz" sourceRef="ScriptTask_1swzdpw" targetRef="EndEvent_1jx3026" />
     </bpmn:subProcess>
-    <bpmn:scriptTask id="ScriptTask_1ef3voz" name="Prepare Update Orchestration Task" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_1ef3voz" name="Prepare Update Orchestration Task" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateSliceService$PrepareUpdateOrchestrationTaskCompleted">
       <bpmn:incoming>SequenceFlow_0kixzdj</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0klb3ey</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-execution.setVariable("taskStatus", "Completed")
-def css = new CreateSliceService()
-css.prepareUpdateOrchestrationTask(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:endEvent id="EndEvent_05h01gx" name="End">
       <bpmn:incoming>SequenceFlow_11rbv41</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:scriptTask id="ScriptTask_1xxag1o" name="Init Service Operation Status" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_1xxag1o" name="Init Service Operation Status" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateSliceService$PrepareInitServiceOperationStatus">
       <bpmn:incoming>SequenceFlow_07e12rt</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0t094g7</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def css = new CreateSliceService()
-css.prepareInitServiceOperationStatus(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="ScriptTask_1ssh2l9" name="Prepare Update Service Oper Status((finish)" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ScriptTask_1ssh2l9" name="Prepare Update Service Oper Status((finish)" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateSliceService$PrepareUpdateServiceOperationStatus">
       <bpmn:incoming>SequenceFlow_0lbdfmt</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1qv8qw1</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-execution.setVariable("operationProgress", "100")
-execution.setVariable("operationResult", "finished")
-execution.setVariable("operationReason", "Slice completed")
-def css = new CreateSliceService()
-css.prepareUpdateServiceOperationStatus(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:serviceTask id="ServiceTask_0kd6p6p" name="Update Service Operation Status">
       <bpmn:extensionElements>
         <camunda:connector>
           <camunda:inputOutput>
             <camunda:inputParameter name="url">${CSSOS_dbAdapterEndpoint}</camunda:inputParameter>
-            <camunda:inputParameter name="headers">
-              <camunda:script scriptFormat="groovy">execution.getVariable("CSSOS_headerMap")</camunda:script>
-            </camunda:inputParameter>
+            <camunda:inputParameter name="headers">${CSSOS_headerMap}</camunda:inputParameter>
             <camunda:inputParameter name="payload">${CSSOS_updateServiceOperStatusRequest}</camunda:inputParameter>
             <camunda:inputParameter name="method">POST</camunda:inputParameter>
             <camunda:outputParameter name="CSSOS_dbResponseCode">${statusCode}</camunda:outputParameter>
@@ -162,14 +137,10 @@ css.prepareUpdateServiceOperationStatus(execution)</bpmn:script>
       <bpmn:incoming>SequenceFlow_18kur12</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_00kcej9</bpmn:outgoing>
     </bpmn:callActivity>
-    <bpmn:scriptTask id="ScriptTask_12h8542" name="Prepare Update Orchestration Task" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_12h8542" name="Prepare Update Orchestration Task" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateSliceService$PrepareUpdateOrchestrationTaskCreating">
       <bpmn:incoming>SequenceFlow_12t5exy</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0thd6ny</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-execution.setVariable("taskStatus", "Creating")
-def css = new CreateSliceService()
-css.prepareUpdateOrchestrationTask(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:callActivity id="CallActivity_0o89wmf" name="Call HandleOrchestrationTask" calledElement="HandleOrchestrationTask">
       <bpmn:extensionElements>
         <camunda:out source="statusCode" target="CSSOT_dbResponseCode" />
@@ -200,14 +171,10 @@ css.prepareUpdateOrchestrationTask(execution)</bpmn:script>
       <bpmn:incoming>SequenceFlow_19lsayh</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_10ng1vx</bpmn:outgoing>
     </bpmn:callActivity>
-    <bpmn:scriptTask id="ScriptTask_1mscu5w" name="Prepare Update Orchestration Task" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_1mscu5w" name="Prepare Update Orchestration Task" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateSliceService$PrepareUpdateOrchestrationTaskAborted">
       <bpmn:incoming>SequenceFlow_038lb9m</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_19lsayh</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-execution.setVariable("taskStatus", "Aborted")
-def css = new CreateSliceService()
-css.prepareUpdateOrchestrationTask(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:intermediateCatchEvent id="IntermediateCatchEvent_0pkvfun" name="Allocate Slice">
       <bpmn:outgoing>SequenceFlow_1bevt3a</bpmn:outgoing>
       <bpmn:linkEventDefinition id="LinkEventDefinition_1vlfclx" name="AllocateSlice" />
@@ -239,9 +206,7 @@ css.prepareUpdateOrchestrationTask(execution)</bpmn:script>
         <camunda:connector>
           <camunda:inputOutput>
             <camunda:inputParameter name="url">${CSSOS_dbAdapterEndpoint}</camunda:inputParameter>
-            <camunda:inputParameter name="headers">
-              <camunda:script scriptFormat="groovy">execution.getVariable("CSSOS_headerMap")</camunda:script>
-            </camunda:inputParameter>
+            <camunda:inputParameter name="headers">${CSSOS_headerMap}</camunda:inputParameter>
             <camunda:inputParameter name="payload">${CSSOS_updateServiceOperStatusRequest}</camunda:inputParameter>
             <camunda:inputParameter name="method">POST</camunda:inputParameter>
             <camunda:outputParameter name="CSSOS_dbResponseCode">${statusCode}</camunda:outputParameter>
@@ -323,29 +288,19 @@ css.prepareUpdateOrchestrationTask(execution)</bpmn:script>
       <bpmn:outgoing>SequenceFlow_1aaozcg</bpmn:outgoing>
     </bpmn:callActivity>
     <bpmn:sequenceFlow id="SequenceFlow_1aaozcg" sourceRef="CallActivity_0v4mw2x" targetRef="ScriptTask_0gb975b" />
-    <bpmn:scriptTask id="ScriptTask_19uxoi8" name="Update AAI Status" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_19uxoi8" name="Update AAI Status" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateSliceService$UpdateAAIOrchStatus">
       <bpmn:incoming>SequenceFlow_0n4xku8</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0kixzdj</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-execution.setVariable("orchestrationStatus", "deactivated")
-def css = new CreateSliceService()
-css.updateAAIOrchStatus(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_0kixzdj" sourceRef="ScriptTask_19uxoi8" targetRef="ScriptTask_1ef3voz" />
-    <bpmn:scriptTask id="ScriptTask_09mxr0w" name="Send Sync Ack Response" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_09mxr0w" name="Send Sync Ack Response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateSliceService$SendSyncResponse">
       <bpmn:incoming>SequenceFlow_0jhqtls</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_12wo878</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def css = new CreateSliceService()
-css.sendSyncResponse(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="ScriptTask_1ac05ww" name="Prepare Create OrchestrationTask" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ScriptTask_1ac05ww" name="Prepare Create OrchestrationTask" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateSliceService$PrepareCreateOrchestrationTask">
       <bpmn:incoming>SequenceFlow_0xmvg4v</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1x4n7an</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def css= new CreateSliceService()
-css.prepareCreateOrchestrationTask(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_0xmvg4v" sourceRef="ServiceTask_0kd6p6p" targetRef="ScriptTask_1ac05ww" />
     <bpmn:sequenceFlow id="SequenceFlow_1x4n7an" sourceRef="ScriptTask_1ac05ww" targetRef="CallActivity_0h88mep" />
     <bpmn:sequenceFlow id="SequenceFlow_1dfon41" sourceRef="CallActivity_0h88mep" targetRef="CallActivity_139l55g" />
@@ -361,25 +316,19 @@ css.prepareCreateOrchestrationTask(execution)</bpmn:script>
       <bpmn:linkEventDefinition id="LinkEventDefinition_1oxsvp3" name="CreateSliceService" />
     </bpmn:intermediateThrowEvent>
     <bpmn:sequenceFlow id="SequenceFlow_12wo878" sourceRef="ScriptTask_09mxr0w" targetRef="IntermediateThrowEvent_0lpvnze" />
-    <bpmn:scriptTask id="ScriptTask_13roglo" name="Process NST Solutions" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_13roglo" name="Process NST Solutions" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateSliceService$ProcessNSTSolutions">
       <bpmn:incoming>SequenceFlow_1r2jtal</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1f6dyxo</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def css = new CreateSliceService()
-css.processNSTSolutions(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_1f6dyxo" sourceRef="ScriptTask_13roglo" targetRef="CallActivity_0v4mw2x" />
     <bpmn:endEvent id="EndEvent_0bz8a65">
       <bpmn:incoming>SequenceFlow_1fk2cn3</bpmn:incoming>
       <bpmn:errorEventDefinition id="ErrorEventDefinition_1hni1r1" errorRef="Error_0p2naox" />
     </bpmn:endEvent>
-    <bpmn:scriptTask id="ScriptTask_04qudo2" name="Prepare Get User Options" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_04qudo2" name="Prepare Get User Options" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateSliceService$PrepareGetUserOptions">
       <bpmn:incoming>SequenceFlow_031cwkd</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0ti386y</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def css = new CreateSliceService()
-css.prepareGetUserOptions(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_0ti386y" sourceRef="ScriptTask_04qudo2" targetRef="CallActivity_1vu3zcv" />
     <bpmn:callActivity id="CallActivity_1vu3zcv" name="Call HandleOrchestrationTask" calledElement="HandleOrchestrationTask">
       <bpmn:extensionElements>
@@ -411,13 +360,10 @@ css.prepareGetUserOptions(execution)</bpmn:script>
       <bpmn:outgoing>SequenceFlow_1r2jtal</bpmn:outgoing>
     </bpmn:callActivity>
     <bpmn:sequenceFlow id="SequenceFlow_1r2jtal" sourceRef="CallActivity_0xf2g6c" targetRef="ScriptTask_13roglo" />
-    <bpmn:scriptTask id="ScriptTask_1ayg9y8" name="Prepare NST Selection" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_1ayg9y8" name="Prepare NST Selection" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateSliceService$PrepareSelectNSTRequest">
       <bpmn:incoming>SequenceFlow_14c2tav</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_02sve8o</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def css = new CreateSliceService()
-css.prepareSelectNSTRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_02sve8o" sourceRef="ScriptTask_1ayg9y8" targetRef="CallActivity_0xf2g6c" />
     <bpmn:subProcess id="SubProcess_1sxkpqq" name="Wait for Confim Message">
       <bpmn:incoming>SequenceFlow_0sub2c2</bpmn:incoming>

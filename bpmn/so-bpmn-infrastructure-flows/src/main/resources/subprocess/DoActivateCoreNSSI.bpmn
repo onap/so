@@ -4,55 +4,34 @@
     <bpmn:startEvent id="StartEvent_0lgslwq" name="Start">
       <bpmn:outgoing>SequenceFlow_0wwo1lh</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:scriptTask id="ScriptTask_1x13jc1" name="Pre-process Â request&#10;Check operationType" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_1x13jc1" name="Pre-process Â request&#10;Check operationType" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoActivateCoreNSSI$PreProcessRequest">
       <bpmn:incoming>SequenceFlow_0wwo1lh</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_139ejmn</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def activateNssi = new DoActivateCoreNSSI()
-activateNssi.preProcessRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="ScriptTask_0usuysi" name="Call AAI&#10;get VNF/VFs and model info" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ScriptTask_0usuysi" name="Call AAI&#10;get VNF/VFs and model info" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoActivateCoreNSSI$GetServiceVNFAndVFsFromCatalogDB">
       <bpmn:incoming>SequenceFlow_1654pt0</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_09nihof</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def activateNssi = new DoActivateCoreNSSI()
-activateNssi.getServiceVNFAndVFsFromCatalogDB(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="ScriptTask_1t06mlw" name="Prepare request payload for SO macro service api" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ScriptTask_1t06mlw" name="Prepare request payload for SO macro service api" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoActivateCoreNSSI$PrepareSOMacroRequestPayLoad">
       <bpmn:incoming>SequenceFlow_09nihof</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0fbr356</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def activateNssi = new DoActivateCoreNSSI()
-activateNssi.prepareSOMacroRequestPayLoad(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="ScriptTask_0lxbaxd" name="Call AAIÂ &#10;update sliceProlie service Instance status" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ScriptTask_0lxbaxd" name="Call AAIÂ &#10;update sliceProlie service Instance status" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoActivateCoreNSSI$UpdateSliceProfileOrchestrationStatus">
       <bpmn:incoming>Flow_09eevay</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0j0egoi</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def activateNssi = new DoActivateCoreNSSI()
-activateNssi.updateSliceProfileOrchestrationStatus(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="ScriptTask_1rjha8r" name="get NSSI instance with relationships and sliceProfile instance" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ScriptTask_1rjha8r" name="get NSSI instance with relationships and sliceProfile instance" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoActivateCoreNSSI$GetNetworkInstanceWithSPInstanceAssociatedWithNssiId">
       <bpmn:incoming>SequenceFlow_139ejmn</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1654pt0</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def activateNssi = new DoActivateCoreNSSI()
-activateNssi.getNetworkInstanceWithSPInstanceAssociatedWithNssiId(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="ScriptTask_1tfpgcs" name="PUT SO Macro" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ScriptTask_1tfpgcs" name="PUT SO Macro" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoActivateCoreNSSI$SendPutRequestToSOMacro">
       <bpmn:incoming>SequenceFlow_1mi4waj</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0rjd7tg</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def activateNssi = new DoActivateCoreNSSI()
-activateNssi.sendPutRequestToSOMacro(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="ScriptTask_1sfn88d" name="Prepare update Service operation statusÂ " scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ScriptTask_1sfn88d" name="Prepare update Service operation statusÂ " camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoActivateCoreNSSI$PrepareUpdateResourceOperationStatus">
       <bpmn:incoming>Flow_1a7o8s7</bpmn:incoming>
       <bpmn:outgoing>Flow_09eevay</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def activateNssi = new DoActivateCoreNSSI()
-activateNssi.prepareUpdateResourceOperationStatus(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_0wwo1lh" sourceRef="StartEvent_0lgslwq" targetRef="ScriptTask_1x13jc1" />
     <bpmn:sequenceFlow id="SequenceFlow_139ejmn" sourceRef="ScriptTask_1x13jc1" targetRef="ScriptTask_1rjha8r" />
     <bpmn:sequenceFlow id="SequenceFlow_1654pt0" sourceRef="ScriptTask_1rjha8r" targetRef="ScriptTask_0usuysi" />
@@ -117,13 +96,10 @@ activateNssi.prepareUpdateResourceOperationStatus(execution)</bpmn:script>
         <bpmn:incoming>Flow_1iqw69c</bpmn:incoming>
         <bpmn:outgoing>Flow_1qooaff</bpmn:outgoing>
       </bpmn:serviceTask>
-      <bpmn:scriptTask id="Activity_0u4a0ry" name="Prepare Resource Operation Status Update" scriptFormat="groovy">
+      <bpmn:serviceTask id="Activity_0u4a0ry" name="Prepare Resource Operation Status Update" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoActivateCoreNSSI$PrepareFailedOperationStatusUpdate">
         <bpmn:incoming>Flow_149oqyp</bpmn:incoming>
         <bpmn:outgoing>Flow_1dh5sht</bpmn:outgoing>
-        <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def activateNssi = new DoActivateCoreNSSI()
-activateNssi.prepareFailedOperationStatusUpdate(execution)</bpmn:script>
-      </bpmn:scriptTask>
+      </bpmn:serviceTask>
       <bpmn:serviceTask id="Activity_11422x1" name="Update Resource Operation Status">
         <bpmn:extensionElements>
           <camunda:connector>
@@ -151,26 +127,20 @@ activateNssi.prepareFailedOperationStatusUpdate(execution)</bpmn:script>
       <bpmn:sequenceFlow id="Flow_149oqyp" sourceRef="Event_159txw2" targetRef="Activity_0u4a0ry" />
       <bpmn:sequenceFlow id="Flow_1qooaff" sourceRef="Activity_0u3yna7" targetRef="Event_0c1ec2y" />
     </bpmn:subProcess>
-    <bpmn:scriptTask id="Activity_14jev2r" name="Call Get SO PUT progress" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_14jev2r" name="Call Get SO PUT progress" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoActivateCoreNSSI$GetSOPUTProgress">
       <bpmn:incoming>Flow_0q5mlhf</bpmn:incoming>
       <bpmn:incoming>Flow_039sx2v</bpmn:incoming>
       <bpmn:outgoing>Flow_1mtsx52</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def activateNssi = new DoActivateCoreNSSI()
-activateNssi.getSOPUTProgress(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:exclusiveGateway id="Gateway_0fdseyg" default="Flow_1a7o8s7">
       <bpmn:incoming>Flow_1mtsx52</bpmn:incoming>
       <bpmn:outgoing>Flow_1ocji6k</bpmn:outgoing>
       <bpmn:outgoing>Flow_1a7o8s7</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:scriptTask id="Activity_0fbp09r" name="Time Delay 5s" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_0fbp09r" name="Time Delay 5s" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoActivateCoreNSSI$TimeDelay">
       <bpmn:incoming>Flow_1ocji6k</bpmn:incoming>
       <bpmn:outgoing>Flow_0q5mlhf</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def activateNssi = new DoActivateCoreNSSI()
-activateNssi.timeDelay()</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_0q5mlhf" sourceRef="Activity_0fbp09r" targetRef="Activity_14jev2r" />
     <bpmn:sequenceFlow id="Flow_1ocji6k" name="requestState=IN_PROGRESS" sourceRef="Gateway_0fdseyg" targetRef="Activity_0fbp09r">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">#{(execution.getVariable("requestState" ) == "IN_PROGRESS")}</bpmn:conditionExpression>

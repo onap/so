@@ -11,20 +11,14 @@
       <bpmn:incoming>SequenceFlow_0jvtdhv</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:sequenceFlow id="SequenceFlow_152xb4z" sourceRef="Task_1e27uaw" targetRef="ScriptTask_0pkuukn" />
-    <bpmn:scriptTask id="Task_0yl3rau" name="DoCustomDeleteE2ENS prepare" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_0yl3rau" name="DoCustomDeleteE2ENS prepare" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DeleteVFCNSResource$PreProcessRequest">
       <bpmn:incoming>SequenceFlow_0x2e9we</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_00vpfm3</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def ddsi = new DeleteVFCNSResource()
-ddsi.preProcessRequest(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Task_1e27uaw" name="Post delet NS resource" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_1e27uaw" name="Post delet NS resource" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DeleteVFCNSResource$PostProcessRequest">
       <bpmn:incoming>SequenceFlow_1s4cyms</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_152xb4z</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def ddsi = new DeleteVFCNSResource()
-ddsi.postProcessRequest(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:callActivity id="Task_14gmbq4" name="Call Delete NS Instance" calledElement="DoDeleteVFCNetworkServiceInstance">
       <bpmn:extensionElements>
         <camunda:in source="globalSubscriberId" target="globalSubscriberId" />
@@ -49,23 +43,17 @@ ddsi.postProcessRequest(execution)]]></bpmn:script>
       <bpmn:endEvent id="EndEvent_10tfowz">
         <bpmn:incoming>SequenceFlow_0p0ayci</bpmn:incoming>
       </bpmn:endEvent>
-      <bpmn:scriptTask id="ScriptTask_0tdtqwh" name="Log / Print Unexpected Error">
+      <bpmn:task id="ScriptTask_0tdtqwh" name="Log / Print Unexpected Error">
         <bpmn:incoming>SequenceFlow_0yro7o2</bpmn:incoming>
         <bpmn:outgoing>SequenceFlow_0p0ayci</bpmn:outgoing>
-        <bpmn:script><![CDATA[import org.onap.so.bpmn.common.scripts.*
-ExceptionUtil ex = new ExceptionUtil()
-ex.processJavaException(execution)]]></bpmn:script>
-      </bpmn:scriptTask>
+      </bpmn:task>
       <bpmn:sequenceFlow id="SequenceFlow_0yro7o2" sourceRef="StartEvent_0zwedl6" targetRef="ScriptTask_0tdtqwh" />
       <bpmn:sequenceFlow id="SequenceFlow_0p0ayci" sourceRef="ScriptTask_0tdtqwh" targetRef="EndEvent_10tfowz" />
     </bpmn:subProcess>
-    <bpmn:scriptTask id="ScriptTask_0pkuukn" name="Send Sync Ack Response" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_0pkuukn" name="Send Sync Ack Response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DeleteVFCNSResource$SendSyncResponse">
       <bpmn:incoming>SequenceFlow_152xb4z</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0jvtdhv</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def dsi = new  DeleteVFCNSResource()
-dsi.sendSyncResponse(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_0jvtdhv" sourceRef="ScriptTask_0pkuukn" targetRef="EndEvent_07ew0rf" />
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_1">

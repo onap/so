@@ -6,41 +6,29 @@
     </bpmn:startEvent>
     <bpmn:sequenceFlow id="SequenceFlow_1qo2pln" sourceRef="allocateTnNssi_StartEvent" targetRef="PreprocessIncomingRequest_task" />
     <bpmn:sequenceFlow id="SequenceFlow_0khtova" sourceRef="PreprocessIncomingRequest_task" targetRef="instantiate_NSTask" />
-    <bpmn:scriptTask id="PreprocessIncomingRequest_task" name="Preprocess Incoming Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="PreprocessIncomingRequest_task" name="Preprocess Incoming Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateTnNssiInstance$PreProcessRequest">
       <bpmn:incoming>SequenceFlow_1qo2pln</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0khtova</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcsi = new DoCreateTnNssiInstance()
-dcsi.preProcessRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="instantiate_NSTask" name="create Service Instance in AAI" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="instantiate_NSTask" name="create Service Instance in AAI" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateTnNssiInstance$CreateServiceInstance">
       <bpmn:incoming>SequenceFlow_0khtova</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0g5bwvl</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcsi = new DoCreateTnNssiInstance()
-dcsi.createServiceInstance(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_1uiz85h" sourceRef="Activity_16luyg1" targetRef="Event_1rsf7yb" />
     <bpmn:sequenceFlow id="SequenceFlow_0g5bwvl" sourceRef="instantiate_NSTask" targetRef="ScriptTask_18rzwzb" />
-    <bpmn:scriptTask id="ScriptTask_18rzwzb" name="Create Allottedsource in AAI" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_18rzwzb" name="Create Allottedsource in AAI" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateTnNssiInstance$CreateAllottedResource">
       <bpmn:incoming>SequenceFlow_0g5bwvl</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_17u69c4</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcsi = new DoCreateTnNssiInstance()
-dcsi.createAllottedResource(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_17u69c4" sourceRef="ScriptTask_18rzwzb" targetRef="Gateway_1cehbyc" />
     <bpmn:intermediateCatchEvent id="Event_0l9vk9p" name="Start SDNC Operation">
       <bpmn:outgoing>Flow_1c8zr59</bpmn:outgoing>
       <bpmn:linkEventDefinition id="LinkEventDefinition_0uwmpn2" name="SdncOperation" />
     </bpmn:intermediateCatchEvent>
-    <bpmn:scriptTask id="Activity_0eh82ds" name="PreProcess SDNC Allocate TN NSSI Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_0eh82ds" name="PreProcess SDNC Allocate TN NSSI Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateTnNssiInstance$PreprocessSdncAllocateTnNssiRequest">
       <bpmn:incoming>Flow_1c8zr59</bpmn:incoming>
       <bpmn:outgoing>Flow_0pko5tm</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcsi = new DoCreateTnNssiInstance()
-dcsi.preprocessSdncAllocateTnNssiRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:callActivity id="Activity_1fs2182" name="Call SDNC Adapter: Allocate TN NSSI" calledElement="sdncAdapter">
       <bpmn:extensionElements>
         <camunda:in source="TNNSSMF_SDNCRequest" target="sdncAdapterWorkflowRequest" />
@@ -54,16 +42,10 @@ dcsi.preprocessSdncAllocateTnNssiRequest(execution)</bpmn:script>
       <bpmn:incoming>Flow_0pko5tm</bpmn:incoming>
       <bpmn:outgoing>Flow_11kadz7</bpmn:outgoing>
     </bpmn:callActivity>
-    <bpmn:scriptTask id="Activity_16luyg1" name="Postprocess SDNC Allocate TN NSSI  Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_16luyg1" name="Postprocess SDNC Allocate TN NSSI  Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateTnNssiInstance$ValidateSDNCResponse">
       <bpmn:incoming>Flow_11kadz7</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1uiz85h</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-
-String response = execution.getVariable("TNNSSMF_SDNCAdapterResponse")
-
-def dcsi = new DoCreateTnNssiInstance()
-dcsi.validateSDNCResponse(execution, response, "allocate")</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_1c8zr59" name="" sourceRef="Event_0l9vk9p" targetRef="Activity_0eh82ds" />
     <bpmn:sequenceFlow id="Flow_0pko5tm" name="" sourceRef="Activity_0eh82ds" targetRef="Activity_1fs2182" />
     <bpmn:sequenceFlow id="Flow_11kadz7" name="" sourceRef="Activity_1fs2182" targetRef="Activity_16luyg1" />

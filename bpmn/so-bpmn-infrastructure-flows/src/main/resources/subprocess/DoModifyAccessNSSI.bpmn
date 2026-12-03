@@ -4,20 +4,14 @@
     <bpmn:startEvent id="Event_1sy6p6u" name="Start">
       <bpmn:outgoing>Flow_1yfvjui</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:scriptTask id="Activity_1eiktpg" name="preprocess request" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_1eiktpg" name="preprocess request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyAccessNSSI$PreProcessRequest">
       <bpmn:incoming>Flow_1yfvjui</bpmn:incoming>
       <bpmn:outgoing>Flow_09sxq6k</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new DoModifyAccessNSSI()
-nss.preProcessRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Activity_00u5sgf" name="prepare OOF request for RAN NSS slice profiles" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Activity_00u5sgf" name="prepare OOF request for RAN NSS slice profiles" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyAccessNSSI$PrepareOofRequestForRanNSS">
       <bpmn:incoming>Flow_0hzibw4</bpmn:incoming>
       <bpmn:outgoing>Flow_0714cfa</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new DoModifyAccessNSSI()
-nss.prepareOofRequestForRanNSS(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:callActivity id="Activity_1qswyrk" name="Call DoCreateSubnetOption" calledElement="DoHandleOofRequest">
       <bpmn:extensionElements>
         <camunda:in source="nssiSelection_Url" target="apiPath" />
@@ -31,13 +25,10 @@ nss.prepareOofRequestForRanNSS(execution)</bpmn:script>
       <bpmn:incoming>Flow_0714cfa</bpmn:incoming>
       <bpmn:outgoing>Flow_0ei9866</bpmn:outgoing>
     </bpmn:callActivity>
-    <bpmn:scriptTask id="Activity_1w537ie" name="Process OOF response" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_1w537ie" name="Process OOF response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyAccessNSSI$ProcessOofResponseForRanNSS">
       <bpmn:incoming>Flow_0ei9866</bpmn:incoming>
       <bpmn:outgoing>Flow_14xj79h</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new DoModifyAccessNSSI()
-nss.processOofResponseForRanNSS(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_1yfvjui" sourceRef="Event_1sy6p6u" targetRef="Activity_1eiktpg" />
     <bpmn:sequenceFlow id="Flow_0714cfa" sourceRef="Activity_00u5sgf" targetRef="Activity_1qswyrk" />
     <bpmn:sequenceFlow id="Flow_0ei9866" sourceRef="Activity_1qswyrk" targetRef="Activity_1w537ie" />
@@ -53,40 +44,28 @@ nss.processOofResponseForRanNSS(execution)</bpmn:script>
     <bpmn:sequenceFlow id="Flow_1orjrjp" name="deallocate" sourceRef="Gateway_0gi40v8" targetRef="Activity_10zcvcv">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">#{(execution.getVariable("isModifydeallocate" )  == true)}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
-    <bpmn:scriptTask id="Activity_0vki9dw" name="query AAI for slice profile" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_0vki9dw" name="query AAI for slice profile" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyAccessNSSI$GetSliceProfile">
       <bpmn:incoming>Flow_1ycw1zo</bpmn:incoming>
       <bpmn:outgoing>Flow_1ym755g</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new DoModifyAccessNSSI()
-nss.getSliceProfile(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_14xj79h" sourceRef="Activity_1w537ie" targetRef="Activity_0c8tzf1" />
     <bpmn:sequenceFlow id="Flow_1p5ruyv" name="reconfigure" sourceRef="Gateway_0gi40v8" targetRef="Activity_0kcrid0">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">#{(execution.getVariable("isModifyreconfigure" )  == true)}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
-    <bpmn:scriptTask id="Activity_0c8tzf1" name="get NSSIs from AAI" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_0c8tzf1" name="get NSSIs from AAI" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyAccessNSSI$GetNssisFromAai">
       <bpmn:incoming>Flow_14xj79h</bpmn:incoming>
       <bpmn:outgoing>Flow_1fpw4gf</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new DoModifyAccessNSSI()
-nss.getNssisFromAai(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_1fpw4gf" sourceRef="Activity_0c8tzf1" targetRef="Activity_1so8vif" />
     <bpmn:sequenceFlow id="Flow_05cl21h" sourceRef="Activity_1so8vif" targetRef="Activity_0uxxkp1" />
-    <bpmn:scriptTask id="Activity_0uxxkp1" name="update AAI relationships" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_0uxxkp1" name="update AAI relationships" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyAccessNSSI$UpdateRelationshipInAai">
       <bpmn:incoming>Flow_05cl21h</bpmn:incoming>
       <bpmn:outgoing>Flow_1jwk3jy</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new DoModifyAccessNSSI()
-nss.updateRelationshipInAai(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Activity_1so8vif" name="create slice profiles in AAI" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Activity_1so8vif" name="create slice profiles in AAI" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyAccessNSSI$CreateSliceProfiles">
       <bpmn:incoming>Flow_1fpw4gf</bpmn:incoming>
       <bpmn:outgoing>Flow_05cl21h</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new DoModifyAccessNSSI()
-nss.createSliceProfiles(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_1jwk3jy" sourceRef="Activity_0uxxkp1" targetRef="Event_1wm97cy" />
     <bpmn:intermediateThrowEvent id="Event_1wm97cy" name="Go to modify allocate">
       <bpmn:incoming>Flow_1jwk3jy</bpmn:incoming>
@@ -111,29 +90,20 @@ nss.createSliceProfiles(execution)</bpmn:script>
       <bpmn:incoming>Flow_06hymr5</bpmn:incoming>
       <bpmn:outgoing>Flow_19p3d5t</bpmn:outgoing>
     </bpmn:callActivity>
-    <bpmn:scriptTask id="Activity_1rweifb" name="post process RAN NF NSSI modify" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_1rweifb" name="post process RAN NF NSSI modify" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyAccessNSSI$ProcessRanNfModifyRsp">
       <bpmn:incoming>Flow_19p3d5t</bpmn:incoming>
       <bpmn:outgoing>Flow_0t8y3x5</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new DoModifyAccessNSSI()
-nss.processRanNfModifyRsp(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_19p3d5t" sourceRef="Activity_1nexxhu" targetRef="Activity_1rweifb" />
     <bpmn:sequenceFlow id="Flow_06hymr5" sourceRef="Event_058xrlc" targetRef="Activity_1nexxhu" />
-    <bpmn:scriptTask id="Activity_0dr4umy" name="send modify allocate FH NSSI request" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_0dr4umy" name="send modify allocate FH NSSI request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyAccessNSSI$PrepareTnFhRequest">
       <bpmn:incoming>Flow_0t8y3x5</bpmn:incoming>
       <bpmn:outgoing>Flow_0cd38vb</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new DoModifyAccessNSSI()
-nss.prepareTnFhRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Activity_0e0ldfk" name="prepare query job status" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Activity_0e0ldfk" name="prepare query job status" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyAccessNSSI$CreateFhAllocateNssiJobQuery">
       <bpmn:incoming>Flow_0cd38vb</bpmn:incoming>
       <bpmn:outgoing>Flow_1yfkps3</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new DoModifyAccessNSSI()
-nss.createFhAllocateNssiJobQuery(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:callActivity id="Activity_07kzsym" name="Query Job status" calledElement="QueryJobStatus">
       <bpmn:extensionElements>
         <camunda:in source="esrInfo" target="esrInfo" />
@@ -146,31 +116,22 @@ nss.createFhAllocateNssiJobQuery(execution)</bpmn:script>
       <bpmn:incoming>Flow_1yfkps3</bpmn:incoming>
       <bpmn:outgoing>Flow_0tkrh8z</bpmn:outgoing>
     </bpmn:callActivity>
-    <bpmn:scriptTask id="Activity_06pgtv8" name="process Job status response" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_06pgtv8" name="process Job status response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyAccessNSSI$ProcessFhAllocateNssiJobStatusRsp">
       <bpmn:incoming>Flow_0tkrh8z</bpmn:incoming>
       <bpmn:outgoing>Flow_0ygfojp</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new DoModifyAccessNSSI()
-nss.processFhAllocateNssiJobStatusRsp(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_0cd38vb" sourceRef="Activity_0dr4umy" targetRef="Activity_0e0ldfk" />
     <bpmn:sequenceFlow id="Flow_1yfkps3" sourceRef="Activity_0e0ldfk" targetRef="Activity_07kzsym" />
     <bpmn:sequenceFlow id="Flow_0tkrh8z" sourceRef="Activity_07kzsym" targetRef="Activity_06pgtv8" />
     <bpmn:sequenceFlow id="Flow_0t8y3x5" sourceRef="Activity_1rweifb" targetRef="Activity_0dr4umy" />
-    <bpmn:scriptTask id="Activity_11ohmvk" name="send modify allocate MH NSSI request" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_11ohmvk" name="send modify allocate MH NSSI request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyAccessNSSI$PrepareTnMhRequest">
       <bpmn:incoming>Flow_0ygfojp</bpmn:incoming>
       <bpmn:outgoing>Flow_1702ljm</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new DoModifyAccessNSSI()
-nss.prepareTnMhRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Activity_11kv5jk" name="prepare query job status" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Activity_11kv5jk" name="prepare query job status" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyAccessNSSI$CreateMhAllocateNssiJobQuery">
       <bpmn:incoming>Flow_1702ljm</bpmn:incoming>
       <bpmn:outgoing>Flow_1hzswil</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new DoModifyAccessNSSI()
-nss.createMhAllocateNssiJobQuery(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:callActivity id="Activity_031x96n" name="Query Job status" calledElement="QueryJobStatus">
       <bpmn:extensionElements>
         <camunda:in source="esrInfo" target="esrInfo" />
@@ -183,13 +144,10 @@ nss.createMhAllocateNssiJobQuery(execution)</bpmn:script>
       <bpmn:incoming>Flow_1hzswil</bpmn:incoming>
       <bpmn:outgoing>Flow_0zh5p33</bpmn:outgoing>
     </bpmn:callActivity>
-    <bpmn:scriptTask id="Activity_1x48i50" name="process Job status response" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_1x48i50" name="process Job status response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyAccessNSSI$ProcessMhAllocateNssiJobStatusRsp">
       <bpmn:incoming>Flow_0zh5p33</bpmn:incoming>
       <bpmn:outgoing>Flow_0wgumc4</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new DoModifyAccessNSSI()
-nss.processMhAllocateNssiJobStatusRsp(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_1702ljm" sourceRef="Activity_11ohmvk" targetRef="Activity_11kv5jk" />
     <bpmn:sequenceFlow id="Flow_1hzswil" sourceRef="Activity_11kv5jk" targetRef="Activity_031x96n" />
     <bpmn:sequenceFlow id="Flow_0zh5p33" sourceRef="Activity_031x96n" targetRef="Activity_1x48i50" />
@@ -209,28 +167,19 @@ nss.processMhAllocateNssiJobStatusRsp(execution)</bpmn:script>
       <bpmn:incoming>Flow_09p79e6</bpmn:incoming>
       <bpmn:outgoing>Flow_0ks2ut4</bpmn:outgoing>
     </bpmn:callActivity>
-    <bpmn:scriptTask id="Activity_0mleulg" name="post process RAN NF NSSI modify" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_0mleulg" name="post process RAN NF NSSI modify" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyAccessNSSI$ProcessRanNfModifyRsp">
       <bpmn:incoming>Flow_0ks2ut4</bpmn:incoming>
       <bpmn:outgoing>Flow_1mu3zgb</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new DoModifyAccessNSSI()
-nss.processRanNfModifyRsp(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_0ks2ut4" sourceRef="Activity_1pqb2g0" targetRef="Activity_0mleulg" />
-    <bpmn:scriptTask id="Activity_1xdke18" name="send modify deallocate FH NSSI request" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_1xdke18" name="send modify deallocate FH NSSI request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyAccessNSSI$PrepareTnFhDeallocateRequest">
       <bpmn:incoming>Flow_1mu3zgb</bpmn:incoming>
       <bpmn:outgoing>Flow_01vilkh</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new DoModifyAccessNSSI()
-nss.prepareTnFhDeallocateRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Activity_06meubi" name="prepare query job status" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Activity_06meubi" name="prepare query job status" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyAccessNSSI$CreateFhAllocateNssiJobQuery">
       <bpmn:incoming>Flow_01vilkh</bpmn:incoming>
       <bpmn:outgoing>Flow_0r7bejs</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new DoModifyAccessNSSI()
-nss.createFhAllocateNssiJobQuery(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:callActivity id="Activity_0sjyngn" name="Query Job status" calledElement="QueryJobStatus">
       <bpmn:extensionElements>
         <camunda:in source="esrInfo" target="esrInfo" />
@@ -243,38 +192,26 @@ nss.createFhAllocateNssiJobQuery(execution)</bpmn:script>
       <bpmn:incoming>Flow_0r7bejs</bpmn:incoming>
       <bpmn:outgoing>Flow_06lgxk9</bpmn:outgoing>
     </bpmn:callActivity>
-    <bpmn:scriptTask id="Activity_0j3bxt8" name="process Job status response" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_0j3bxt8" name="process Job status response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyAccessNSSI$ProcessFhAllocateNssiJobStatusRsp">
       <bpmn:incoming>Flow_06lgxk9</bpmn:incoming>
       <bpmn:outgoing>Flow_120fe2z</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new DoModifyAccessNSSI()
-nss.processFhAllocateNssiJobStatusRsp(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_01vilkh" sourceRef="Activity_1xdke18" targetRef="Activity_06meubi" />
     <bpmn:sequenceFlow id="Flow_0r7bejs" sourceRef="Activity_06meubi" targetRef="Activity_0sjyngn" />
     <bpmn:sequenceFlow id="Flow_06lgxk9" sourceRef="Activity_0sjyngn" targetRef="Activity_0j3bxt8" />
     <bpmn:sequenceFlow id="Flow_1mu3zgb" sourceRef="Activity_0mleulg" targetRef="Activity_1xdke18" />
-    <bpmn:scriptTask id="Activity_10zcvcv" name="get NSSIs from AAI" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_10zcvcv" name="get NSSIs from AAI" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyAccessNSSI$GetNssisFromAai">
       <bpmn:incoming>Flow_1orjrjp</bpmn:incoming>
       <bpmn:outgoing>Flow_1atfnov</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new DoModifyAccessNSSI()
-nss.getNssisFromAai(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Activity_0m97fsi" name="send modify deallocate MH NSSI request" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Activity_0m97fsi" name="send modify deallocate MH NSSI request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyAccessNSSI$PrepareTnMhDeallocateRequest">
       <bpmn:incoming>Flow_1489mpe</bpmn:incoming>
       <bpmn:outgoing>Flow_1ueq9wo</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new DoModifyAccessNSSI()
-nss.prepareTnMhDeallocateRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Activity_1wwt0yj" name="prepare query job status" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Activity_1wwt0yj" name="prepare query job status" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyAccessNSSI$CreateMhAllocateNssiJobQuery">
       <bpmn:incoming>Flow_1ueq9wo</bpmn:incoming>
       <bpmn:outgoing>Flow_05junp8</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new DoModifyAccessNSSI()
-nss.createMhAllocateNssiJobQuery(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:callActivity id="Activity_18gqpmg" name="Query Job status" calledElement="QueryJobStatus">
       <bpmn:extensionElements>
         <camunda:in source="esrInfo" target="esrInfo" />
@@ -287,13 +224,10 @@ nss.createMhAllocateNssiJobQuery(execution)</bpmn:script>
       <bpmn:incoming>Flow_05junp8</bpmn:incoming>
       <bpmn:outgoing>Flow_1xchogr</bpmn:outgoing>
     </bpmn:callActivity>
-    <bpmn:scriptTask id="Activity_1j4c00v" name="process Job status response" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_1j4c00v" name="process Job status response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyAccessNSSI$ProcessMhAllocateNssiJobStatusRsp">
       <bpmn:incoming>Flow_1xchogr</bpmn:incoming>
       <bpmn:outgoing>Flow_11aacst</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new DoModifyAccessNSSI()
-nss.processMhAllocateNssiJobStatusRsp(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_1ueq9wo" sourceRef="Activity_0m97fsi" targetRef="Activity_1wwt0yj" />
     <bpmn:sequenceFlow id="Flow_05junp8" sourceRef="Activity_1wwt0yj" targetRef="Activity_18gqpmg" />
     <bpmn:sequenceFlow id="Flow_1xchogr" sourceRef="Activity_18gqpmg" targetRef="Activity_1j4c00v" />
@@ -307,29 +241,20 @@ nss.processMhAllocateNssiJobStatusRsp(execution)</bpmn:script>
       <bpmn:outgoing>Flow_16lc641</bpmn:outgoing>
       <bpmn:linkEventDefinition id="LinkEventDefinition_1aw5yul" name="modifydeAllocate" />
     </bpmn:intermediateCatchEvent>
-    <bpmn:scriptTask id="Activity_09ku290" name="remove TN MH slice profile" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_09ku290" name="remove TN MH slice profile" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyAccessNSSI$DeleteMhSliceProfile">
       <bpmn:incoming>Flow_11aacst</bpmn:incoming>
       <bpmn:outgoing>Flow_05gp3p7</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new DoModifyAccessNSSI()
-nss.deleteMhSliceProfile(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_1489mpe" sourceRef="Activity_0w9oree" targetRef="Activity_0m97fsi" />
-    <bpmn:scriptTask id="Activity_0w9oree" name="remove TN FH slice profile" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_0w9oree" name="remove TN FH slice profile" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyAccessNSSI$DeleteFhSliceProfile">
       <bpmn:incoming>Flow_16lc641</bpmn:incoming>
       <bpmn:outgoing>Flow_1489mpe</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new DoModifyAccessNSSI()
-nss.deleteFhSliceProfile(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_11aacst" sourceRef="Activity_1j4c00v" targetRef="Activity_09ku290" />
-    <bpmn:scriptTask id="Activity_121aiqf" name="remove RAN slice profile" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_121aiqf" name="remove RAN slice profile" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyAccessNSSI$DeleteAnSliceProfile">
       <bpmn:incoming>Flow_05gp3p7</bpmn:incoming>
       <bpmn:outgoing>Flow_1nyp1l1</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new DoModifyAccessNSSI()
-nss.deleteAnSliceProfile(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_05gp3p7" sourceRef="Activity_09ku290" targetRef="Activity_121aiqf" />
     <bpmn:subProcess id="Activity_0sp6bx7" name="Sub-process for FalloutHandler and Rollback" triggeredByEvent="true">
       <bpmn:startEvent id="Event_0gr296x">
@@ -343,13 +268,10 @@ nss.deleteAnSliceProfile(execution)</bpmn:script>
         <bpmn:incoming>Flow_0dafrg8</bpmn:incoming>
         <bpmn:outgoing>Flow_07c6g27</bpmn:outgoing>
       </bpmn:serviceTask>
-      <bpmn:scriptTask id="Activity_16up0r1" name="Prepare Resource Operation Status Update" scriptFormat="groovy">
+      <bpmn:serviceTask id="Activity_16up0r1" name="Prepare Resource Operation Status Update" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyAccessNSSI$PrepareFailedOperationStatusUpdate">
         <bpmn:incoming>Flow_0yj2tlu</bpmn:incoming>
         <bpmn:outgoing>Flow_0jar916</bpmn:outgoing>
-        <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new DoModifyAccessNSSI()
-nss.prepareFailedOperationStatusUpdate(execution)</bpmn:script>
-      </bpmn:scriptTask>
+      </bpmn:serviceTask>
       <bpmn:serviceTask id="Activity_1h1crsr" name="Update Resource Operation Status">
         <bpmn:extensionElements>
           <camunda:connector>
@@ -392,44 +314,32 @@ nss.prepareFailedOperationStatusUpdate(execution)</bpmn:script>
       <bpmn:incoming>Flow_1p5ruyv</bpmn:incoming>
       <bpmn:outgoing>Flow_0fkl1gv</bpmn:outgoing>
     </bpmn:callActivity>
-    <bpmn:scriptTask id="Activity_05m354s" name="post process RAN NF NSSI modify" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_05m354s" name="post process RAN NF NSSI modify" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyAccessNSSI$ProcessRanNfModifyRsp">
       <bpmn:incoming>Flow_0fkl1gv</bpmn:incoming>
       <bpmn:outgoing>Flow_17dxvu5</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new DoModifyAccessNSSI()
-nss.processRanNfModifyRsp(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_0fkl1gv" sourceRef="Activity_0kcrid0" targetRef="Activity_05m354s" />
     <bpmn:sequenceFlow id="Flow_09sxq6k" sourceRef="Activity_1eiktpg" targetRef="Gateway_0gi40v8" />
-    <bpmn:scriptTask id="Activity_1w8iqt0" name="Get Subnet capabilities" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_1w8iqt0" name="Get Subnet capabilities" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyAccessNSSI$GetSubnetCapabilities">
       <bpmn:incoming>Flow_1ym755g</bpmn:incoming>
       <bpmn:outgoing>Flow_0hzibw4</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new DoModifyAccessNSSI()
-nss.getSubnetCapabilities(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_1ym755g" sourceRef="Activity_0vki9dw" targetRef="Activity_1w8iqt0" />
     <bpmn:sequenceFlow id="Flow_0hzibw4" sourceRef="Activity_1w8iqt0" targetRef="Activity_00u5sgf" />
-    <bpmn:scriptTask id="Activity_137i4pg" name="get sice profiles from AAI" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_137i4pg" name="get sice profiles from AAI" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyAccessNSSI$GetSliceProfilesFromAai">
       <bpmn:incoming>Flow_1atfnov</bpmn:incoming>
       <bpmn:outgoing>Flow_09p79e6</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new DoModifyAccessNSSI()
-nss.getSliceProfilesFromAai(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_1atfnov" sourceRef="Activity_10zcvcv" targetRef="Activity_137i4pg" />
     <bpmn:sequenceFlow id="Flow_09p79e6" sourceRef="Activity_137i4pg" targetRef="Activity_1pqb2g0" />
     <bpmn:intermediateCatchEvent id="Event_00zdcuh" name="Start operation status update">
       <bpmn:outgoing>Flow_0ei2q6r</bpmn:outgoing>
       <bpmn:linkEventDefinition id="LinkEventDefinition_1ohe6f7" name="OperationStatusUpdate" />
     </bpmn:intermediateCatchEvent>
-    <bpmn:scriptTask id="Activity_0mr7bh2" name="Prepare Resource Operation Status Update" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_0mr7bh2" name="Prepare Resource Operation Status Update" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyAccessNSSI$PrepareOperationStatusUpdate">
       <bpmn:incoming>Flow_0ei2q6r</bpmn:incoming>
       <bpmn:outgoing>Flow_1giua78</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def nss = new DoModifyAccessNSSI()
-nss.prepareOperationStatusUpdate(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:serviceTask id="Activity_125mjhq" name="Update Resource Operation Status">
       <bpmn:extensionElements>
         <camunda:connector>

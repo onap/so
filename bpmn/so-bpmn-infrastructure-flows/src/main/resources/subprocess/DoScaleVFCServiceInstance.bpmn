@@ -1,36 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="1.10.0">
+<bpmn:definitions xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="1.10.0">
   <bpmn:process id="DoScaleVFCServiceInstance" name="DoScaleVFCServiceInstance" isExecutable="true">
     <bpmn:startEvent id="scaleNS_StartEvent" name="scaleNS_StartEvent">
       <bpmn:outgoing>SequenceFlow_00w1ntj</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:scriptTask id="PreprocessIncomingRequest_task" name="PreprocessIncomingRequest" scriptFormat="groovy">
+    <bpmn:serviceTask id="PreprocessIncomingRequest_task" name="PreprocessIncomingRequest" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoScaleVFCNetworkServiceInstance$PreProcessRequest">
       <bpmn:incoming>SequenceFlow_00w1ntj</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0izumqq</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def dcsi = new DoScaleVFCNetworkServiceInstance()
-dcsi.preProcessRequest(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Task_0ia872k" name="Scale Network Service" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_0ia872k" name="Scale Network Service" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoScaleVFCNetworkServiceInstance$ScaleNetworkService">
       <bpmn:incoming>SequenceFlow_0izumqq</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0hzy01n</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def dcsi = new DoScaleVFCNetworkServiceInstance()
-dcsi.scaleNetworkService(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_00w1ntj" sourceRef="scaleNS_StartEvent" targetRef="PreprocessIncomingRequest_task" />
     <bpmn:sequenceFlow id="SequenceFlow_0izumqq" sourceRef="PreprocessIncomingRequest_task" targetRef="Task_0ia872k" />
     <bpmn:endEvent id="EndEvent_1r0dxhy">
       <bpmn:incoming>SequenceFlow_18hdal9</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:sequenceFlow id="SequenceFlow_18hdal9" sourceRef="finishNSScale_Task" targetRef="EndEvent_1r0dxhy" />
-    <bpmn:scriptTask id="finishNSScale_Task" name="Finish NS Scale" scriptFormat="groovy">
+    <bpmn:serviceTask id="finishNSScale_Task" name="Finish NS Scale" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoScaleVFCNetworkServiceInstance$FinishNSScale">
       <bpmn:incoming>SequenceFlow_0hzy01n</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_18hdal9</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def dcsi = new DoScaleVFCNetworkServiceInstance()
-dcsi.finishNSScale(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_0hzy01n" sourceRef="Task_0ia872k" targetRef="finishNSScale_Task" />
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_1">

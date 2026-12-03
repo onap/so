@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "baseline": {
     "originRevision": "9ab75d74efaf02ae1f74d62d4b1d8b20dc7189d6",
-    "sha256": "201689087ab0da450a518f95e73ae0a9f632877ba7ccd1ef78e17802ff818a04",
+    "sha256": "d11e51d694eb368e33d853ebfd9897da170c3f36588b23e0f6d10b299a5ab8ff",
     "resources": 237,
     "processes": 237,
-    "groovySurfaces": 360,
+    "groovySurfaces": 0,
     "detection": "Groovy scriptFormat and explicit language attributes"
   },
   "protectedSurfaces": [],
@@ -4418,6 +4418,72 @@
       "module": "so-bpmn-infrastructure-flows",
       "processId": "CheckServiceProcessStatus",
       "test": "org.onap.so.bpmn.infrastructure.process.CheckServiceProcessStatusProcessTest#retriesARequestDbErrorAndReturnsTheTimeoutVariables"
+    },
+    {
+      "id": "modifyPublishesTheLegacyFinishedOperation",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DoModifyCoreNSSI",
+      "test": "org.onap.so.bpmn.infrastructure.process.CoreNssiOperationStatusProcessTest#modifyPublishesTheLegacyFinishedOperation"
+    },
+    {
+      "id": "deallocateFalloutPublishesTheLegacyFailedOperation",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DoDeallocateCoreNSSI",
+      "test": "org.onap.so.bpmn.infrastructure.process.CoreNssiOperationStatusProcessTest#deallocateFalloutPublishesTheLegacyFailedOperation"
+    },
+    {
+      "id": "sharedAllocationSendsCatalogModelAndSliceDataAndPollsMacroCompletion",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DoAllocateCoreSharedSlice",
+      "test": "org.onap.so.bpmn.infrastructure.process.CoreNssiOperationStatusProcessTest#sharedAllocationSendsCatalogModelAndSliceDataAndPollsMacroCompletion"
+    },
+    {
+      "id": "disabledFronthaulAndMidhaulBranchGoesDirectlyToBackhaul",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DoAllocateNSIandNSSI",
+      "test": "org.onap.so.bpmn.infrastructure.process.NsiNssiAllocationProcessTest#disabledFronthaulAndMidhaulBranchGoesDirectlyToBackhaul"
+    },
+    {
+      "id": "enabledFronthaulAndMidhaulBranchCallsEachDomainBeforeBackhaul",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DoAllocateNSIandNSSI",
+      "test": "org.onap.so.bpmn.infrastructure.process.NsiNssiAllocationProcessTest#enabledFronthaulAndMidhaulBranchCallsEachDomainBeforeBackhaul"
+    },
+    {
+      "id": "creationPassesTheChildAndParentOperationIds",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "CreateCommunicationService",
+      "test": "org.onap.so.bpmn.infrastructure.process.CommunicationServiceOrchestrationProcessTest#creationPassesTheChildAndParentOperationIds"
+    },
+    {
+      "id": "activationPassesTheExpectedInventoryStateAndSubscriber",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "ActivateCommunicationService",
+      "test": "org.onap.so.bpmn.infrastructure.process.CommunicationServiceOrchestrationProcessTest#activationPassesTheExpectedInventoryStateAndSubscriber"
+    },
+    {
+      "id": "deletionPassesItsSliceIdAndLongTimeout",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DeleteCommunicationService",
+      "test": "org.onap.so.bpmn.infrastructure.process.CommunicationServiceOrchestrationProcessTest#deletionPassesItsSliceIdAndLongTimeout"
+    },
+    {
+      "id": "deletionAcknowledgesTheOriginalOperationAndCallsItsChild",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DeleteSliceService",
+      "test": "org.onap.so.bpmn.infrastructure.process.SliceServiceParentProcessTest#deletionAcknowledgesTheOriginalOperationAndCallsItsChild"
+    },
+    {
+      "id": "allocationUsesTheSameNewJobInRequestsDbAcknowledgementAndTransportCall",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "AllocateSliceSubnet",
+      "test": "org.onap.so.bpmn.infrastructure.process.SliceSubnetCallersProcessTest#allocationUsesTheSameNewJobInRequestsDbAcknowledgementAndTransportCall"
+    },
+    {
+      "id": "scalingReadsBothResponsesAfterDiagnosticLogging",
+      "module": "so-bpmn-infrastructure-flows",
+      "processId": "DoScaleVFCServiceInstance",
+      "test": "org.onap.so.bpmn.infrastructure.process.VfcNetworkServiceProcessTest#scalingReadsBothResponsesAfterDiagnosticLogging"
     }
   ],
   "coverageSlices": [],

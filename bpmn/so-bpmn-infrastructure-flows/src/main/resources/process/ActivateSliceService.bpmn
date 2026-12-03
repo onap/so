@@ -29,39 +29,27 @@
       <bpmn:incoming>SequenceFlow_1ox6oh6</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0szxmyf</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:scriptTask id="ScriptTask_1wow08q" name="Pre Process Incoming Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_1wow08q" name="Pre Process Incoming Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.ActivateSliceService$PreProcessRequest">
       <bpmn:incoming>SequenceFlow_1tdecf1</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0bvnci8</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi= new ActivateSliceService()
-csi.preProcessRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="ScriptTask_1730kjg" name="Init Service Operation Status" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ScriptTask_1730kjg" name="Init Service Operation Status" camunda:class="org.onap.so.bpmn.infrastructure.scripts.ActivateSliceService$PrepareInitServiceOperationStatus">
       <bpmn:incoming>SequenceFlow_0bvnci8</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1ox6oh6</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi= new ActivateSliceService()
-csi.prepareInitServiceOperationStatus(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_1tdecf1" sourceRef="StartEvent_01bdhbw" targetRef="ScriptTask_1wow08q" />
     <bpmn:sequenceFlow id="SequenceFlow_0bvnci8" sourceRef="ScriptTask_1wow08q" targetRef="ScriptTask_1730kjg" />
     <bpmn:sequenceFlow id="SequenceFlow_1ox6oh6" sourceRef="ScriptTask_1730kjg" targetRef="ServiceTask_1hmtmeq" />
-    <bpmn:scriptTask id="ScriptTask_1gm0rl4" name="Send Sync Ack Response" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_1gm0rl4" name="Send Sync Ack Response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.ActivateSliceService$SendSyncResponse">
       <bpmn:incoming>SequenceFlow_0szxmyf</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1p778c2</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi = new  ActivateSliceService()
-csi.sendSyncResponse(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_0szxmyf" sourceRef="ServiceTask_1hmtmeq" targetRef="ScriptTask_1gm0rl4" />
-    <bpmn:scriptTask id="ScriptTask_1yc7wdf" name="check AAI Orch Status of e2e slice" default="SequenceFlow_0mr8oz6" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_1yc7wdf" name="check AAI Orch Status of e2e slice" default="SequenceFlow_0mr8oz6" camunda:class="org.onap.so.bpmn.infrastructure.scripts.ActivateSliceService$CheckAAIOrchStatusOfE2ESlice">
       <bpmn:incoming>SequenceFlow_1p778c2</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1wrrg4v</bpmn:outgoing>
       <bpmn:outgoing>SequenceFlow_0mr8oz6</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi= new ActivateSliceService()
-csi.checkAAIOrchStatusOfE2ESlice(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:exclusiveGateway id="ExclusiveGateway_0nce7pi" name="Success?">
       <bpmn:incoming>SequenceFlow_19gpkz7</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0cn6n0t</bpmn:outgoing>
@@ -74,13 +62,10 @@ csi.checkAAIOrchStatusOfE2ESlice(execution)</bpmn:script>
     <bpmn:sequenceFlow id="SequenceFlow_0cn6n0t" name="yes" sourceRef="ExclusiveGateway_0nce7pi" targetRef="IntermediateThrowEvent_08yipcf">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">#{execution.getVariable("isContinue") == "true"}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
-    <bpmn:scriptTask id="ScriptTask_0916zkl" name="PrepareActiviation" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_0916zkl" name="PrepareActiviation" camunda:class="org.onap.so.bpmn.infrastructure.scripts.ActivateSliceService$PrepareActivation">
       <bpmn:incoming>SequenceFlow_003ne6w</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1b7nvps</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi= new ActivateSliceService()
-csi.prepareActivation(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:endEvent id="EndEvent_0bvm36p">
       <bpmn:incoming>SequenceFlow_1pgjdeq</bpmn:incoming>
       <bpmn:errorEventDefinition id="ErrorEventDefinition_1jpik0g" errorRef="Error_0l3pcnc" />
@@ -100,20 +85,14 @@ csi.prepareActivation(execution)</bpmn:script>
       <bpmn:outgoing>SequenceFlow_1pgjdeq</bpmn:outgoing>
       <bpmn:outgoing>SequenceFlow_150j97l</bpmn:outgoing>
     </bpmn:callActivity>
-    <bpmn:scriptTask id="ScriptTask_0x0emke" name="Update the status of SNSSAI and NSI " scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_0x0emke" name="Update the status of SNSSAI and NSI " camunda:class="org.onap.so.bpmn.infrastructure.scripts.ActivateSliceService$UpdateStatusSNSSAIandNSIandNSSI">
       <bpmn:incoming>SequenceFlow_194fylv</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0eiek58</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi= new ActivateSliceService()
-csi.updateStatusSNSSAIandNSIandNSSI(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="ScriptTask_0032ffo" name="Prepare Completion Request" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ScriptTask_0032ffo" name="Prepare Completion Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.ActivateSliceService$PrepareCompletionRequest">
       <bpmn:incoming>SequenceFlow_0eiek58</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0dc8i0s</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi = new ActivateSliceService()
-csi.prepareCompletionRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:serviceTask id="ServiceTask_06tcv65" name="Update Service Operation Status to Success">
       <bpmn:extensionElements>
         <camunda:connector>
@@ -142,13 +121,10 @@ csi.prepareCompletionRequest(execution)</bpmn:script>
     </bpmn:endEvent>
     <bpmn:sequenceFlow id="SequenceFlow_11u2ido" sourceRef="ServiceTask_06tcv65" targetRef="EndEvent_1uebh6a" />
     <bpmn:subProcess id="SubProcess_1s80wtc" name="sub process for fallouthandler and rollback" triggeredByEvent="true">
-      <bpmn:scriptTask id="ScriptTask_0pv8gip" name="Send Error Response">
+      <bpmn:task id="ScriptTask_0pv8gip" name="Send Error Response">
         <bpmn:incoming>SequenceFlow_16jz1l6</bpmn:incoming>
         <bpmn:outgoing>SequenceFlow_097vxbl</bpmn:outgoing>
-        <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi= new ActivateSliceService()
-csi.sendSyncError(execution)</bpmn:script>
-      </bpmn:scriptTask>
+      </bpmn:task>
       <bpmn:endEvent id="EndEvent_0yy0a8r">
         <bpmn:incoming>SequenceFlow_097vxbl</bpmn:incoming>
       </bpmn:endEvent>
@@ -168,13 +144,10 @@ csi.sendSyncError(execution)</bpmn:script>
       <bpmn:outgoing>SequenceFlow_003ne6w</bpmn:outgoing>
       <bpmn:linkEventDefinition name="prepareActive" />
     </bpmn:intermediateCatchEvent>
-    <bpmn:scriptTask id="ScriptTask_1oa27ir" name="check AAI Orch Status of NSI" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_1oa27ir" name="check AAI Orch Status of NSI" camunda:class="org.onap.so.bpmn.infrastructure.scripts.ActivateSliceService$CheckAAIOrchStatusOfAllocates">
       <bpmn:incoming>SequenceFlow_1wrrg4v</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1ny9zkw</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi= new ActivateSliceService()
-csi.checkAAIOrchStatusOfAllocates(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_1wrrg4v" name="continue" sourceRef="ScriptTask_1yc7wdf" targetRef="ScriptTask_1oa27ir">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">#{execution.getVariable("isContinue") == true}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
@@ -184,13 +157,10 @@ csi.checkAAIOrchStatusOfAllocates(execution)</bpmn:script>
     <bpmn:sequenceFlow id="SequenceFlow_0mr8oz6" sourceRef="ScriptTask_1yc7wdf" targetRef="EndEvent_0n9enas" />
     <bpmn:sequenceFlow id="SequenceFlow_1ny9zkw" sourceRef="ScriptTask_1oa27ir" targetRef="Task_14srbts" />
     <bpmn:sequenceFlow id="SequenceFlow_19gpkz7" sourceRef="Task_14srbts" targetRef="ExclusiveGateway_0nce7pi" />
-    <bpmn:scriptTask id="Task_14srbts" name="check AAI Orch Status of NSI" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_14srbts" name="check AAI Orch Status of NSI" camunda:class="org.onap.so.bpmn.infrastructure.scripts.ActivateSliceService$CheckAAIOrchStatusOfNSI">
       <bpmn:incoming>SequenceFlow_1ny9zkw</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_19gpkz7</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi= new ActivateSliceService()
-csi.checkAAIOrchStatusOfNSI(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_1b7nvps" sourceRef="ScriptTask_0916zkl" targetRef="CallActivity_06ommam" />
     <bpmn:sequenceFlow id="SequenceFlow_1pgjdeq" sourceRef="CallActivity_06ommam" targetRef="EndEvent_0bvm36p" />
     <bpmn:sequenceFlow id="SequenceFlow_150j97l" sourceRef="CallActivity_06ommam" targetRef="Task_0gu3dv6">
@@ -200,14 +170,11 @@ csi.checkAAIOrchStatusOfNSI(execution)</bpmn:script>
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">#{execution.getVariable("isOperationFinished") == "true"}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="SequenceFlow_1rsr0hp" sourceRef="Task_0gu3dv6" targetRef="CallActivity_06ommam" />
-    <bpmn:scriptTask id="Task_0gu3dv6" name="isOperationFinished&#10;" default="SequenceFlow_1rsr0hp" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_0gu3dv6" name="isOperationFinished&#10;" default="SequenceFlow_1rsr0hp" camunda:class="org.onap.so.bpmn.infrastructure.scripts.ActivateSliceService$IsOperationFinished">
       <bpmn:incoming>SequenceFlow_150j97l</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_194fylv</bpmn:outgoing>
       <bpmn:outgoing>SequenceFlow_1rsr0hp</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi= new ActivateSliceService()
-csi.isOperationFinished(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_1p778c2" sourceRef="ScriptTask_1gm0rl4" targetRef="ScriptTask_1yc7wdf" />
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_1">

@@ -4,28 +4,19 @@
     <bpmn:startEvent id="Event_0fbqt56" name="Modify Core NSSI Flow">
       <bpmn:outgoing>Flow_0e007rx</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:scriptTask id="Activity_0tf735w" name="Get Network Service Instance" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_0tf735w" name="Get Network Service Instance" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyCoreNSSI$GetNetworkServiceInstance">
       <bpmn:incoming>Flow_06j2avj</bpmn:incoming>
       <bpmn:outgoing>Flow_1mqjtfk</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def mcnssi= new DoModifyCoreNSSI()
-        mcnssi.getNetworkServiceInstance(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Activity_1ce41n6" name="Get constitute VNF from Network Service Instance" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Activity_1ce41n6" name="Get constitute VNF from Network Service Instance" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyCoreNSSI$GetConstituteVNFFromNetworkServiceInst">
       <bpmn:incoming>Flow_1mqjtfk</bpmn:incoming>
       <bpmn:outgoing>Flow_184tfp7</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def mcnssi= new DoModifyCoreNSSI()
-        mcnssi.getConstituteVNFFromNetworkServiceInst(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_1mqjtfk" sourceRef="Activity_0tf735w" targetRef="Activity_1ce41n6" />
-    <bpmn:scriptTask id="Activity_02skgkj" name="Get NSSI associated profiles" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_02skgkj" name="Get NSSI associated profiles" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyCoreNSSI$GetNSSIAssociatedProfiles">
       <bpmn:incoming>Flow_184tfp7</bpmn:incoming>
       <bpmn:outgoing>Flow_0s31teg</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def mcnssi= new DoModifyCoreNSSI()
-        mcnssi.getNSSIAssociatedProfiles(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_184tfp7" sourceRef="Activity_1ce41n6" targetRef="Activity_02skgkj" />
     <bpmn:exclusiveGateway id="Gateway_1hadnun" name="Is Slice Profile Instance has to be created" default="Flow_03gf14v">
       <bpmn:incoming>Flow_1hm2xps</bpmn:incoming>
@@ -45,14 +36,11 @@ def mcnssi= new DoModifyCoreNSSI()
       <bpmn:linkEventDefinition id="LinkEventDefinition_0ecwvhj" name="SliceProfileInstanceHasToBeDeleted" />
     </bpmn:intermediateThrowEvent>
     <bpmn:sequenceFlow id="Flow_03gf14v" name="no" sourceRef="Gateway_1hadnun" targetRef="Event_1gjhrcq" />
-    <bpmn:scriptTask id="Activity_0oph5am" name="Prepare Update Operation Status" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_0oph5am" name="Prepare Update Operation Status" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyCoreNSSI$PrepareUpdateResourceOperationStatus">
       <bpmn:incoming>Flow_0l7hcnf</bpmn:incoming>
       <bpmn:incoming>Flow_0lrenyo</bpmn:incoming>
       <bpmn:outgoing>Flow_0yq24um</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def mcnssi= new DoModifyCoreNSSI()
-        mcnssi.prepareUpdateResourceOperationStatus(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_0yq24um" sourceRef="Activity_0oph5am" targetRef="Activity_0d1kk7f" />
     <bpmn:intermediateCatchEvent id="Event_0z9mer1" name="Slice Profile Instance has to be created">
       <bpmn:outgoing>Flow_1twqfsc</bpmn:outgoing>
@@ -62,46 +50,31 @@ def mcnssi= new DoModifyCoreNSSI()
       <bpmn:outgoing>Flow_11vf6ik</bpmn:outgoing>
       <bpmn:linkEventDefinition id="LinkEventDefinition_1lptuqv" name="SliceProfileInstanceHasToBeDeleted" />
     </bpmn:intermediateCatchEvent>
-    <bpmn:scriptTask id="Activity_1q02wiz" name="Create a slice profile instance" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_1q02wiz" name="Create a slice profile instance" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyCoreNSSI$CreateSliceProfileInstance">
       <bpmn:incoming>Flow_1twqfsc</bpmn:incoming>
       <bpmn:outgoing>Flow_1fdpbsx</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def mcnssi= new DoModifyCoreNSSI()
-        mcnssi.createSliceProfileInstance(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Activity_1josmor" name="Associate slice profile instance the same with the NSSI" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Activity_1josmor" name="Associate slice profile instance the same with the NSSI" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyCoreNSSI$AssociateSliceProfileInstanceWithNSSI">
       <bpmn:incoming>Flow_1fdpbsx</bpmn:incoming>
       <bpmn:outgoing>Flow_0l7hcnf</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def mcnssi= new DoModifyCoreNSSI()
-        mcnssi.associateSliceProfileInstanceWithNSSI(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_1fdpbsx" sourceRef="Activity_1q02wiz" targetRef="Activity_1josmor" />
     <bpmn:sequenceFlow id="Flow_11vf6ik" sourceRef="Event_0m2jn7c" targetRef="Activity_1iegufd" />
-    <bpmn:scriptTask id="Activity_1iegufd" name="Remove the NSSI to slice instance association" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_1iegufd" name="Remove the NSSI to slice instance association" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyCoreNSSI$RemoveSPAssociationWithNSSI">
       <bpmn:incoming>Flow_11vf6ik</bpmn:incoming>
       <bpmn:outgoing>Flow_1wtv1zj</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def mcnssi= new DoModifyCoreNSSI()
-        mcnssi.removeSPAssociationWithNSSI(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Activity_010nkjp" name="Delete the slice profile instance" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Activity_010nkjp" name="Delete the slice profile instance" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyCoreNSSI$DeleteSliceProfileInstance">
       <bpmn:incoming>Flow_1wtv1zj</bpmn:incoming>
       <bpmn:outgoing>Flow_0lrenyo</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def mcnssi= new DoModifyCoreNSSI()
-        mcnssi.deleteSliceProfileInstance(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_1wtv1zj" sourceRef="Activity_1iegufd" targetRef="Activity_010nkjp" />
     <bpmn:sequenceFlow id="Flow_0l7hcnf" sourceRef="Activity_1josmor" targetRef="Activity_0oph5am" />
     <bpmn:sequenceFlow id="Flow_0lrenyo" sourceRef="Activity_010nkjp" targetRef="Activity_0oph5am" />
-    <bpmn:scriptTask id="Activity_0klj7y1" name="PreProcess Incoming Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_0klj7y1" name="PreProcess Incoming Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyCoreNSSI$PreProcessRequest">
       <bpmn:incoming>Flow_0e007rx</bpmn:incoming>
       <bpmn:outgoing>Flow_06j2avj</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-        def mcnssi= new DoModifyCoreNSSI()
-        mcnssi.preProcessRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_0e007rx" sourceRef="Event_0fbqt56" targetRef="Activity_0klj7y1" />
     <bpmn:sequenceFlow id="Flow_06j2avj" sourceRef="Activity_0klj7y1" targetRef="Activity_0tf735w" />
     <bpmn:subProcess id="Activity_1u4xfuz" name="Sub-process for FalloutHandler and Rollback" triggeredByEvent="true">
@@ -116,13 +89,10 @@ def mcnssi= new DoModifyCoreNSSI()
         <bpmn:incoming>Flow_07ftouz</bpmn:incoming>
         <bpmn:outgoing>Flow_00tfsrn</bpmn:outgoing>
       </bpmn:serviceTask>
-      <bpmn:scriptTask id="Activity_099prfj" name="Prepare Resource Operation Status Update" scriptFormat="groovy">
+      <bpmn:serviceTask id="Activity_099prfj" name="Prepare Resource Operation Status Update" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyCoreNSSI$PrepareFailedOperationStatusUpdate">
         <bpmn:incoming>Flow_1i9kph3</bpmn:incoming>
         <bpmn:outgoing>Flow_14kgrjc</bpmn:outgoing>
-        <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def mcnssi = new DoModifyCoreNSSI()
-mcnssi.prepareFailedOperationStatusUpdate(execution)</bpmn:script>
-      </bpmn:scriptTask>
+      </bpmn:serviceTask>
       <bpmn:serviceTask id="Activity_1feavwd" name="Update Resource Operation Status">
         <bpmn:extensionElements>
           <camunda:connector>
@@ -172,30 +142,21 @@ mcnssi.prepareFailedOperationStatusUpdate(execution)</bpmn:script>
       <bpmn:incoming>Flow_0yq24um</bpmn:incoming>
       <bpmn:outgoing>Flow_0yp03pi</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:scriptTask id="Activity_0wdaul0" name="Calculate S-NSSAI" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_0wdaul0" name="Calculate S-NSSAI" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyCoreNSSI$CalculateSNSSAI">
       <bpmn:incoming>Flow_0s31teg</bpmn:incoming>
       <bpmn:outgoing>Flow_0fj4doc</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def mcnssi= new DoModifyCoreNSSI()
-        mcnssi.calculateSNSSAI(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_0fj4doc" sourceRef="Activity_0wdaul0" targetRef="Activity_0rvt126" />
-    <bpmn:scriptTask id="Activity_0rvt126" name="Invoke PUT Service Instance API" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_0rvt126" name="Invoke PUT Service Instance API" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyCoreNSSI$InvokePUTServiceInstance">
       <bpmn:incoming>Flow_0fj4doc</bpmn:incoming>
       <bpmn:outgoing>Flow_1y0m22h</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def mcnssi= new DoModifyCoreNSSI()
-        mcnssi.invokePUTServiceInstance(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_1y0m22h" sourceRef="Activity_0rvt126" targetRef="Activity_1gojm1c" />
-    <bpmn:scriptTask id="Activity_1gojm1c" name="Call Get PUT Service Instance Progress" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_1gojm1c" name="Call Get PUT Service Instance Progress" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyCoreNSSI$GetPUTServiceInstanceProgress">
       <bpmn:incoming>Flow_1y0m22h</bpmn:incoming>
       <bpmn:incoming>Flow_1jm7045</bpmn:incoming>
       <bpmn:outgoing>Flow_0nxwq7b</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def mcnssi= new DoModifyCoreNSSI()
-mcnssi.getPUTServiceInstanceProgress(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:exclusiveGateway id="Gateway_13w96z9" name="Status = processing" default="Flow_1hm2xps">
       <bpmn:incoming>Flow_0nxwq7b</bpmn:incoming>
       <bpmn:outgoing>Flow_1hm2xps</bpmn:outgoing>
@@ -203,25 +164,19 @@ mcnssi.getPUTServiceInstanceProgress(execution)</bpmn:script>
     </bpmn:exclusiveGateway>
     <bpmn:sequenceFlow id="Flow_0nxwq7b" sourceRef="Activity_1gojm1c" targetRef="Gateway_13w96z9" />
     <bpmn:sequenceFlow id="Flow_1hm2xps" name="No" sourceRef="Gateway_13w96z9" targetRef="Gateway_1hadnun" />
-    <bpmn:scriptTask id="Activity_15kjs2a" name="Time Delay" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_15kjs2a" name="Time Delay" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyCoreNSSI$TimeDelay">
       <bpmn:incoming>Flow_06or8oz</bpmn:incoming>
       <bpmn:outgoing>Flow_1jm7045</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def mcnssi= new DoModifyCoreNSSI()
-mcnssi.timeDelay(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_1jm7045" sourceRef="Activity_15kjs2a" targetRef="Activity_1gojm1c" />
     <bpmn:sequenceFlow id="Flow_06or8oz" name="Yes" sourceRef="Gateway_13w96z9" targetRef="Activity_15kjs2a">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">#{(execution.getVariable("putStatus" ) == "processing" )}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_1twqfsc" sourceRef="Event_0z9mer1" targetRef="Activity_1q02wiz" />
-    <bpmn:scriptTask id="Activity_0rws6g3" name="PostProcess Incoming Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_0rws6g3" name="PostProcess Incoming Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoModifyCoreNSSI$PostProcessRequest">
       <bpmn:incoming>Flow_0yp03pi</bpmn:incoming>
       <bpmn:outgoing>Flow_0abxsbd</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def mcnssi= new DoModifyCoreNSSI()
-        mcnssi.postProcessRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_0yp03pi" sourceRef="Activity_0d1kk7f" targetRef="Activity_0rws6g3" />
     <bpmn:endEvent id="Event_0m863dd" name="Done">
       <bpmn:incoming>Flow_0abxsbd</bpmn:incoming>
