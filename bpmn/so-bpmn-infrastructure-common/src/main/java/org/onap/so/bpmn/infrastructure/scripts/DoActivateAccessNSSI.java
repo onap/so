@@ -40,7 +40,6 @@ import java.util.TimeZone;
 import org.camunda.bpm.engine.delegate.BpmnError;
 import org.camunda.bpm.engine.delegate.DelegateExecution;
 import org.camunda.bpm.engine.delegate.JavaDelegate;
-import org.codehaus.groovy.runtime.InvokerHelper;
 import org.onap.aai.domain.yang.Relationship;
 import org.onap.aai.domain.yang.ServiceInstance;
 import org.onap.aaiclient.client.aai.AAIResourcesClient;
@@ -577,8 +576,7 @@ public class DoActivateAccessNSSI extends AbstractServiceTaskProcessor {
             String workloadContext) {
         ServiceInstance instance = instances.get(workloadContext);
         if (instance == null) {
-            throw (BpmnError) InvokerHelper.invokeConstructorOf(BpmnError.class,
-                    new Object[] {2500, ("%s Instance ID is not found.").formatted(workloadContext)});
+            throw unsupportedNumericBpmnError();
         }
         return instance;
     }
@@ -586,10 +584,15 @@ public class DoActivateAccessNSSI extends AbstractServiceTaskProcessor {
     private String getInstanceIdByWorkloadContext(Map<String, ServiceInstance> instances, String workloadContext) {
         String instanceId = instances.get(workloadContext).getServiceInstanceId();
         if (instanceId == null) {
-            throw (BpmnError) InvokerHelper.invokeConstructorOf(BpmnError.class,
-                    new Object[] {2500, ("%s instance ID is not found.").formatted(workloadContext)});
+            throw unsupportedNumericBpmnError();
         }
         return instanceId;
+    }
+
+    private static IllegalArgumentException unsupportedNumericBpmnError() {
+        // SO-4457: a missing instance is not raised as a BpmnError.
+        return new IllegalArgumentException(
+                "Could not find matching constructor for: " + BpmnError.class.getName() + "(Integer, String)");
     }
 
     /**

@@ -31,7 +31,6 @@ import org.camunda.bpm.engine.repository.ProcessDefinition;
 import org.junit.Before;
 import org.junit.Ignore;
 import org.junit.Rule;
-import groovy.util.Node;
 import org.junit.Test;
 import org.onap.so.bpmn.mock.StubResponseAAI;
 import org.junit.runner.RunWith;
@@ -105,9 +104,8 @@ public class PrepareUpdateAAIVfModuleTest {
         when(mockExecution.getVariable("PUAAIVfMod_vnfId")).thenReturn("skask");
         when(mockExecution.getVariable("PUAAIVfMod_vfModuleId")).thenReturn("supercool");
 
-        var node = new Node(null, "vfModule");
-        new Node(node, "vf-module-name", "abc");
-        VfModule vfModule = new VfModule(node, true);
+        VfModule vfModule =
+                new VfModule(MsoUtils.parse("<vfModule><vf-module-name>abc</vf-module-name></vfModule>"), true);
 
         when(mockExecution.getVariable("PUAAIVfMod_vfModule")).thenReturn(vfModule);
         when(mockExecution.getVariable("PUAAIVfMod_orchestrationStatus")).thenReturn("created");
@@ -132,9 +130,8 @@ public class PrepareUpdateAAIVfModuleTest {
         when(mockExecution.getVariable("PUAAIVfMod_vnfId")).thenReturn("skask");
         when(mockExecution.getVariable("PUAAIVfMod_vfModuleId")).thenReturn("supercool");
 
-        var node = new Node(null, "vfModule");
-        new Node(node, "vf-module-name", "abc");
-        VfModule vfModule = new VfModule(node, true);
+        VfModule vfModule =
+                new VfModule(MsoUtils.parse("<vfModule><vf-module-name>abc</vf-module-name></vfModule>"), true);
 
         when(mockExecution.getVariable("PUAAIVfMod_vfModule")).thenReturn(vfModule);
         when(mockExecution.getVariable("PUAAIVfMod_orchestrationStatus")).thenReturn("created");

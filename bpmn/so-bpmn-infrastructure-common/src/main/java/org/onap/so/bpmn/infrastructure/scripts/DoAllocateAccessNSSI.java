@@ -30,7 +30,6 @@ import java.util.UUID;
 import org.camunda.bpm.engine.delegate.BpmnError;
 import org.camunda.bpm.engine.delegate.DelegateExecution;
 import org.camunda.bpm.engine.delegate.JavaDelegate;
-import org.codehaus.groovy.runtime.typehandling.DefaultTypeTransformation;
 import org.json.JSONArray;
 import org.onap.aai.domain.yang.NetworkRoute;
 import org.onap.aai.domain.yang.Relationship;
@@ -40,6 +39,7 @@ import org.onap.aaiclient.client.aai.entities.uri.AAIUriFactory;
 import org.onap.aaiclient.client.generated.fluentbuilders.AAIFluentTypeBuilder;
 import org.onap.so.bpmn.common.scripts.AbstractServiceTaskProcessor;
 import org.onap.so.bpmn.common.scripts.ExceptionUtil;
+import org.onap.so.bpmn.common.scripts.WorkflowVariables;
 import org.onap.so.bpmn.common.scripts.NssmfAdapterUtils;
 import org.onap.so.bpmn.common.scripts.OofUtils;
 import org.onap.so.bpmn.common.scripts.RequestDBUtil;
@@ -100,7 +100,7 @@ public class DoAllocateAccessNSSI extends AbstractServiceTaskProcessor {
             List<Integer> list = new ArrayList<>();
             JSONArray arr = new JSONArray(jsonArray);
             for (int i = 0; i < arr.length(); i++) {
-                int s = DefaultTypeTransformation.intUnbox(arr.get(i));
+                int s = WorkflowVariables.asNumber(arr.get(i)).intValue();
                 list.add(s);
             }
             List<Integer> coverageAreaTAList = list;
@@ -267,8 +267,7 @@ public class DoAllocateAccessNSSI extends AbstractServiceTaskProcessor {
         logger.debug("get NSSI option OOF Url: " + urlString);
         JsonParser parser = new JsonParser();
 
-        boolean ranNssiPreferReuse =
-                DefaultTypeTransformation.castToBoolean(execution.getVariable("ranNssiPreferReuse"));
+        boolean ranNssiPreferReuse = WorkflowVariables.isTruthy(execution.getVariable("ranNssiPreferReuse"));
         String requestId = value(execution, "msoRequestId");
         String messageType = "NSISelectionResponse";
         Map<String, Object> profileInfo =
@@ -407,8 +406,8 @@ public class DoAllocateAccessNSSI extends AbstractServiceTaskProcessor {
         logger.debug(prefix + "prepareNsstDecomposeService method start");
         List<String> nsstInfoList =
                 objectMapper.readValue(value(execution, "ranNsstInfoList"), new TypeReference<List<String>>() {});
-        int currentIndex = DefaultTypeTransformation.intUnbox(execution.getVariable("currentIndex"));
-        int maxIndex = DefaultTypeTransformation.intUnbox(execution.getVariable("maxIndex"));
+        int currentIndex = WorkflowVariables.asNumber(execution.getVariable("currentIndex")).intValue();
+        int maxIndex = WorkflowVariables.asNumber(execution.getVariable("maxIndex")).intValue();
         logger.debug(prefix + "prepareNsstDecomposeService : currentIndex value - " + currentIndex + " maxIndex : "
                 + maxIndex);
         if (currentIndex < maxIndex) {
@@ -471,8 +470,8 @@ public class DoAllocateAccessNSSI extends AbstractServiceTaskProcessor {
                         "No expected match found for current nsstType " + nsstType);
         }
         boolean isAllNsstsDecomposed = false;
-        int currentIndex = DefaultTypeTransformation.intUnbox(execution.getVariable("currentIndex"));
-        int maxIndex = DefaultTypeTransformation.intUnbox(execution.getVariable("maxIndex"));
+        int currentIndex = WorkflowVariables.asNumber(execution.getVariable("currentIndex")).intValue();
+        int maxIndex = WorkflowVariables.asNumber(execution.getVariable("maxIndex")).intValue();
         if (currentIndex == maxIndex) {
             isAllNsstsDecomposed = true;
         }
@@ -487,12 +486,11 @@ public class DoAllocateAccessNSSI extends AbstractServiceTaskProcessor {
         String urlString = UrnPropertiesReader.getVariable("mso.oof.endpoint", execution);
         logger.debug("get NSSI option OOF Url: " + urlString);
 
-        boolean ranNfNssiPreferReuse =
-                DefaultTypeTransformation.castToBoolean(execution.getVariable("ranNfNssiPreferReuse"));
+        boolean ranNfNssiPreferReuse = WorkflowVariables.isTruthy(execution.getVariable("ranNfNssiPreferReuse"));
         String requestId = value(execution, "msoRequestId");
         String serviceCategory = value(execution, "serviceCategory");
         String messageType = "NSSISelectionResponse";
-        if (DefaultTypeTransformation.intUnbox(execution.getVariable("maxIndex")) > 1) {
+        if (WorkflowVariables.asNumber(execution.getVariable("maxIndex")).intValue() > 1) {
             List<String> ranConstituentSliceProfiles =
                     jsonUtil.StringArrayToList(value(execution, "RanConstituentSliceProfiles"));
             anNssmfUtils.createDomainWiseSliceProfiles(ranConstituentSliceProfiles, execution);
@@ -712,7 +710,7 @@ public class DoAllocateAccessNSSI extends AbstractServiceTaskProcessor {
             exceptionUtil.buildAndThrowWorkflowException(execution, 7000, msg);
         }
 
-        if (!DefaultTypeTransformation.castToBoolean(execution.getVariable("IsRANNfAlonePresent"))) {
+        if (!WorkflowVariables.isTruthy(execution.getVariable("IsRANNfAlonePresent"))) {
             createEndPointsInAai(execution);
         }
     }
@@ -849,7 +847,7 @@ public class DoAllocateAccessNSSI extends AbstractServiceTaskProcessor {
         logger.debug(prefix + "updateAairelationships Start");
         String serviceCategory = value(execution, "serviceCategory");
         String msg = "";
-        if (DefaultTypeTransformation.castToBoolean(execution.getVariable("IsRANNfAlonePresent"))) {
+        if (WorkflowVariables.isTruthy(execution.getVariable("IsRANNfAlonePresent"))) {
             try {
                 String ANNF_serviceInstanceId = value(execution, "RANNFServiceInstanceId");
                 String AN_profileInstanceId = value(execution, "sliceProfileId");

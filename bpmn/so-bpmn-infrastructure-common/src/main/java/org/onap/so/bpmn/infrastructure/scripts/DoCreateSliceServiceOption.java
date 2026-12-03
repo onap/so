@@ -33,7 +33,6 @@ import java.util.Map;
 import java.util.Objects;
 import org.camunda.bpm.engine.delegate.DelegateExecution;
 import org.camunda.bpm.engine.delegate.JavaDelegate;
-import org.codehaus.groovy.runtime.typehandling.DefaultTypeTransformation;
 import org.onap.aai.domain.yang.ServiceInstance;
 import org.onap.so.beans.nsmf.EsrInfo;
 import org.onap.so.beans.nsmf.NetworkType;
@@ -45,6 +44,7 @@ import org.onap.so.beans.nsmf.SliceTaskParamsAdapter;
 import org.onap.so.beans.nsmf.oof.SubnetCapability;
 import org.onap.so.beans.nsmf.oof.SubnetType;
 import org.onap.so.beans.nsmf.oof.TemplateInfo;
+import org.onap.so.bpmn.common.scripts.WorkflowVariables;
 import org.onap.so.bpmn.common.scripts.AbstractServiceTaskProcessor;
 import org.onap.so.bpmn.common.scripts.ExceptionUtil;
 import org.onap.so.bpmn.common.scripts.NssmfAdapterUtils;
@@ -135,7 +135,7 @@ public class DoCreateSliceServiceOption extends AbstractServiceTaskProcessor {
     public void prepareDecomposeNSST(DelegateExecution execution) {
 
         List<TemplateInfo> nsstInfos = (List<TemplateInfo>) execution.getVariable("nsstInfos");
-        int index = DefaultTypeTransformation.intUnbox(execution.getVariable("currentNsstIndex"));
+        int index = WorkflowVariables.asNumber(execution.getVariable("currentNsstIndex")).intValue();
 
         String modelUuid = nsstInfos.get(index).getUUID();
         String modelInvariantUuid = nsstInfos.get(index).getInvariantUUID();
@@ -162,8 +162,8 @@ public class DoCreateSliceServiceOption extends AbstractServiceTaskProcessor {
 
         execution.setVariable("nsstServiceDecompositions", nsstServiceDecompositions);
 
-        int num = DefaultTypeTransformation.intUnbox(execution.getVariable("maxNsstIndex"));
-        int index = DefaultTypeTransformation.intUnbox(execution.getVariable("currentNsstIndex"));
+        int num = WorkflowVariables.asNumber(execution.getVariable("maxNsstIndex")).intValue();
+        int index = WorkflowVariables.asNumber(execution.getVariable("currentNsstIndex")).intValue();
 
         List<TemplateInfo> nsstInfos = (List<TemplateInfo>) execution.getVariable("nsstInfos");
         nsstInfos.get(index).setName(nsstServiceDecomposition.getModelInfo().getModelName());
@@ -305,8 +305,7 @@ public class DoCreateSliceServiceOption extends AbstractServiceTaskProcessor {
      * @param execution
      */
     public void preNSIRequest(DelegateExecution execution) {
-        boolean preferReuse =
-                DefaultTypeTransformation.castToBoolean(execution.getVariable("needQuerySliceProfile")) ? false : true;
+        boolean preferReuse = WorkflowVariables.isTruthy(execution.getVariable("needQuerySliceProfile")) ? false : true;
 
         String urlString = UrnPropertiesReader.getVariable("mso.oof.endpoint", execution);
         logger.debug("get NSI option OOF Url: " + urlString);
@@ -363,8 +362,8 @@ public class DoCreateSliceServiceOption extends AbstractServiceTaskProcessor {
         Map<String, Object> solution = nsiSolutions == null ? null : nsiSolutions.get(0);
 
         if (solution != null) {
-            if (DefaultTypeTransformation.castToBoolean(execution.getVariable("queryNsiFirst"))) {
-                if (DefaultTypeTransformation.castToBoolean(solution.get("existingNSI"))) {
+            if (WorkflowVariables.isTruthy(execution.getVariable("queryNsiFirst"))) {
+                if (WorkflowVariables.isTruthy(solution.get("existingNSI"))) {
                     processSharedNSI(solution, sliceTaskParams, execution);
                     execution.setVariable("needQuerySliceProfile", true);
                 } else {
@@ -535,12 +534,9 @@ public class DoCreateSliceServiceOption extends AbstractServiceTaskProcessor {
 
         SliceTaskParamsAdapter sliceTaskParams = (SliceTaskParamsAdapter) execution.getVariable("sliceTaskParams");
 
-        boolean needCnNssiSelection =
-                DefaultTypeTransformation.castToBoolean(execution.getVariable("NEED_CN_NSSI_SELECTION"));
-        boolean needAnNssiSelection =
-                DefaultTypeTransformation.castToBoolean(execution.getVariable("NEED_AN_NSSI_SELECTION"));
-        boolean needTnNssiSelection =
-                DefaultTypeTransformation.castToBoolean(execution.getVariable("NEED_TN_NSSI_SELECTION"));
+        boolean needCnNssiSelection = WorkflowVariables.isTruthy(execution.getVariable("NEED_CN_NSSI_SELECTION"));
+        boolean needAnNssiSelection = WorkflowVariables.isTruthy(execution.getVariable("NEED_AN_NSSI_SELECTION"));
+        boolean needTnNssiSelection = WorkflowVariables.isTruthy(execution.getVariable("NEED_TN_NSSI_SELECTION"));
 
         List<Map> nssiNeedHandlerInfos = new ArrayList<>();
         // The existing workflow queues references to this same map for each selected domain.
@@ -600,7 +596,7 @@ public class DoCreateSliceServiceOption extends AbstractServiceTaskProcessor {
 
         List<Map> nssiNeedHandlerInfos = (List<Map>) execution.getVariable("nssiNeedHandlerInfos");
 
-        int currNssiIndex = DefaultTypeTransformation.intUnbox(execution.getVariable("currNssiIndex"));
+        int currNssiIndex = WorkflowVariables.asNumber(execution.getVariable("currNssiIndex")).intValue();
         Map nssiNeedHandlerInfo = nssiNeedHandlerInfos.get(currNssiIndex);
 
         TemplateInfo nsstInfo = (TemplateInfo) nssiNeedHandlerInfo.get("nsstInfo");
@@ -637,7 +633,7 @@ public class DoCreateSliceServiceOption extends AbstractServiceTaskProcessor {
 
         List<Map> nssiNeedHandlerInfos = (List<Map>) execution.getVariable("nssiNeedHandlerInfos");
 
-        int currNssiIndex = DefaultTypeTransformation.intUnbox(execution.getVariable("currNssiIndex"));
+        int currNssiIndex = WorkflowVariables.asNumber(execution.getVariable("currNssiIndex")).intValue();
         Map nssiNeedHandlerInfo = nssiNeedHandlerInfos.get(currNssiIndex);
         SubnetType subnetType = (SubnetType) nssiNeedHandlerInfo.get("subnetType");
 

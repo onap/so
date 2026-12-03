@@ -31,7 +31,6 @@ import java.util.Optional;
 import org.camunda.bpm.engine.delegate.BpmnError;
 import org.camunda.bpm.engine.delegate.DelegateExecution;
 import org.camunda.bpm.engine.delegate.JavaDelegate;
-import org.codehaus.groovy.runtime.typehandling.DefaultTypeTransformation;
 import org.onap.aai.domain.yang.AllottedResource;
 import org.onap.aai.domain.yang.AllottedResources;
 import org.onap.aai.domain.yang.Relationship;
@@ -49,6 +48,7 @@ import org.onap.so.beans.nsmf.PerfReq;
 import org.onap.so.beans.nsmf.PerfReqEmbb;
 import org.onap.so.bpmn.common.scripts.AbstractServiceTaskProcessor;
 import org.onap.so.bpmn.common.scripts.ExceptionUtil;
+import org.onap.so.bpmn.common.scripts.WorkflowVariables;
 import org.onap.so.bpmn.common.scripts.NssmfAdapterUtils;
 import org.onap.so.bpmn.common.scripts.OofUtils;
 import org.onap.so.bpmn.common.scripts.RequestDBUtil;
@@ -225,8 +225,7 @@ public class DoModifyAccessNSSI extends AbstractServiceTaskProcessor {
         logger.debug("get NSSI option OOF Url: " + urlString);
         JsonParser parser = new JsonParser();
 
-        boolean ranNssiPreferReuse =
-                DefaultTypeTransformation.castToBoolean(execution.getVariable("ranNssiPreferReuse"));
+        boolean ranNssiPreferReuse = WorkflowVariables.isTruthy(execution.getVariable("ranNssiPreferReuse"));
         String requestId = value(execution, "msoRequestId");
         String messageType = "NSISelectionResponse";
         Map<String, Object> profileInfo =

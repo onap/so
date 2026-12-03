@@ -31,7 +31,6 @@ import org.camunda.bpm.engine.delegate.JavaDelegate;
 import org.onap.so.bpmn.common.scripts.AbstractServiceTaskProcessor;
 import org.onap.so.bpmn.common.scripts.ExceptionUtil;
 import org.onap.so.bpmn.common.scripts.MsoUtils;
-import org.onap.so.bpmn.common.scripts.SDNCAdapterUtils;
 import org.onap.so.bpmn.core.RollbackData;
 import org.onap.so.bpmn.core.UrnPropertiesReader;
 import org.onap.so.bpmn.core.WorkflowException;
@@ -47,7 +46,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import org.codehaus.groovy.runtime.InvokerHelper;
 
 public class CreateVfModuleInfra extends AbstractServiceTaskProcessor {
     private static final Logger logger = LoggerFactory.getLogger(CreateVfModuleInfra.class);
@@ -190,22 +188,6 @@ public class CreateVfModuleInfra extends AbstractServiceTaskProcessor {
     private static Object valueOrDefault(Object value, Object fallback) {
         return value == null || "".equals(value) ? fallback : value;
     };
-
-    /**
-     * Validates a workflow response.
-     *
-     * @param execution the execution
-     * @param responseVar the execution variable in which the response is stored
-     * @param responseCodeVar the execution variable in which the response code is stored
-     * @param errorResponseVar the execution variable in which the error response is stored
-     */
-    public void validateWorkflowResponse(DelegateExecution execution, String responseVar, String responseCodeVar,
-            String errorResponseVar) {
-        SDNCAdapterUtils sdncAdapterUtils = new SDNCAdapterUtils();
-        // Retain the legacy dynamic signature for callers outside this BPMN.
-        InvokerHelper.invokeMethod(sdncAdapterUtils, "validateSDNCResponse",
-                new Object[] {execution, responseVar, responseCodeVar, errorResponseVar});
-    }
 
     /**
      * Sends the empty, synchronous response back to the API Handler.

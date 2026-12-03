@@ -24,29 +24,41 @@
 
 package org.onap.so.bpmn.common.scripts;
 
-import groovy.util.Node;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.io.Serializable;
+import java.io.StringWriter;
+import java.util.Objects;
+import javax.xml.XMLConstants;
+import javax.xml.transform.OutputKeys;
+import javax.xml.transform.Transformer;
+import javax.xml.transform.TransformerException;
+import javax.xml.transform.TransformerFactory;
+import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.stream.StreamResult;
+import org.w3c.dom.Element;
 
 public class VfModule implements Serializable {
-    private static final long serialVersionUID = 889593079296007408L;
+    private static final long serialVersionUID = 1L;
 
-    private final Node node;
-    private final Boolean onlyVfModule;
-    private final Boolean baseVfModule;
+    private transient Element node;
+    private final boolean onlyVfModule;
+    private final boolean baseVfModule;
 
-    public VfModule(Node node, boolean onlyVfModule) {
-        this.node = node;
+    public VfModule(Element node, boolean onlyVfModule) {
+        this.node = Objects.requireNonNull(node, "node");
         this.onlyVfModule = onlyVfModule;
         this.baseVfModule = "true".equals(getElementText("is-base-vf-module"));
     }
 
-    public Node getNode() {
+    public Element getNode() {
         return node;
     }
 
     public String getElementText(String childNodeName) {
-        Node child = new MsoUtils().getChildNode(node, childNodeName);
-        return child == null ? "" : child.text();
+        Element child = new MsoUtils().getChildNode(node, childNodeName);
+        return child == null ? "" : MsoUtils.text(child);
     }
 
     public boolean isOnlyVfModule() {
@@ -55,5 +67,30 @@ public class VfModule implements Serializable {
 
     public boolean isBaseVfModule() {
         return baseVfModule;
+    }
+
+    private void writeObject(ObjectOutputStream stream) throws IOException {
+        stream.defaultWriteObject();
+        try {
+            TransformerFactory factory = TransformerFactory.newInstance();
+            factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+            factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_STYLESHEET, "");
+            Transformer transformer = factory.newTransformer();
+            transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
+            StringWriter xml = new StringWriter();
+            transformer.transform(new DOMSource(node), new StreamResult(xml));
+            stream.writeObject(xml.toString());
+        } catch (TransformerException e) {
+            throw new IOException("Unable to serialize VF module metadata", e);
+        }
+    }
+
+    private void readObject(ObjectInputStream stream) throws IOException, ClassNotFoundException {
+        stream.defaultReadObject();
+        try {
+            node = MsoUtils.parse(stream.readObject());
+        } catch (IllegalArgumentException e) {
+            throw new IOException("Unable to deserialize VF module metadata", e);
+        }
     }
 }

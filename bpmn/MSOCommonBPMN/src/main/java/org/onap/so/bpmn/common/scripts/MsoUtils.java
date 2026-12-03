@@ -24,10 +24,6 @@
 
 package org.onap.so.bpmn.common.scripts;
 
-import groovy.util.NodeList;
-import groovy.util.XmlParser;
-import groovy.util.slurpersupport.NodeChild;
-import groovy.xml.XmlUtil;
 import java.io.IOException;
 import java.io.StringReader;
 import java.io.StringWriter;
@@ -91,19 +87,15 @@ public class MsoUtils {
         return descendants(parse(xmlInput), element);
     }
 
-    public List<groovy.util.Node> getMultNodeObjects(Object xmlInput, Object element) {
+    public List<Element> getMultNodeObjects(Object xmlInput, Object element) {
         if (xmlInput == null) {
             return null;
         }
-        groovy.util.Node root = parseLegacy(xmlInput, true);
-        List<groovy.util.Node> matches = new ArrayList<>();
-        for (Object candidate : root.depthFirst()) {
-            if (candidate instanceof groovy.util.Node
-                    && Objects.equals(((groovy.util.Node) candidate).name(), element)) {
-                matches.add((groovy.util.Node) candidate);
-            }
-        }
-        return matches;
+        // The XML-parser API matches lexical qualified names and leaves default-namespaced names distinct.
+        return descendants(parse(xmlInput), null).stream()
+                .filter(node -> (node.getNamespaceURI() == null || node.getPrefix() != null)
+                        && Objects.equals(node.getTagName(), element))
+                .collect(Collectors.toList());
     }
 
     public String getNodeXml(Object xmlInput, Object element) {
@@ -119,11 +111,11 @@ public class MsoUtils {
         if (includePreamble == null || Boolean.FALSE.equals(includePreamble) || "".equals(includePreamble)) {
             serialized = removeXmlPreamble(serialized);
         }
-        return children(match).isEmpty() ? StringEscapeUtils.unescapeXml(serialized) : serialized;
+        return unescapeNodeContents(match, serialized);
     }
 
-    public String unescapeNodeContents(NodeChild node, String text) {
-        return node.childNodes().hasNext() ? text : StringEscapeUtils.unescapeXml(text);
+    public String unescapeNodeContents(Element node, String text) {
+        return children(node).isEmpty() ? StringEscapeUtils.unescapeXml(text) : text;
     }
 
     public boolean nodeExists(Object xmlInput, Object element) {
@@ -134,27 +126,21 @@ public class MsoUtils {
         }
     }
 
-    public String nodeToString(groovy.util.Node node) {
-        return formatXml(removeXmlPreamble(XmlUtil.serialize(node)));
+    public String nodeToString(Element node) {
+        return formatXml(removeXmlPreamble(serialize(node, false)));
     }
 
-    public groovy.util.Node getChildNode(groovy.util.Node parent, String name) {
-        NodeList matches = getIdenticalChildren(parent, name);
-        return matches.isEmpty() ? null : (groovy.util.Node) matches.get(0);
-    }
-
-    public String getChildNodeText(groovy.util.Node parent, String name) {
-        groovy.util.Node child = getChildNode(parent, name);
-        return child == null ? null : child.text();
+    public Element getChildNode(Element parent, String name) {
+        return getIdenticalChildren(parent, name).stream().findFirst().orElse(null);
     }
 
     public String getChildNodeText(Element parent, String name) {
-        return children(parent).stream().filter(child -> name.equals(child.getLocalName())).map(MsoUtils::text)
-                .findFirst().orElse(null);
+        return children(parent).stream().filter(child -> name.equals(localName(child))).map(MsoUtils::text).findFirst()
+                .orElse(null);
     }
 
-    public NodeList getIdenticalChildren(groovy.util.Node parent, String name) {
-        return (NodeList) parent.get(name);
+    public List<Element> getIdenticalChildren(Element parent, String name) {
+        return children(parent).stream().filter(child -> name.equals(child.getTagName())).collect(Collectors.toList());
     }
 
     public String getSubscriberName(Object xmlInput, Object element) {
@@ -226,7 +212,7 @@ public class MsoUtils {
 
     @Deprecated
     public String formatXML(Object xmlInput) {
-        return xmlInput == null ? null : XmlUtil.serialize(parseLegacy(xmlInput, true));
+        return xmlInput == null ? null : serialize(parse(xmlInput), false);
     }
 
     public String formatXml(Object xml) {
@@ -296,12 +282,8 @@ public class MsoUtils {
         }
     }
 
-    private static groovy.util.Node parseLegacy(Object xml, boolean namespaceAware) {
-        try {
-            return new XmlParser(false, namespaceAware).parseText(xml.toString());
-        } catch (IOException | ParserConfigurationException | SAXException e) {
-            throw new IllegalArgumentException("Unable to parse XML", e);
-        }
+    private static String localName(Element element) {
+        return element.getLocalName() == null ? element.getTagName() : element.getLocalName();
     }
 
     private static Element first(Element root, Object name) {
@@ -334,7 +316,7 @@ public class MsoUtils {
         return result;
     }
 
-    private static String text(Element element) {
+    static String text(Element element) {
         StringBuilder text = new StringBuilder();
         for (Node node = element.getFirstChild(); node != null; node = node.getNextSibling()) {
             switch (node.getNodeType()) {
@@ -359,6 +341,10 @@ public class MsoUtils {
     }
 
     private String serialize(Element element) {
+        return serialize(element, true);
+    }
+
+    private String serialize(Element element, boolean legacySlurperPrefixes) {
         try {
             TransformerFactory factory = TransformerFactory.newInstance();
             factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
@@ -371,14 +357,44 @@ public class MsoUtils {
             Document fragment = element.getOwnerDocument().getImplementation().createDocument(null, null, null);
             Element copied = (Element) fragment.importNode(element, true);
             fragment.appendChild(copied);
-            Map<String, String> hints = new LinkedHashMap<>();
-            collectNamespaceHints(element.getOwnerDocument().getDocumentElement(), hints);
-            applyNamespacePrefixes(copied, Map.of(XMLConstants.XML_NS_PREFIX, XMLConstants.XML_NS_URI), hints);
+            if (legacySlurperPrefixes) {
+                Map<String, String> hints = new LinkedHashMap<>();
+                collectNamespaceHints(element.getOwnerDocument().getDocumentElement(), hints);
+                applyNamespacePrefixes(copied, Map.of(XMLConstants.XML_NS_PREFIX, XMLConstants.XML_NS_URI), hints);
+            } else {
+                preserveNodePrinterWhitespace(copied, 0);
+            }
             transform.transform(new DOMSource(fragment), new StreamResult(output));
             return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" + output;
         } catch (TransformerException e) {
             throw new IllegalArgumentException("Unable to serialize XML", e);
         }
+    }
+
+    private static void preserveNodePrinterWhitespace(Element element, int depth) {
+        Document document = element.getOwnerDocument();
+        List<Element> childElements = children(element);
+        for (Node node = element.getFirstChild(); node != null;) {
+            Node next = node.getNextSibling();
+            if (node.getNodeType() == Node.PROCESSING_INSTRUCTION_NODE
+                    || (node.getNodeType() == Node.TEXT_NODE && node.getNodeValue().trim().isEmpty())) {
+                element.removeChild(node);
+            }
+            node = next;
+        }
+        if (childElements.isEmpty()) {
+            return;
+        }
+
+        // Child elements are indented even inside mixed content; formatXML and cleanNode output depend on it.
+        element.insertBefore(document.createTextNode("\n"), element.getFirstChild());
+        for (Element child : childElements) {
+            preserveNodePrinterWhitespace(child, depth + 1);
+            element.insertBefore(document.createTextNode("  ".repeat(depth + 1)), child);
+            element.insertBefore(document.createTextNode("\n"), child.getNextSibling());
+        }
+        element.appendChild(document.createTextNode("  ".repeat(depth)));
+        element.normalize();
     }
 
     private static void collectNamespaceHints(Element element, Map<String, String> hints) {
@@ -522,16 +538,26 @@ public class MsoUtils {
         return requestId;
     }
 
-    public boolean cleanNode(groovy.util.Node node) {
-        node.attributes().values().removeIf(value -> value == null || "".equals(value));
-        node.children().removeIf(child -> child instanceof groovy.util.Node && !cleanNode((groovy.util.Node) child));
-        return !node.attributes().isEmpty() || !node.children().isEmpty() || !node.text().isEmpty();
+    public boolean cleanNode(Element node) {
+        NamedNodeMap attributes = node.getAttributes();
+        for (int i = attributes.getLength() - 1; i >= 0; i--) {
+            Node attribute = attributes.item(i);
+            if (attribute.getNodeValue().isEmpty()) {
+                attributes.removeNamedItem(attribute.getNodeName());
+            }
+        }
+        for (Element child : children(node)) {
+            if (!cleanNode(child)) {
+                node.removeChild(child);
+            }
+        }
+        return node.hasAttributes() || !children(node).isEmpty() || !text(node).isEmpty();
     }
 
     public String cleanNode(String xml) {
-        groovy.util.Node root = parseLegacy(xml, false);
+        Element root = parse(xml);
         cleanNode(root);
-        return XmlUtil.serialize(root);
+        return serialize(root, false);
     }
 
     public String buildElements(Object input, List<String> names, String parentName) {

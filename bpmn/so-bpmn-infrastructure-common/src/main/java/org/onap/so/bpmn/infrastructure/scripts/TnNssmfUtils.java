@@ -28,8 +28,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import org.codehaus.groovy.runtime.InvokerHelper;
-import org.codehaus.groovy.runtime.typehandling.DefaultTypeTransformation;
 import org.camunda.bpm.engine.delegate.BpmnError;
 import org.camunda.bpm.engine.delegate.DelegateExecution;
 import org.onap.aai.domain.yang.AllottedResources;
@@ -48,6 +46,7 @@ import org.onap.aaiclient.client.aai.entities.uri.AAIClientUriFactory;
 import org.onap.aaiclient.client.generated.fluentbuilders.AAIFluentTypeBuilder;
 import org.onap.aaiclient.client.graphinventory.GraphInventoryObjectName;
 import org.onap.so.bpmn.common.scripts.ExceptionUtil;
+import org.onap.so.bpmn.common.scripts.WorkflowVariables;
 import org.onap.so.bpmn.common.scripts.MsoUtils;
 import org.onap.so.bpmn.common.scripts.SDNCAdapterUtils;
 import org.onap.so.bpmn.core.RollbackData;
@@ -238,8 +237,7 @@ public class TnNssmfUtils {
         }
 
         WorkflowException workflowException = (WorkflowException) execution.getVariable("WorkflowException");
-        boolean successIndicator =
-                DefaultTypeTransformation.castToBoolean(execution.getVariable("SDNCA_SuccessIndicator"));
+        boolean successIndicator = WorkflowVariables.isTruthy(execution.getVariable("SDNCA_SuccessIndicator"));
 
         logger.debug("TnNssmfUtils.validateSDNCResponse: SDNCResponse: " + response);
         logger.debug("TnNssmfUtils.validateSDNCResponse: workflowException: " + workflowException);
@@ -550,18 +548,13 @@ public class TnNssmfUtils {
     }
 
 
-    @SuppressWarnings("unchecked")
     public List<AAIResourceUri> getRelationshipUriListInAai(DelegateExecution execution, AAIResourceUri uri,
             Object info, boolean exceptionOnErr) {
         AAIResourcesClient client = new AAIResourcesClient();
         AAIResultWrapper wrapper = client.get(uri);
         Optional<Relationships> relationships = wrapper.getRelationships();
         if (relationships.isPresent()) {
-            if (info instanceof GraphInventoryObjectName) {
-                return relationships.get().getRelatedUris((GraphInventoryObjectName) info);
-            }
-            return (List<AAIResourceUri>) InvokerHelper.invokeMethod(relationships.get(), "getRelatedUris",
-                    new Object[] {info});
+            return relationships.get().getRelatedUris((GraphInventoryObjectName) info);
         } else {
             if (exceptionOnErr) {
                 String msg = "ERROR: getRelationshipUriListInAai: No relationship found";
