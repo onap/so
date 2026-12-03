@@ -31,7 +31,6 @@ import org.camunda.bpm.engine.delegate.JavaDelegate;
 import org.onap.so.bpmn.common.scripts.AbstractServiceTaskProcessor;
 import org.onap.so.bpmn.common.scripts.ExceptionUtil;
 import org.onap.so.bpmn.common.scripts.MsoUtils;
-import org.onap.so.bpmn.common.scripts.SDNCAdapterUtils;
 import org.onap.so.bpmn.core.RollbackData;
 import org.onap.so.bpmn.core.UrnPropertiesReader;
 import org.onap.so.bpmn.core.WorkflowException;
@@ -47,7 +46,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import org.codehaus.groovy.runtime.InvokerHelper;
 
 public class CreateVfModuleInfra extends AbstractServiceTaskProcessor {
     private static final Logger logger = LoggerFactory.getLogger(CreateVfModuleInfra.class);
@@ -192,7 +190,8 @@ public class CreateVfModuleInfra extends AbstractServiceTaskProcessor {
     };
 
     /**
-     * Validates a workflow response.
+     * Retains the legacy response-variable entry point. The SDNC validator expects a response payload, a workflow
+     * exception, and a success flag.
      *
      * @param execution the execution
      * @param responseVar the execution variable in which the response is stored
@@ -201,10 +200,8 @@ public class CreateVfModuleInfra extends AbstractServiceTaskProcessor {
      */
     public void validateWorkflowResponse(DelegateExecution execution, String responseVar, String responseCodeVar,
             String errorResponseVar) {
-        SDNCAdapterUtils sdncAdapterUtils = new SDNCAdapterUtils();
-        // Retain the legacy dynamic signature for callers outside this BPMN.
-        InvokerHelper.invokeMethod(sdncAdapterUtils, "validateSDNCResponse",
-                new Object[] {execution, responseVar, responseCodeVar, errorResponseVar});
+        throw new UnsupportedOperationException(
+                "SDNCAdapterUtils.validateSDNCResponse does not accept response-variable names");
     }
 
     /**

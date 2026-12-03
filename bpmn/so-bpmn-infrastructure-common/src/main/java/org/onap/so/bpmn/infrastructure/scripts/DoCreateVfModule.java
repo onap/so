@@ -25,31 +25,27 @@
 package org.onap.so.bpmn.infrastructure.scripts;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import groovy.lang.MissingMethodException;
-import groovy.lang.MissingPropertyException;
-import groovy.xml.XmlSlurper;
-import groovy.xml.XmlUtil;
-import groovy.xml.slurpersupport.GPathResult;
+import com.google.common.util.concurrent.Uninterruptibles;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import java.io.StringReader;
+import java.lang.reflect.Array;
+import java.lang.reflect.Constructor;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import org.camunda.bpm.engine.delegate.BpmnError;
 import org.camunda.bpm.engine.delegate.DelegateExecution;
 import org.camunda.bpm.engine.delegate.JavaDelegate;
-import org.codehaus.groovy.runtime.DefaultGroovyStaticMethods;
-import org.codehaus.groovy.runtime.InvokerHelper;
-import org.codehaus.groovy.runtime.typehandling.DefaultTypeTransformation;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.onap.aai.domain.yang.GenericVnf;
@@ -105,8 +101,7 @@ public class DoCreateVfModule extends VfModuleBase {
     private SDNCAdapterUtils sdncAdapterUtils = new SDNCAdapterUtils();
     private OofInfraUtils oofInfraUtils = new OofInfraUtils();
     private CatalogDbUtils catalogDbUtils = new CatalogDbUtilsFactory().create();
-    private DecomposeJsonUtil decomposeJsonUtils =
-            (DecomposeJsonUtil) InvokerHelper.invokeConstructorOf(DecomposeJsonUtil.class, new Object[0]);
+    private DecomposeJsonUtil decomposeJsonUtils = createLegacyDecomposeJsonUtil();
 
     /**
      * Validates the request message and sets up the workflow.
@@ -454,10 +449,8 @@ public class DoCreateVfModule extends VfModuleBase {
                 rollbackData.put("VFMODULE", "source", source);
                 logger.debug("source: " + source);
 
-                // This XML route invoked the no-argument legacy constructor. Keep its failure behavior.
-                NetworkUtils networkUtils =
-                        (NetworkUtils) InvokerHelper.invokeConstructorOf(NetworkUtils.class, new Object[0]);
-                boolean backoutOnFailure = truthy(networkUtils.isRollbackEnabled(execution, request));
+                NetworkUtils networkUtils = new NetworkUtils(null);
+                boolean backoutOnFailure = networkUtils.isRollbackEnabled(execution, request);
                 execution.setVariable("DCVFM_backoutOnFailure", backoutOnFailure);
                 logger.debug("backoutOnFailure: " + backoutOnFailure);
 
@@ -603,7 +596,8 @@ public class DoCreateVfModule extends VfModuleBase {
     }
 
     /**
-     * Validates a workflow response.
+     * Retains the legacy response-variable entry point. The SDNC validator expects a response payload, a workflow
+     * exception, and a success flag.
      *
      * @param execution the execution
      * @param responseVar the execution variable in which the response is stored
@@ -612,8 +606,8 @@ public class DoCreateVfModule extends VfModuleBase {
      */
     public void validateWorkflowResponse(DelegateExecution execution, String responseVar, String responseCodeVar,
             String errorResponseVar) {
-        throw new MissingMethodException("validateSDNCResponse", SDNCAdapterUtils.class,
-                new Object[] {execution, responseVar, responseCodeVar, errorResponseVar});
+        throw new UnsupportedOperationException(
+                "SDNCAdapterUtils.validateSDNCResponse does not accept response-variable names");
     }
 
     /**
@@ -728,31 +722,7 @@ public class DoCreateVfModule extends VfModuleBase {
 
                     logger.debug("Parsing the VNF data to find base module info");
                     if (responseData != null) {
-                        String vfModulesText = (String) utils.getNodeXml(responseData, "vf-modules");
-                        Iterator<?> vfModules = new XmlSlurper().parseText(vfModulesText).depthFirst();
-                        boolean foundModules = false;
-                        while (vfModules.hasNext()) {
-                            GPathResult node = (GPathResult) vfModules.next();
-                            if (!"vf-module".equals(node.name())) {
-                                continue;
-                            }
-                            foundModules = true;
-                            String vfModuleXml = XmlUtil.serialize(node);
-                            String isBaseVfModule = (String) utils.getNodeText(vfModuleXml, "is-base-vf-module");
-
-                            if ("true".equals(isBaseVfModule)) {
-                                String baseModuleId = (String) utils.getNodeText(vfModuleXml, "vf-module-id");
-                                execution.setVariable("DCVFM_baseVfModuleId", baseModuleId);
-                                logger.debug("Received baseVfModuleId: " + baseModuleId);
-                                String baseModuleHeatStackId = (String) utils.getNodeText(vfModuleXml, "heat-stack-id");
-                                execution.setVariable("DCVFM_baseVfModuleHeatStackId", baseModuleHeatStackId);
-                                logger.debug("Received baseVfModuleHeatStackId: " + baseModuleHeatStackId);
-                            }
-                        }
-                        if (!foundModules) {
-                            // Groovy attempted to serialize the first element of the empty selection.
-                            throw new IllegalArgumentException("No VF modules in AAI inventory response");
-                        }
+                        storeBaseModuleInfo(execution, responseData);
                     }
                 }
             } catch (Exception ex) {
@@ -768,6 +738,36 @@ public class DoCreateVfModule extends VfModuleBase {
             exceptionUtil.buildAndThrowWorkflowException(execution, 1002,
                     "Error in queryAAIVfModule(): " + e.getMessage());
         }
+    }
+
+    private void storeBaseModuleInfo(DelegateExecution execution, String vnfXml) {
+        String modulesXml = utils.getNodeXml(vnfXml, "vf-modules");
+        if (modulesXml.isEmpty()) {
+            throw new IllegalArgumentException("Premature end of file.");
+        }
+        List<Element> modules = utils.getElements(modulesXml, "vf-module");
+        if (modules.isEmpty()) {
+            throw new IllegalArgumentException("No VF modules in AAI inventory response");
+        }
+        for (Element module : modules) {
+            if ("true".equals(inventoryText(module, "is-base-vf-module"))) {
+                String moduleId = inventoryText(module, "vf-module-id");
+                execution.setVariable("DCVFM_baseVfModuleId", moduleId);
+                logger.debug("Received baseVfModuleId: {}", moduleId);
+                String stackId = inventoryText(module, "heat-stack-id");
+                execution.setVariable("DCVFM_baseVfModuleHeatStackId", stackId);
+                logger.debug("Received baseVfModuleHeatStackId: {}", stackId);
+            }
+        }
+    }
+
+    private static String inventoryText(Element module, String name) {
+        Node node = module.getElementsByTagNameNS("*", name).item(0);
+        if (node == null) {
+            return null;
+        }
+        String text = node.getTextContent();
+        return text.trim().isEmpty() ? "" : text;
     }
 
     /**
@@ -941,7 +941,7 @@ public class DoCreateVfModule extends VfModuleBase {
                 }
             }
 
-            DefaultGroovyStaticMethods.sleep(this, 5000);
+            Uninterruptibles.sleepUninterruptibly(5, TimeUnit.SECONDS);
 
             String SDNCGetRequest =
                     ("<sdncadapterworkflow:SDNCAdapterWorkflowRequest xmlns:ns5=\"http://org.onap/so/request/types/v1\"\n"
@@ -1706,8 +1706,7 @@ public class DoCreateVfModule extends VfModuleBase {
         Map<?, ?> parameters = (Map<?, ?>) execution.getVariable("DCVFM_vnfParamsMap");
         for (Object name : parameters.keySet()) {
             if (((String) name).endsWith("_network")) {
-                // The old SDNC template resolved an undefined Groovy property named param.
-                throw new MissingPropertyException("param", getClass());
+                throw new IllegalStateException("No such property: param for class: " + getClass().getName());
             }
         }
         return "";
@@ -2112,7 +2111,36 @@ public class DoCreateVfModule extends VfModuleBase {
     }
 
     private static boolean truthy(Object value) {
-        return DefaultTypeTransformation.castToBoolean(value);
+        if (value instanceof Boolean) {
+            return (Boolean) value;
+        }
+        if (value instanceof CharSequence) {
+            return ((CharSequence) value).length() != 0;
+        }
+        if (value instanceof Number) {
+            return ((Number) value).doubleValue() != 0;
+        }
+        if (value instanceof Character) {
+            return (Character) value != 0;
+        }
+        if (value instanceof Collection<?>) {
+            return !((Collection<?>) value).isEmpty();
+        }
+        if (value instanceof Map<?, ?>) {
+            return !((Map<?, ?>) value).isEmpty();
+        }
+        return value != null && (!value.getClass().isArray() || Array.getLength(value) != 0);
+    }
+
+    private static DecomposeJsonUtil createLegacyDecomposeJsonUtil() {
+        // The compatibility accessor historically exposed an instance despite the utility's private constructor.
+        try {
+            Constructor<DecomposeJsonUtil> constructor = DecomposeJsonUtil.class.getDeclaredConstructor();
+            constructor.setAccessible(true);
+            return constructor.newInstance();
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Unable to initialize the decomposition utility", e);
+        }
     }
 
     public String getPrefix() {
