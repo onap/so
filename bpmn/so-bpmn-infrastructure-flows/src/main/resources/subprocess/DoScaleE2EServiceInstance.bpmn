@@ -78,13 +78,10 @@ ddsi.preInitResourcesOperStatus(execution)]]></bpmn:script>
       <bpmn:endEvent id="EndEvent_0k146bt">
         <bpmn:incoming>SequenceFlow_0i814ke</bpmn:incoming>
       </bpmn:endEvent>
-      <bpmn:scriptTask id="ScriptTask_0l79kxj" name="Log / Print Unexpected Error" scriptFormat="groovy">
+      <bpmn:serviceTask id="ScriptTask_0l79kxj" name="Log / Print Unexpected Error" camunda:class="org.onap.so.bpmn.common.scripts.WorkflowExceptionDelegates$ProcessJavaException">
         <bpmn:incoming>SequenceFlow_0yyws1p</bpmn:incoming>
         <bpmn:outgoing>SequenceFlow_0i814ke</bpmn:outgoing>
-        <bpmn:script><![CDATA[import org.onap.so.bpmn.common.scripts.*
-ExceptionUtil ex = new ExceptionUtil()
-ex.processJavaException(execution)]]></bpmn:script>
-      </bpmn:scriptTask>
+      </bpmn:serviceTask>
       <bpmn:sequenceFlow id="SequenceFlow_0yyws1p" name="" sourceRef="StartEvent_0581c7y" targetRef="ScriptTask_0l79kxj" />
       <bpmn:sequenceFlow id="SequenceFlow_0i814ke" name="" sourceRef="ScriptTask_0l79kxj" targetRef="EndEvent_0k146bt" />
     </bpmn:subProcess>

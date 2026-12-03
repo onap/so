@@ -68,13 +68,10 @@ execution.setVariable("CreateVcpeResCustServiceSuccessIndicator", true)</bpmn2:s
         <bpmn2:incoming>SequenceFlow_5</bpmn2:incoming>
       </bpmn2:endEvent>
       <bpmn2:sequenceFlow id="SequenceFlow_2" name="" sourceRef="StartEvent_1" targetRef="ScriptTask_1" />
-      <bpmn2:scriptTask id="ScriptTask_1" name="Log / Print Unexpected Error" scriptFormat="groovy">
+      <bpmn2:serviceTask id="ScriptTask_1" name="Log / Print Unexpected Error" camunda:class="org.onap.so.bpmn.common.scripts.WorkflowExceptionDelegates$ProcessJavaException">
         <bpmn2:incoming>SequenceFlow_2</bpmn2:incoming>
         <bpmn2:outgoing>SequenceFlow_5</bpmn2:outgoing>
-        <bpmn2:script>import org.onap.so.bpmn.common.scripts.*
-ExceptionUtil ex = new ExceptionUtil()
-ex.processJavaException(execution)</bpmn2:script>
-      </bpmn2:scriptTask>
+      </bpmn2:serviceTask>
       <bpmn2:sequenceFlow id="SequenceFlow_5" name="" sourceRef="ScriptTask_1" targetRef="EndEvent_1" />
     </bpmn2:subProcess>
     <bpmn2:intermediateCatchEvent id="IntermediateCatchEvent_4" name="FinishProcess">

@@ -93,13 +93,10 @@ ddsi.deleteServiceInstance(execution)]]></bpmn2:script>
       <bpmn2:endEvent id="EndEvent_03iywf6">
         <bpmn2:incoming>SequenceFlow_0hevfee</bpmn2:incoming>
       </bpmn2:endEvent>
-      <bpmn2:scriptTask id="ScriptTask_1va95un" name="Log / Print Unexpected Error" scriptFormat="groovy">
+      <bpmn2:serviceTask id="ScriptTask_1va95un" name="Log / Print Unexpected Error" camunda:class="org.onap.so.bpmn.common.scripts.WorkflowExceptionDelegates$ProcessJavaException">
         <bpmn2:incoming>SequenceFlow_0u33vy6</bpmn2:incoming>
         <bpmn2:outgoing>SequenceFlow_0hevfee</bpmn2:outgoing>
-        <bpmn2:script><![CDATA[import org.onap.so.bpmn.common.scripts.*
-ExceptionUtil ex = new ExceptionUtil()
-ex.processJavaException(execution)]]></bpmn2:script>
-      </bpmn2:scriptTask>
+      </bpmn2:serviceTask>
       <bpmn2:sequenceFlow id="SequenceFlow_0u33vy6" name="" sourceRef="StartEvent_1antv0y" targetRef="ScriptTask_1va95un" />
       <bpmn2:sequenceFlow id="SequenceFlow_0hevfee" name="" sourceRef="ScriptTask_1va95un" targetRef="EndEvent_03iywf6" />
     </bpmn2:subProcess>

@@ -29,13 +29,10 @@
       <bpmn:endEvent id="Event_1q3xxjf">
         <bpmn:incoming>Flow_04gv65b</bpmn:incoming>
       </bpmn:endEvent>
-      <bpmn:scriptTask id="Activity_0k6o70p" name="Handle Unexpected Error" scriptFormat="groovy">
+      <bpmn:serviceTask id="Activity_0k6o70p" name="Handle Unexpected Error" camunda:class="org.onap.so.bpmn.common.scripts.WorkflowExceptionDelegates$ProcessJavaException">
         <bpmn:incoming>Flow_1if0x9d</bpmn:incoming>
         <bpmn:outgoing>Flow_04gv65b</bpmn:outgoing>
-        <bpmn:script>import org.onap.so.bpmn.common.scripts.*
-ExceptionUtil ex = new ExceptionUtil()
-ex.processJavaException(execution)</bpmn:script>
-      </bpmn:scriptTask>
+      </bpmn:serviceTask>
       <bpmn:sequenceFlow id="Flow_1if0x9d" sourceRef="Event_06b1eun" targetRef="Activity_0k6o70p" />
       <bpmn:sequenceFlow id="Flow_04gv65b" sourceRef="Activity_0k6o70p" targetRef="Event_1q3xxjf" />
     </bpmn:subProcess>

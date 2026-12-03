@@ -99,13 +99,10 @@ csi.sendSyncError(execution)]]></bpmn:script>
       </bpmn:callActivity>
     </bpmn:subProcess>
     <bpmn:subProcess id="SubProcess_10vzjzh" name="Sub-process for UnexpectedErrors" triggeredByEvent="true">
-      <bpmn:scriptTask id="ScriptTask_1jgr212" name="Handle Unexpected Error" scriptFormat="groovy">
+      <bpmn:serviceTask id="ScriptTask_1jgr212" name="Handle Unexpected Error" camunda:class="org.onap.so.bpmn.common.scripts.WorkflowExceptionDelegates$ProcessJavaException">
         <bpmn:incoming>SequenceFlow_0gna7ys</bpmn:incoming>
         <bpmn:outgoing>SequenceFlow_0re5dm7</bpmn:outgoing>
-        <bpmn:script><![CDATA[import org.onap.so.bpmn.common.scripts.*
-ExceptionUtil ex = new ExceptionUtil()
-ex.processJavaException(execution)]]></bpmn:script>
-      </bpmn:scriptTask>
+      </bpmn:serviceTask>
       <bpmn:startEvent id="StartEvent_1awfo4s">
         <bpmn:outgoing>SequenceFlow_0gna7ys</bpmn:outgoing>
         <bpmn:errorEventDefinition />

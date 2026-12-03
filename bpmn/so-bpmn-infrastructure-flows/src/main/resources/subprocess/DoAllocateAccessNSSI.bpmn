@@ -441,13 +441,10 @@ nss.updateAaiWithRANInstances(execution)</bpmn:script>
       <bpmn:endEvent id="Event_1p00v8c">
         <bpmn:incoming>Flow_0c9dr7z</bpmn:incoming>
       </bpmn:endEvent>
-      <bpmn:scriptTask id="Activity_084fqbd" name="Handle Unexpected Error" scriptFormat="groovy">
+      <bpmn:serviceTask id="Activity_084fqbd" name="Handle Unexpected Error" camunda:class="org.onap.so.bpmn.common.scripts.WorkflowExceptionDelegates$ProcessJavaException">
         <bpmn:incoming>Flow_0umohws</bpmn:incoming>
         <bpmn:outgoing>Flow_0c9dr7z</bpmn:outgoing>
-        <bpmn:script>import org.onap.so.bpmn.common.scripts.*
-ExceptionUtil ex = new ExceptionUtil()
-ex.processJavaException(execution)</bpmn:script>
-      </bpmn:scriptTask>
+      </bpmn:serviceTask>
       <bpmn:sequenceFlow id="Flow_0c9dr7z" sourceRef="Activity_084fqbd" targetRef="Event_1p00v8c" />
       <bpmn:scriptTask id="Activity_1adxijg" name="Prepare Resource Operation Status Update" scriptFormat="groovy">
         <bpmn:incoming>Flow_18rrdsq</bpmn:incoming>
