@@ -22,6 +22,9 @@ package org.onap.so.bpmn.common.scripts;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -33,9 +36,11 @@ import java.util.Map;
 import java.util.Set;
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
+import org.camunda.bpm.engine.delegate.BpmnError;
 import org.camunda.bpm.engine.delegate.DelegateExecution;
 import org.junit.Before;
 import org.junit.Test;
+import org.onap.so.bpmn.core.WorkflowException;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
@@ -52,6 +57,7 @@ public class SdncRequestPayloadContractTest {
     @Before
     public void configureIndependentHeaderAndPayloadInputs() {
         variables.put("prefix", "T_");
+        variables.put("testProcessKey", "SDNCAdapter");
         variables.put("T_Request", request("", "feature &amp; &lt;\u96ea&gt;"));
         variables.put("feature-input", request("", "named-feature"));
         variables.put("testReqId", "wire & <\u96ea>");
@@ -70,6 +76,10 @@ public class SdncRequestPayloadContractTest {
         variables.put("T_vpnRegion", "region & <\u96ea>");
         variables.put("T_vniId", "vni & <\u96ea>");
         when(execution.getVariable(anyString())).thenAnswer(call -> variables.get(call.getArgument(0)));
+        doAnswer(call -> {
+            variables.put(call.getArgument(0), call.getArgument(1));
+            return null;
+        }).when(execution).setVariable(anyString(), any());
     }
 
     @Test
@@ -170,6 +180,28 @@ public class SdncRequestPayloadContractTest {
         assertEquals("activateTrinityBonding", plain(layer("AcTiVaTe"), "request-action"));
         assertEquals("ENABLE", plain(layer("AcTiVaTe"), "interface-status"));
         assertEquals("deleteTrinityBonding", plain(layer("DeLeTe"), "request-action"));
+    }
+
+    @Test
+    public void l3BondingAdapterFailurePersistsLegacyRollbackAndErrorCode() {
+        BpmnError failure =
+                assertThrows(BpmnError.class, () -> script.validateL3BondingSDNCResp(execution, "", null, false));
+        assertEquals("400", failure.getErrorCode());
+        assertEquals(400, ((WorkflowException) variables.get("WorkflowException")).getErrorCode());
+        assertEquals(400, variables.get("T_ResponseCode"));
+        assertEquals(Boolean.FALSE, variables.get("T_sdncResponseSuccess"));
+        assertEquals(Boolean.TRUE, variables.get("L3HLAB_rollback"));
+    }
+
+    @Test
+    public void l3BondingSuccessPersistsInventoryStatusAndResult() {
+        script.validateL3BondingSDNCResp(execution,
+                "<response><RequestData><response-code>201</response-code><aai-status>ready</aai-status>"
+                        + "<result>test-result</result></RequestData></response>",
+                null, true);
+        assertEquals(Boolean.TRUE, variables.get("T_sdncResponseSuccess"));
+        assertEquals("ready", variables.get("T_AaiStatus"));
+        assertEquals("test-result", variables.get("T_SdncResult"));
     }
 
     private void layerCommon(Document document, String action, String requestAction, String status) {

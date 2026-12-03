@@ -116,7 +116,7 @@ class DoDeleteVfModuleVolumeV2Test extends MsoGroovyTest{
         Mockito.verify(mockExecution).setVariable("DDVMV_aicCloudRegion", "RDM2WAGPLCP")
     }
 
-    @Test(expected = GroovyRuntimeException.class)
+    @Test
     public void testCallRESTQueryAAICloudRegionAAiEndpointNull() {
         ExecutionEntity mockExecution = setupMock()
         when(mockExecution.getVariable("prefix")).thenReturn(Prefix)
@@ -125,16 +125,10 @@ class DoDeleteVfModuleVolumeV2Test extends MsoGroovyTest{
         when(mockEnvironment.getProperty("aai.endpoint")).thenReturn(null)
 
         mockSuccessfulCloudData()
-        try {
-            DoDeleteVfModuleVolumeV2 obj = new DoDeleteVfModuleVolumeV2()
-            obj.callRESTQueryAAICloudRegion(mockExecution, "true")
-
-        } catch (Exception ex) {
-            println " Test End - Handle catch-throw Exception! "
-            Mockito.verify(mockExecution).getVariable(eq("lcpCloudRegionId"))
-            Assert.assertEquals(GroovyRuntimeException.class, ex.class)
-            throw ex
-        }
+        DoDeleteVfModuleVolumeV2 processor = new DoDeleteVfModuleVolumeV2()
+        Assert.assertThrows(RuntimeException.class, { -> processor.callRESTQueryAAICloudRegion(mockExecution, "true") })
+        Mockito.verify(mockExecution).getVariable("lcpCloudRegionId")
+        Mockito.verify(mockExecution, never()).setVariable(eq("DDVMV_aicCloudRegion"), any())
     }
 
     @Test
