@@ -22,10 +22,14 @@ package org.onap.so.bpmn.common.scripts;
 import static org.junit.Assert.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
+import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 import org.camunda.bpm.engine.delegate.BpmnError;
 import org.camunda.bpm.engine.delegate.DelegateExecution;
+import org.camunda.bpm.model.bpmn.Bpmn;
+import org.camunda.bpm.model.bpmn.BpmnModelInstance;
+import org.camunda.bpm.model.bpmn.instance.ScriptTask;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -67,6 +71,15 @@ public class SdncRestV2InputContractTest {
     public void restoreProperties() {
         if (properties != null) {
             properties.close();
+        }
+    }
+
+    @Test
+    public void deployedDefinitionCanRunWithoutGroovyScriptTasks() throws Exception {
+        try (InputStream definition = getClass().getResourceAsStream("/subprocess/SDNCAdapterRestV2.bpmn")) {
+            assertNotNull(definition);
+            BpmnModelInstance model = Bpmn.readModelFromStream(definition);
+            assertTrue("SDNC REST v2 still has script tasks", model.getModelElementsByType(ScriptTask.class).isEmpty());
         }
     }
 
