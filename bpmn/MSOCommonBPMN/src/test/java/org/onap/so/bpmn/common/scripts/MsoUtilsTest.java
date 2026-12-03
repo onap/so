@@ -22,13 +22,14 @@
 
 package org.onap.so.bpmn.common.scripts;
 
-import groovy.util.slurpersupport.NodeChild;
+import org.w3c.dom.Element;
 import org.junit.Before;
 import org.junit.Ignore;
 import org.junit.Test;
 import java.util.List;
 import org.onap.so.bpmn.mock.FileUtil;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertEquals;
 
 // JUnit 4
@@ -255,7 +256,7 @@ public class MsoUtilsTest {
     }
 
     @Test
-    public void testUnescapeNodeContents() throws Exception {
+    public void testUnescapeNodeContents() {
         String output = "<a><b>AT&amp;T</b></a>";
         String noChangeInput = "<a><b>AT&amp;T</b></a>";
         String decodeWithNamespacesNodeInput =
@@ -265,10 +266,10 @@ public class MsoUtilsTest {
         String decodeWithoutNamespacesInput = "<a type=\"string\">&lt;b&gt;AT&amp;amp;T&lt;/b&gt;</a>";
         String decodeWithoutNamespacesOutput = "<a type=\"string\"><b>AT&amp;T</b></a>";
         String normalString = "<a>AT&amp;T</a>";
-        NodeChild noChangeInputNode = legacyNode(noChangeInput);
-        NodeChild decodeWithNamespacesInputNode = legacyNode(decodeWithNamespacesNodeInput);
-        NodeChild decodeWithoutNamespacesInputNode = legacyNode(decodeWithoutNamespacesInput);
-        NodeChild normalStringNode = legacyNode(normalString);
+        Element noChangeInputNode = fragmentNode(noChangeInput);
+        Element decodeWithNamespacesInputNode = fragmentNode(decodeWithNamespacesNodeInput);
+        Element decodeWithoutNamespacesInputNode = fragmentNode(decodeWithoutNamespacesInput);
+        Element normalStringNode = fragmentNode(normalString);
 
         assertEquals("no change", output, utils.unescapeNodeContents(noChangeInputNode, noChangeInput));
         assertEquals("single unescape", decodeWithNamespacesOutput,
@@ -276,6 +277,28 @@ public class MsoUtilsTest {
         assertEquals("single unescape", decodeWithoutNamespacesOutput,
                 utils.unescapeNodeContents(decodeWithoutNamespacesInputNode, decodeWithoutNamespacesInput));
         assertEquals("unescape normal string", "AT&T", utils.unescapeNodeContents(normalStringNode, "AT&amp;T"));
+    }
+
+    @Test
+    public void testNodeMatchingKeepsLexicalQualifiedNames() {
+        String xml = "<root xmlns:p='urn:explicit'><x xmlns='urn:default'/><p:x/><x>value</x></root>";
+        Element root = MsoUtils.parse(xml);
+        assertEquals(2, utils.getIdenticalChildren(root, "x").size());
+        assertEquals("urn:default", utils.getChildNode(root, "x").getNamespaceURI());
+        assertEquals("urn:explicit", utils.getChildNode(root, "p:x").getNamespaceURI());
+        assertNull(utils.getChildNode(root, "missing"));
+        assertEquals(1, utils.getMultNodeObjects(xml, "x").size());
+        assertEquals(1, utils.getMultNodeObjects(xml, "p:x").size());
+        assertEquals("<x>value</x>", utils.nodeToString(utils.getMultNodeObjects(xml, "x").get(0)));
+    }
+
+    @Test
+    public void testCleanNodePreservesMixedXmlAndLeavesNonemptyAttributes() {
+        String xml = "<root><empty/><x empty='' keep=' x '><nested/>text</x></root>";
+        assertEquals("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" + "<root>\n   <x keep=\" x \">text</x>\n</root>\n",
+                utils.cleanNode(xml));
+        assertEquals("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" + "<root>\n a   <x/>\n b </root>\n",
+                utils.formatXML("<root> a <x/> b </root>"));
     }
 
     @Test
@@ -291,15 +314,8 @@ public class MsoUtilsTest {
         return FileUtil.readResourceFile(fileName);
     }
 
-    private static NodeChild legacyNode(String xml) throws Exception {
-        var elements = new groovy.util.XmlSlurper().parseText(xml).depthFirst();
-        while (elements.hasNext()) {
-            Object value = elements.next();
-            if (value instanceof NodeChild && "a".equals(((NodeChild) value).name())) {
-                return (NodeChild) value;
-            }
-        }
-        throw new IllegalArgumentException("Expected node a");
+    private Element fragmentNode(String xml) {
+        return utils.getElements(xml, "a").get(0);
     }
 
     @Test

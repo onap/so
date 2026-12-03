@@ -20,14 +20,18 @@
 
 package org.onap.so.bpmn.common.scripts;
 
-import groovy.util.Node;
-import groovy.util.XmlParser;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import org.w3c.dom.Element;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.junit.MockitoJUnitRunner;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(MockitoJUnitRunner.class)
@@ -43,13 +47,9 @@ public class VfModuleTest {
                     + "            <vf-module-name>nonBaseModule</vf-module-name>\n"
                     + "            <is-base-vf-module>false</is-base-vf-module>\n" + "        </vf-module>\n" + "    ";
 
-    private Node parseXml(String xml) throws Exception {
-        return new XmlParser().parseText(xml);
-    }
-
     @Test
-    public void testConstructor_baseModule() throws Exception {
-        Node node = parseXml(VF_MODULE_XML);
+    public void testConstructor_baseModule() {
+        Element node = MsoUtils.parse(VF_MODULE_XML);
         VfModule vfModule = new VfModule(node, true);
         assertNotNull(vfModule);
         assertTrue(vfModule.isBaseVfModule());
@@ -57,8 +57,8 @@ public class VfModuleTest {
     }
 
     @Test
-    public void testConstructor_nonBaseModule() throws Exception {
-        Node node = parseXml(VF_MODULE_NOT_BASE_XML);
+    public void testConstructor_nonBaseModule() {
+        Element node = MsoUtils.parse(VF_MODULE_NOT_BASE_XML);
         VfModule vfModule = new VfModule(node, false);
         assertNotNull(vfModule);
         assertFalse(vfModule.isBaseVfModule());
@@ -66,43 +66,68 @@ public class VfModuleTest {
     }
 
     @Test
-    public void testGetNode() throws Exception {
-        Node node = parseXml(VF_MODULE_XML);
+    public void testGetNode() {
+        Element node = MsoUtils.parse(VF_MODULE_XML);
         VfModule vfModule = new VfModule(node, true);
-        assertEquals(node, vfModule.getNode());
+        assertSame(node, vfModule.getNode());
     }
 
     @Test
-    public void testGetElementText_existingChild() throws Exception {
-        Node node = parseXml(VF_MODULE_XML);
+    public void testGetElementText_existingChild() {
+        Element node = MsoUtils.parse(VF_MODULE_XML);
         VfModule vfModule = new VfModule(node, true);
         assertEquals("abc123", vfModule.getElementText("vf-module-id"));
     }
 
     @Test
-    public void testGetElementText_existingChildName() throws Exception {
-        Node node = parseXml(VF_MODULE_XML);
+    public void testGetElementText_existingChildName() {
+        Element node = MsoUtils.parse(VF_MODULE_XML);
         VfModule vfModule = new VfModule(node, true);
         assertEquals("testModule", vfModule.getElementText("vf-module-name"));
     }
 
     @Test
-    public void testGetElementText_nonExistingChild() throws Exception {
-        Node node = parseXml(VF_MODULE_XML);
+    public void testGetElementText_nonExistingChild() {
+        Element node = MsoUtils.parse(VF_MODULE_XML);
         VfModule vfModule = new VfModule(node, true);
         assertEquals("", vfModule.getElementText("non-existing-element"));
     }
 
     @Test
-    public void testIsOnlyVfModule_true() throws Exception {
-        Node node = parseXml(VF_MODULE_XML);
+    public void javaSerializationPreservesCurrentModuleXmlAndClassification() throws Exception {
+        Element node = MsoUtils.parse(VF_MODULE_XML.replace("<vf-module>", "<vf-module xmlns:p='urn:aai'>"));
+        VfModule vfModule = new VfModule(node, true);
+        node.setAttribute("instance", "updated");
+        Element metadata = node.getOwnerDocument().createElementNS("urn:aai", "p:metadata");
+        metadata.setTextContent("a & b");
+        node.appendChild(metadata);
+
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try (ObjectOutputStream stream = new ObjectOutputStream(bytes)) {
+            stream.writeObject(vfModule);
+        }
+
+        try (ObjectInputStream stream = new ObjectInputStream(new ByteArrayInputStream(bytes.toByteArray()))) {
+            VfModule restored = (VfModule) stream.readObject();
+            assertEquals("abc123", restored.getElementText("vf-module-id"));
+            assertEquals("updated", restored.getNode().getAttribute("instance"));
+            assertEquals("a & b", restored.getElementText("p:metadata"));
+            assertEquals("", restored.getElementText("metadata"));
+            assertTrue(restored.isBaseVfModule());
+            assertTrue(restored.isOnlyVfModule());
+        }
+    }
+
+    @Test
+    public void testIsOnlyVfModule_true() {
+        Element node = MsoUtils.parse(VF_MODULE_XML);
         VfModule vfModule = new VfModule(node, true);
         assertTrue(vfModule.isOnlyVfModule());
     }
 
     @Test
-    public void testIsOnlyVfModule_false() throws Exception {
-        Node node = parseXml(VF_MODULE_XML);
+    public void testIsOnlyVfModule_false() {
+        Element node = MsoUtils.parse(VF_MODULE_XML);
         VfModule vfModule = new VfModule(node, false);
         assertFalse(vfModule.isOnlyVfModule());
     }

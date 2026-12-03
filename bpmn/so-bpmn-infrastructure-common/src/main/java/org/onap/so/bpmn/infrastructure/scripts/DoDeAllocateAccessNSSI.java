@@ -45,8 +45,6 @@ import java.util.UUID;
 import org.camunda.bpm.engine.delegate.BpmnError;
 import org.camunda.bpm.engine.delegate.DelegateExecution;
 import org.camunda.bpm.engine.delegate.JavaDelegate;
-import org.codehaus.groovy.runtime.InvokerHelper;
-import org.codehaus.groovy.runtime.typehandling.DefaultTypeTransformation;
 import org.onap.aai.domain.yang.*;
 import org.onap.aaiclient.client.aai.AAIResourcesClient;
 import org.onap.aaiclient.client.aai.entities.AAIResultWrapper;
@@ -57,6 +55,7 @@ import org.onap.logging.filter.base.ONAPComponents;
 import org.onap.so.beans.nsmf.DeAllocateNssi;
 import org.onap.so.beans.nsmf.ServiceInfo;
 import org.onap.so.beans.nsmf.oof.SubnetType;
+import org.onap.so.bpmn.common.scripts.WorkflowVariables;
 import org.onap.so.bpmn.common.scripts.AbstractServiceTaskProcessor;
 import org.onap.so.bpmn.common.scripts.ExceptionUtil;
 import org.onap.so.bpmn.common.scripts.NssmfAdapterUtils;
@@ -294,7 +293,7 @@ public class DoDeAllocateAccessNSSI extends AbstractServiceTaskProcessor {
             return false;
         } else {
             Map<String, Object> response = readOofResponse(httpResponse.getEntity());
-            boolean terminateResponse = DefaultTypeTransformation.castToBoolean(response.get("terminateResponse"));
+            boolean terminateResponse = WorkflowVariables.isTruthy(response.get("terminateResponse"));
             if (!terminateResponse) {
                 logger.debug("Terminate response is false because " + response.get("reason"));
             }
@@ -543,8 +542,9 @@ public class DoDeAllocateAccessNSSI extends AbstractServiceTaskProcessor {
     private String getInstanceIdByWorkloadContext(Map<String, ServiceInstance> instances, String workloadContext) {
         String instanceId = instances.get(workloadContext).getServiceInstanceId();
         if (instanceId == null) {
-            throw (BpmnError) InvokerHelper.invokeConstructorOf(BpmnError.class,
-                    new Object[] {2500, ("%s NSSI ID is not found.").formatted(workloadContext)});
+            // The original numeric error code could not construct a BPMN error.
+            throw new IllegalArgumentException(
+                    "Could not find matching constructor for: org.camunda.bpm.engine.delegate.BpmnError(Integer, String)");
         }
         return instanceId;
     }
