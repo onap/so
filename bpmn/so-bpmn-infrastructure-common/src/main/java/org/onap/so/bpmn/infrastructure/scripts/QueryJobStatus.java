@@ -45,13 +45,35 @@ public class QueryJobStatus extends AbstractServiceTaskProcessor {
                     .with(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
     private static final long DEFAULT_TIMEOUT_MILLIS = TimeUnit.MINUTES.toMillis(10);
 
+    private ExceptionUtil exceptionUtil = new ExceptionUtil();
+    // Keep the bean property exposed to existing Groovy definitions.
+    private JsonUtils jsonUtil = new JsonUtils();
+
+    public ExceptionUtil getExceptionUtil() {
+        return exceptionUtil;
+    }
+
+    public void setExceptionUtil(ExceptionUtil exceptionUtil) {
+        this.exceptionUtil = exceptionUtil;
+    }
+
+    public JsonUtils getJsonUtil() {
+        return jsonUtil;
+    }
+
+    public void setJsonUtil(JsonUtils jsonUtil) {
+        this.jsonUtil = jsonUtil;
+    }
+
     public void preProcessRequest(DelegateExecution execution) {
         try {
             logger.debug("QueryJobStatus request ID: {}", execution.getVariable("msoRequestId"));
             String responseId = Objects.toString(execution.getVariable("responseId"));
             String jobId = Objects.toString(execution.getVariable("jobId"));
-            Map<String, Object> esrInfo = JSON_OBJECT.readValue((String) execution.getVariable("esrInfo"));
-            Map<String, Object> serviceInfo = JSON_OBJECT.readValue((String) execution.getVariable("serviceInfo"));
+            Map<String, Object> esrInfo =
+                    JSON_OBJECT.readValue(((CharSequence) execution.getVariable("esrInfo")).toString());
+            Map<String, Object> serviceInfo =
+                    JSON_OBJECT.readValue(((CharSequence) execution.getVariable("serviceInfo")).toString());
 
             execution.setVariable("esrInfo", esrInfo);
             execution.setVariable("serviceInfo", serviceInfo);
@@ -65,7 +87,7 @@ public class QueryJobStatus extends AbstractServiceTaskProcessor {
         } catch (Exception ex) {
             String message = "Exception in QueryJobStatus.preProcessRequest " + ex.getMessage();
             logger.error(message);
-            new ExceptionUtil().buildAndThrowWorkflowException(execution, 7000, message);
+            exceptionUtil.buildAndThrowWorkflowException(execution, 7000, message);
         }
     }
 
@@ -83,7 +105,7 @@ public class QueryJobStatus extends AbstractServiceTaskProcessor {
             String descriptor = failedDescriptor("Exception while querying job status").toString();
             execution.setVariable("NSSMF_Response",
                     ("{\"responseDescriptor\":\"" + descriptor + "\"}").replaceAll("\\s+", ""));
-            new ExceptionUtil().buildAndThrowWorkflowException(execution, 7000, "Received a Bad Response from NSSMF.");
+            exceptionUtil.buildAndThrowWorkflowException(execution, 7000, "Received a Bad Response from NSSMF.");
         } else if (status.equalsIgnoreCase("processing") && System.currentTimeMillis() - startTime > timeoutMillis) {
             execution.setVariable("JobStatusCompleted", "TRUE");
             execution.setVariable("NSSMF_Response",
