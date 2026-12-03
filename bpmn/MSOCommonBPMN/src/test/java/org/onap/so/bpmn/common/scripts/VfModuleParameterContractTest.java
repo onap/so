@@ -26,8 +26,10 @@ import static org.junit.Assert.assertThrows;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.StringReader;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -86,6 +88,34 @@ public class VfModuleParameterContractTest {
         assertEquals("false", user.get("enabled"));
         assertFalse(user.containsKey("oof_directives"));
         assertEquals(3, user.size());
+    }
+
+    @Test
+    public void requestAndFixedDirectiveParametersKeepTheirDistinctEntries() throws Exception {
+        Map<String, String> request = new LinkedHashMap<>();
+        request.put("p", "user-p");
+        request.put("other", "other-value");
+        request.put("vnf_id", "user-vnf-id");
+        request.put("sdnc_directives", "user-controller");
+        request.put("user_directives", "user-user");
+        String topology = "<service-data><availability-zones><availability-zone>a</availability-zone>"
+                + "</availability-zones>" + parameter("p", "controller-p") + "</service-data>";
+        String fragment = script.buildVfModuleParams(request, response(topology), "vnf-id", "vnf-name", "module-id",
+                "module-name", "1", "env", "work");
+        Map<String, List<String>> values = new LinkedHashMap<>();
+        NodeList nodes = entryNodes(fragment);
+        for (int i = 0; i < nodes.getLength(); i++) {
+            Element entry = (Element) nodes.item(i);
+            String key = entry.getElementsByTagName("key").item(0).getTextContent();
+            String value = entry.getElementsByTagName("value").item(0).getTextContent();
+            values.computeIfAbsent(key, ignored -> new ArrayList<>()).add(value);
+        }
+
+        assertEquals(List.of("user-vnf-id", "vnf-id"), values.get("vnf_id"));
+        assertEquals("controller-p", attributes(values.get("sdnc_directives").get(0)).get("p"));
+        assertEquals("user-controller", values.get("sdnc_directives").get(1));
+        assertEquals("user-user", values.get("user_directives").get(0));
+        assertEquals("user-p", attributes(values.get("user_directives").get(1)).get("p"));
     }
 
     @Test
@@ -297,14 +327,18 @@ public class VfModuleParameterContractTest {
                 "module-id", "module-name", "0", "environment", "workload"));
     }
 
-    private Map<String, String> entries(String fragment) throws Exception {
+    private NodeList entryNodes(String fragment) throws Exception {
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
         factory.setNamespaceAware(true);
         factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
         factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
-        NodeList entries = factory.newDocumentBuilder()
+        return factory.newDocumentBuilder()
                 .parse(new InputSource(new StringReader("<params>" + fragment + "</params>"))).getDocumentElement()
                 .getElementsByTagName("entry");
+    }
+
+    private Map<String, String> entries(String fragment) throws Exception {
+        NodeList entries = entryNodes(fragment);
         Map<String, String> result = new LinkedHashMap<>();
         for (int i = 0; i < entries.getLength(); i++) {
             Element entry = (Element) entries.item(i);

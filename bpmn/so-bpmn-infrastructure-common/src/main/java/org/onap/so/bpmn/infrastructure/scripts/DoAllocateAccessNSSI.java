@@ -18,7 +18,6 @@ import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import groovy.lang.Closure;
 import java.net.MalformedURLException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -1232,7 +1231,7 @@ public class DoAllocateAccessNSSI extends AbstractServiceTaskProcessor {
     }
 
     private void createRelationshipInAai(DelegateExecution execution, Relationship relationship, String instanceId) {
-        ((Closure<?>) anNssmfUtils.createRelationShipInAAI).call(execution, relationship, instanceId);
+        anNssmfUtils.createRelationShipInAAI(execution, relationship, instanceId);
     }
 
     public static final class PreProcessRequest implements JavaDelegate {
