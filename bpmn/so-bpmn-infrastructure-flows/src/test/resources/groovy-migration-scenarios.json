@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "baseline": {
-    "revision": "9ab75d74efaf02ae1f74d62d4b1d8b20dc7189d6",
-    "sha256": "9030a35c83503e54d9bb6486f91b32816ad8e8a020f62631360a90896b7cfdd9",
+    "originRevision": "9ab75d74efaf02ae1f74d62d4b1d8b20dc7189d6",
+    "sha256": "babd638b0d73187c96f33f144c631a84d9b520bd2dcb02fdbfc07f7dc41c429c",
     "resources": 242,
     "processes": 242,
-    "groovySurfaces": 1326,
+    "groovySurfaces": 1323,
     "detection": "Groovy scriptFormat and explicit language attributes"
   },
   "protectedSurfaces": [],
@@ -13,7 +13,7 @@
     {
       "id": "query-job-finished",
       "module": "so-bpmn-infrastructure-flows",
-      "test": "org.onap.so.bpmn.infrastructure.process.QueryJobStatusProcessTest#finishedJobExecutesAllProductionScriptsAndCompletesWithoutATimer",
+      "test": "org.onap.so.bpmn.infrastructure.process.QueryJobStatusProcessTest#finishedJobExecutesAllJavaTasksAndCompletesWithoutATimer",
       "processId": "QueryJobStatus"
     },
     {
