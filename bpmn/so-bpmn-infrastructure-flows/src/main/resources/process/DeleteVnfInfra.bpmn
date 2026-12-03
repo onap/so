@@ -5,35 +5,23 @@
       <bpmn2:outgoing>SequenceFlow_1</bpmn2:outgoing>
     </bpmn2:startEvent>
     <bpmn2:sequenceFlow id="SequenceFlow_1" name="" sourceRef="StartEvent_1" targetRef="intialization" />
-    <bpmn2:scriptTask id="sendSyncResponse" name="Send Sync Response" scriptFormat="groovy">
+    <bpmn2:serviceTask id="sendSyncResponse" name="Send Sync Response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DeleteVnfInfra$Acknowledge">
       <bpmn2:incoming>SequenceFlow_2</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_16ikne0</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-DeleteVnfInfra deleteVnf = new DeleteVnfInfra()
-deleteVnf.sendSyncResponse(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
-    <bpmn2:scriptTask id="intialization" name="Intialization" scriptFormat="groovy">
+    </bpmn2:serviceTask>
+    <bpmn2:serviceTask id="intialization" name="Intialization" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DeleteVnfInfra$Prepare">
       <bpmn2:incoming>SequenceFlow_1</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_2</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-DeleteVnfInfra deleteVnf = new DeleteVnfInfra()
-deleteVnf.preProcessRequest(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_2" name="" sourceRef="intialization" targetRef="sendSyncResponse" />
     <bpmn2:subProcess id="bpmnErrorHandlingSubProcess" name="Error Handling Sub Process" triggeredByEvent="true">
-      <bpmn2:scriptTask id="prepareFalloutHandlerRequest" name="Prepare Fallout Request" scriptFormat="groovy">
+      <bpmn2:serviceTask id="prepareFalloutHandlerRequest" name="Prepare Fallout Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DeleteVnfInfra$PrepareFallout">
         <bpmn2:incoming>SequenceFlow_15</bpmn2:incoming>
         <bpmn2:outgoing>SequenceFlow_16</bpmn2:outgoing>
-        <bpmn2:script><![CDATA[import org.onap.so.bpmn.common.scripts.*
-
-String requestInfo = execution.getVariable("DELVI_requestInfo")
-ExceptionUtil ex = new ExceptionUtil()
-String falloutHandlerRequest = ex.processMainflowsBPMNException(execution, requestInfo)
-
-execution.setVariable("DELVI_falloutHandlerRequest", falloutHandlerRequest )]]></bpmn2:script>
-      </bpmn2:scriptTask>
+      </bpmn2:serviceTask>
       <bpmn2:sequenceFlow id="SequenceFlow_16" name="" sourceRef="prepareFalloutHandlerRequest" targetRef="callFalloutHandler" />
-      <bpmn2:callActivity id="callFalloutHandler" name="Fallout&#10;Handler" calledElement="FalloutHandler">
+      <bpmn2:callActivity id="callFalloutHandler" name="Fallout
+&#10;Handler" calledElement="FalloutHandler">
         <bpmn2:extensionElements>
           <camunda:in source="DELVI_falloutHandlerRequest" target="FalloutHandlerRequest" />
           <camunda:in source="DELVI_requestId" target="requestId" />
@@ -52,13 +40,10 @@ execution.setVariable("DELVI_falloutHandlerRequest", falloutHandlerRequest )]]><
         <bpmn2:errorEventDefinition id="_ErrorEventDefinition_94" />
       </bpmn2:startEvent>
       <bpmn2:sequenceFlow id="SequenceFlow_14" name="" sourceRef="StartEvent_2" targetRef="sendErrorResponse" />
-      <bpmn2:scriptTask id="sendErrorResponse" name="Send Error Response" scriptFormat="groovy">
+      <bpmn2:serviceTask id="sendErrorResponse" name="Send Error Response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DeleteVnfInfra$Fail">
         <bpmn2:incoming>SequenceFlow_14</bpmn2:incoming>
         <bpmn2:outgoing>SequenceFlow_15</bpmn2:outgoing>
-        <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-DeleteVnfInfra deleteVnf = new DeleteVnfInfra()
-deleteVnf.sendErrorResponse(execution)]]></bpmn2:script>
-      </bpmn2:scriptTask>
+      </bpmn2:serviceTask>
       <bpmn2:sequenceFlow id="SequenceFlow_15" name="" sourceRef="sendErrorResponse" targetRef="prepareFalloutHandlerRequest" />
     </bpmn2:subProcess>
     <bpmn2:subProcess id="javaErrorHandlingSubProcess" name="Java Exception Handling Sub Process" triggeredByEvent="true">
@@ -76,15 +61,13 @@ deleteVnf.sendErrorResponse(execution)]]></bpmn2:script>
       </bpmn2:serviceTask>
       <bpmn2:sequenceFlow id="SequenceFlow_19" name="" sourceRef="processJavaException" targetRef="EndEvent_4" />
     </bpmn2:subProcess>
-    <bpmn2:scriptTask id="postProcess" name="Prepare Completion Request" scriptFormat="groovy">
+    <bpmn2:serviceTask id="postProcess" name="Prepare Completion Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DeleteVnfInfra$PrepareCompletion">
       <bpmn2:incoming>SequenceFlow_0slfgmy</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_6</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-DeleteVnfInfra deleteVnf = new DeleteVnfInfra()
-deleteVnf.prepareCompletionHandlerRequest(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_6" name="" sourceRef="postProcess" targetRef="callCompletionHandler" />
-    <bpmn2:callActivity id="callCompletionHandler" name="Completion&#10;Handler" calledElement="CompleteMsoProcess">
+    <bpmn2:callActivity id="callCompletionHandler" name="Completion
+&#10;Handler" calledElement="CompleteMsoProcess">
       <bpmn2:extensionElements>
         <camunda:in source="DELVI_completionHandlerRequest" target="CompleteMsoProcessRequest" />
         <camunda:in source="DELVI_requestId" target="mso-request-id" />

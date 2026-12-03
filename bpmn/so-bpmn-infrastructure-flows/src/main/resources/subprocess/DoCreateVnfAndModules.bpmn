@@ -4,13 +4,10 @@
     <bpmn:startEvent id="StartEvent_1">
       <bpmn:outgoing>SequenceFlow_0o4vuzt</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:scriptTask id="PreProcessRequest" name="PreProcess Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="PreProcessRequest" name="PreProcess Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateVnfAndModules$PreProcessRequest">
       <bpmn:incoming>SequenceFlow_0o4vuzt</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1xd3ri5</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def doCreateVnfAndModules = new DoCreateVnfAndModules()
-doCreateVnfAndModules.preProcessRequest(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:callActivity id="CreateBaseVfModule" name="Create Base VF Module" calledElement="DoCreateVfModule">
       <bpmn:extensionElements>
         <camunda:in source="msoRequestId" target="msoRequestId" />
@@ -83,13 +80,10 @@ doCreateVnfAndModules.preProcessRequest(execution)]]></bpmn:script>
       <bpmn:incoming>SequenceFlow_12ffqm1</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1llbx0k</bpmn:outgoing>
     </bpmn:callActivity>
-    <bpmn:scriptTask id="Task_1lfmdks" name="Validate Create Add-On VF Module Response" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_1lfmdks" name="Validate Create Add-On VF Module Response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateVnfAndModules$ValidateAddOnModule">
       <bpmn:incoming>SequenceFlow_1llbx0k</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1mguf2m</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def doCreateVnfAndModules = new DoCreateVnfAndModules()
-doCreateVnfAndModules.validateAddOnModule(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:endEvent id="EndEvent_0v6povc">
       <bpmn:incoming>SequenceFlow_132bohl</bpmn:incoming>
       <bpmn:terminateEventDefinition />
@@ -136,20 +130,14 @@ doCreateVnfAndModules.validateAddOnModule(execution)]]></bpmn:script>
       <bpmn:incoming>SequenceFlow_19ohb1a</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0oxfrrr</bpmn:outgoing>
     </bpmn:callActivity>
-    <bpmn:scriptTask id="PreProcessAddOnModule" name="PreProcess Add-On Module" scriptFormat="groovy">
+    <bpmn:serviceTask id="PreProcessAddOnModule" name="PreProcess Add-On Module" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateVnfAndModules$PreProcessAddOnModule">
       <bpmn:incoming>SequenceFlow_0jz6bqn</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_12x4dvf</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def doCreateVnfAndModules = new DoCreateVnfAndModules()
-doCreateVnfAndModules.preProcessAddOnModule(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="QueryCatalogDB" name="Query Catalog DB for VF Modules" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="QueryCatalogDB" name="Query Catalog DB for VF Modules" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateVnfAndModules$QueryCatalogDB">
       <bpmn:incoming>SequenceFlow_1xd3ri5</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_19ohb1a</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def doCreateVnfAndModules = new DoCreateVnfAndModules()
-doCreateVnfAndModules.queryCatalogDB(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:exclusiveGateway id="ExclusiveGateway_1hx9s0y" name="Less than initialCount?" default="SequenceFlow_1vrogpr">
       <bpmn:incoming>SequenceFlow_1mguf2m</bpmn:incoming>
       <bpmn:incoming>SequenceFlow_12x4dvf</bpmn:incoming>
@@ -194,13 +182,10 @@ doCreateVnfAndModules.queryCatalogDB(execution)]]></bpmn:script>
     <bpmn:sequenceFlow id="SequenceFlow_12x4dvf" sourceRef="PreProcessAddOnModule" targetRef="ExclusiveGateway_1hx9s0y" />
     <bpmn:sequenceFlow id="SequenceFlow_1ixcnb6" sourceRef="CreateBaseVfModule" targetRef="Task_054rz9i" />
     <bpmn:sequenceFlow id="SequenceFlow_1a6wyuu" sourceRef="Task_054rz9i" targetRef="ExclusiveGateway_1vyqr5o" />
-    <bpmn:scriptTask id="Task_054rz9i" name="Validate Create Base VF Module Response" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_054rz9i" name="Validate Create Base VF Module Response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateVnfAndModules$ValidateBaseModule">
       <bpmn:incoming>SequenceFlow_1ixcnb6</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1a6wyuu</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def doCreateVnfAndModules = new DoCreateVnfAndModules()
-doCreateVnfAndModules.validateBaseModule(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:subProcess id="SubProcess_0u7tbb2" name="Sub-process for Application Errors" triggeredByEvent="true">
       <bpmn:endEvent id="EndEvent_16s0a3q">
         <bpmn:incoming>SequenceFlow_1h74w1v</bpmn:incoming>
@@ -217,20 +202,14 @@ doCreateVnfAndModules.validateBaseModule(execution)]]></bpmn:script>
         <bpmn:incoming>SequenceFlow_03v8mmc</bpmn:incoming>
         <bpmn:outgoing>SequenceFlow_0yu0im2</bpmn:outgoing>
       </bpmn:callActivity>
-      <bpmn:scriptTask id="PreProcessRollback" name="Pre Process Rollback" scriptFormat="groovy">
+      <bpmn:serviceTask id="PreProcessRollback" name="Pre Process Rollback" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateVnfAndModules$PreProcessRollback">
         <bpmn:incoming>SequenceFlow_1l0rxnh</bpmn:incoming>
         <bpmn:outgoing>SequenceFlow_03v8mmc</bpmn:outgoing>
-        <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def dcvam = new DoCreateVnfAndModules()
-dcvam.preProcessRollback(execution)]]></bpmn:script>
-      </bpmn:scriptTask>
-      <bpmn:scriptTask id="PostProcessRollback" name="Post Process Rollback" scriptFormat="groovy">
+      </bpmn:serviceTask>
+      <bpmn:serviceTask id="PostProcessRollback" name="Post Process Rollback" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateVnfAndModules$PostProcessRollback">
         <bpmn:incoming>SequenceFlow_0yu0im2</bpmn:incoming>
         <bpmn:outgoing>SequenceFlow_1h74w1v</bpmn:outgoing>
-        <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def dcvam = new DoCreateVnfAndModules()
-dcvam.postProcessRollback(execution)]]></bpmn:script>
-      </bpmn:scriptTask>
+      </bpmn:serviceTask>
       <bpmn:sequenceFlow id="SequenceFlow_1l0rxnh" sourceRef="StartEvent_1nbwxby" targetRef="PreProcessRollback" />
       <bpmn:sequenceFlow id="SequenceFlow_1h74w1v" sourceRef="PostProcessRollback" targetRef="EndEvent_16s0a3q" />
       <bpmn:sequenceFlow id="SequenceFlow_03v8mmc" sourceRef="PreProcessRollback" targetRef="CallActivity_0gtajjm" />
@@ -242,29 +221,20 @@ dcvam.postProcessRollback(execution)]]></bpmn:script>
     </bpmn:subProcess>
     <bpmn:sequenceFlow id="SequenceFlow_19ohb1a" sourceRef="QueryCatalogDB" targetRef="CreateVNF" />
     <bpmn:sequenceFlow id="SequenceFlow_0j52dxv" sourceRef="PostProcessAddOnModule" targetRef="ExclusiveGateway_1vyqr5o" />
-    <bpmn:scriptTask id="PostProcessAddOnModule" name="PostProcess Add-On Module" scriptFormat="groovy">
+    <bpmn:serviceTask id="PostProcessAddOnModule" name="PostProcess Add-On Module" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateVnfAndModules$PostProcessAddOnModule">
       <bpmn:incoming>SequenceFlow_1vrogpr</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0j52dxv</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def doCreateVnfAndModules = new DoCreateVnfAndModules()
-doCreateVnfAndModules.postProcessAddOnModule(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_1t407j7" sourceRef="Task_1mrb29r" targetRef="Task_0qrf3e8" />
     <bpmn:sequenceFlow id="SequenceFlow_0baw1tl" sourceRef="Task_0qrf3e8" targetRef="ExclusiveGateway_06ccv8x" />
-    <bpmn:scriptTask id="Task_1mrb29r" name="Create Platform" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_1mrb29r" name="Create Platform" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateVnfAndModules$CreatePlatform">
       <bpmn:incoming>SequenceFlow_0oxfrrr</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1t407j7</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def doCreateVnfAndModules = new DoCreateVnfAndModules()
-doCreateVnfAndModules.createPlatform(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Task_0qrf3e8" name="Create Line-of-Business" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_0qrf3e8" name="Create Line-of-Business" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateVnfAndModules$CreateLineOfBusiness">
       <bpmn:incoming>SequenceFlow_1t407j7</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0baw1tl</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def doCreateVnfAndModules = new DoCreateVnfAndModules()
-doCreateVnfAndModules.createLineOfBusiness(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:exclusiveGateway id="ExclusiveGateway_06ccv8x" name="Need to Generate Name?" default="SequenceFlow_10nwzbe">
       <bpmn:incoming>SequenceFlow_0baw1tl</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_19ecf9p</bpmn:outgoing>

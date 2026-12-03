@@ -1052,7 +1052,9 @@ String rollbackNetworkRequest =
         ExecutionEntity mockExecution = setupMock()
         // Initialize prerequisite variables
         when(mockExecution.getVariable(Prefix + "networkRequest")).thenReturn(expectedVperNetworkRequest)
-        when(mockExecution.getVariable(Prefix + "requeryIdAAIResponse")).thenReturn(getContrailL3Network())
+        AAIResultWrapper inventoryResponse = mock(AAIResultWrapper.class)
+        when(inventoryResponse.asBean(L3Network.class)).thenReturn(Optional.of(getContrailL3Network()))
+        when(mockExecution.getVariable(Prefix + "requeryIdAAIResponse")).thenReturn(inventoryResponse)
         when(mockExecution.getVariable(Prefix + "cloudRegionPo")).thenReturn("RDM2WAGPLCP")
         when(mockExecution.getVariable(Prefix + "messageId")).thenReturn("messageId_generated")
         when(mockExecution.getVariable(Prefix + "source")).thenReturn("VID")
