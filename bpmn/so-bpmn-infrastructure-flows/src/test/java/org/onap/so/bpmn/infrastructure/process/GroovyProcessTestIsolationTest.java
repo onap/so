@@ -49,8 +49,8 @@ public class GroovyProcessTestIsolationTest {
                     "org.onap.so.bpmn.common.verification.SdncAdapterProcessPersistenceTest",
                     "org.onap.so.bpmn.infrastructure.process.OofWorkflowPersistenceTest",
                     "org.onap.so.bpmn.core.plugins.WorkflowExceptionPluginProcessTest");
-    private static final Pattern LITERALS_AND_COMMENTS =
-            Pattern.compile("\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*'|//[^\\r\\n]*|/\\*.*?\\*/", Pattern.DOTALL);
+    private static final Pattern LITERALS_AND_COMMENTS = Pattern
+            .compile("\"(?:\\\\.|[^\"\\\\])*+\"|'(?:\\\\.|[^'\\\\])*+'|//[^\\r\\n]*|/\\*.*?\\*/", Pattern.DOTALL);
     private static final Pattern TYPE =
             Pattern.compile("public\\s+((?:(?:abstract|final)\\s+)*)class\\s+(\\w+)(?:\\s+extends\\s+([\\w.]+))?");
     private static final Pattern PACKAGE = Pattern.compile("\\bpackage\\s+([\\w.]+)\\s*;");

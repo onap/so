@@ -47,6 +47,7 @@
                 <include>**/ServiceInstanceRollbackProcessTest.java</include>
                 <include>**/VfModuleDeletionFailureProcessTest.java</include>
                 <include>**/VfModuleInventoryDeletionProcessTest.java</include>
+                <include>**/VnfCreationProcessTest.java</include>
                 <include>**/VnfInventoryCreationProcessTest.java</include>
               </includes>
               <failIfNoTests>true</failIfNoTests>
@@ -137,6 +138,7 @@
                   <exclude>**/ServiceInstanceRollbackProcessTest.java</exclude>
                   <exclude>**/VfModuleDeletionFailureProcessTest.java</exclude>
                   <exclude>**/VfModuleInventoryDeletionProcessTest.java</exclude>
+                  <exclude>**/VnfCreationProcessTest.java</exclude>
                   <exclude>**/VnfInventoryCreationProcessTest.java</exclude>
                 </excludes>
               </configuration>

@@ -5,13 +5,10 @@
       <bpmn2:outgoing>SequenceFlow_1</bpmn2:outgoing>
     </bpmn2:startEvent>
     <bpmn2:sequenceFlow id="SequenceFlow_1" name="" sourceRef="deleteNetwork_startEvent" targetRef="ScriptTask_01w2cd9" />
-    <bpmn2:scriptTask id="callAAIQuery_scriptTask" name="Call REST Query In AAI" scriptFormat="groovy">
+    <bpmn2:serviceTask id="callAAIQuery_scriptTask" name="Call REST Query In AAI" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteNetworkInstance$CallRESTQueryAAI">
       <bpmn2:incoming>SequenceFlow_0msqfwu</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_6</bpmn2:outgoing>
-      <bpmn2:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def callRESTDeleteAAI = new DoDeleteNetworkInstance()
-callRESTDeleteAAI.callRESTQueryAAI(execution)</bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_6" name="" sourceRef="callAAIQuery_scriptTask" targetRef="isRelationshipExists_ExclusiveGateway" />
     <bpmn2:callActivity id="callDeleteSDNCAdapter_CallActivity" name="Call SDNC Unassign Adapter V1 Sub-process" calledElement="sdncAdapter">
       <bpmn2:extensionElements>
@@ -27,14 +24,11 @@ callRESTDeleteAAI.callRESTQueryAAI(execution)</bpmn2:script>
       <bpmn2:outgoing>SequenceFlow_12</bpmn2:outgoing>
     </bpmn2:callActivity>
     <bpmn2:sequenceFlow id="SequenceFlow_12" name="" sourceRef="callDeleteSDNCAdapter_CallActivity" targetRef="validateSDNCResponse_ScriptTask" />
-    <bpmn2:scriptTask id="validateSDNCResponse_ScriptTask" name="Validate SDNC Response" scriptFormat="groovy">
+    <bpmn2:serviceTask id="validateSDNCResponse_ScriptTask" name="Validate SDNC Response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteNetworkInstance$ValidateSDNCResponse">
       <bpmn2:incoming>SequenceFlow_12</bpmn2:incoming>
       <bpmn2:incoming>SequenceFlow_1jnva78</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_5</bpmn2:outgoing>
-      <bpmn2:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def validateSDNCResponse = new DoDeleteNetworkInstance()
-validateSDNCResponse.validateSDNCResponse(execution)</bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_5" name="" sourceRef="validateSDNCResponse_ScriptTask" targetRef="isSdncTopoDeleteOk_ExclusiveGateway" />
     <bpmn2:boundaryEvent id="BoundaryEvent_1" name="" attachedToRef="validateSDNCResponse_ScriptTask">
       <bpmn2:outgoing>SequenceFlow_8</bpmn2:outgoing>
@@ -63,21 +57,15 @@ validateSDNCResponse.validateSDNCResponse(execution)</bpmn2:script>
       <bpmn2:endEvent id="EndEvent_2">
         <bpmn2:incoming>SequenceFlow_1yvnovn</bpmn2:incoming>
       </bpmn2:endEvent>
-      <bpmn2:scriptTask id="ScriptTask_00lgy9f" name="PostProcess Response" scriptFormat="groovy">
+      <bpmn2:serviceTask id="ScriptTask_00lgy9f" name="PostProcess Response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteNetworkInstance$PostProcessResponse">
         <bpmn2:incoming>SequenceFlow_1nl99y6</bpmn2:incoming>
         <bpmn2:outgoing>SequenceFlow_1yvnovn</bpmn2:outgoing>
-        <bpmn2:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def DoDeleteNetworkInstance = new DoDeleteNetworkInstance()
-DoDeleteNetworkInstance.postProcessResponse(execution)</bpmn2:script>
-      </bpmn2:scriptTask>
+      </bpmn2:serviceTask>
       <bpmn2:sequenceFlow id="SequenceFlow_1a51h25" sourceRef="subProcessStart_StartEvent" targetRef="Task_0026x4v" />
       <bpmn2:sequenceFlow id="SequenceFlow_1yvnovn" sourceRef="ScriptTask_00lgy9f" targetRef="EndEvent_2" />
-      <bpmn2:scriptTask id="ScriptTask_0n4do0p" name="Prepare SDNC RPC Rollback Deactivate" scriptFormat="groovy">
+      <bpmn2:serviceTask id="ScriptTask_0n4do0p" name="Prepare SDNC RPC Rollback Deactivate" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteNetworkInstance$PrepareRpcSDNCDeactivateRollback">
         <bpmn2:outgoing>SequenceFlow_1wif0e5</bpmn2:outgoing>
-        <bpmn2:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def DoDeleteNetworkInstance = new DoDeleteNetworkInstance()
-DoDeleteNetworkInstance.prepareRpcSDNCDeactivateRollback(execution)</bpmn2:script>
-      </bpmn2:scriptTask>
+      </bpmn2:serviceTask>
       <bpmn2:exclusiveGateway id="ExclusiveGateway_1gix2o6" name="Is Rollback On?">
         <bpmn2:incoming>SequenceFlow_021b0sz</bpmn2:incoming>
         <bpmn2:outgoing>SequenceFlow_0tiz0kk</bpmn2:outgoing>
@@ -103,21 +91,15 @@ DoDeleteNetworkInstance.prepareRpcSDNCDeactivateRollback(execution)</bpmn2:scrip
       </bpmn2:inclusiveGateway>
       <bpmn2:sequenceFlow id="SequenceFlow_1raa09h" sourceRef="ExclusiveGateway_1x7o5bo" targetRef="ExclusiveGateway_01xin16" />
       <bpmn2:sequenceFlow id="SequenceFlow_1nl99y6" sourceRef="ExclusiveGateway_01xin16" targetRef="ScriptTask_00lgy9f" />
-      <bpmn2:scriptTask id="ScriptTask_0n4ya47" name="Prepare RollbackData" scriptFormat="groovy">
+      <bpmn2:serviceTask id="ScriptTask_0n4ya47" name="Prepare RollbackData" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteNetworkInstance$PrepareRollbackData">
         <bpmn2:incoming>SequenceFlow_1wif0e5</bpmn2:incoming>
-        <bpmn2:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def DoDeleteNetworkInstance = new DoDeleteNetworkInstance()
-DoDeleteNetworkInstance.prepareRollbackData(execution)</bpmn2:script>
-      </bpmn2:scriptTask>
+      </bpmn2:serviceTask>
       <bpmn2:sequenceFlow id="SequenceFlow_1wif0e5" sourceRef="ScriptTask_0n4do0p" targetRef="ScriptTask_0n4ya47" />
       <bpmn2:sequenceFlow id="SequenceFlow_021b0sz" sourceRef="Task_0026x4v" targetRef="ExclusiveGateway_1gix2o6" />
-      <bpmn2:scriptTask id="Task_0026x4v" name="Set Exception Flag" scriptFormat="groovy">
+      <bpmn2:serviceTask id="Task_0026x4v" name="Set Exception Flag" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteNetworkInstance$SetExceptionFlag">
         <bpmn2:incoming>SequenceFlow_1a51h25</bpmn2:incoming>
         <bpmn2:outgoing>SequenceFlow_021b0sz</bpmn2:outgoing>
-        <bpmn2:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def DoDeleteNetworkInstance = new DoDeleteNetworkInstance()
-DoDeleteNetworkInstance.setExceptionFlag(execution)</bpmn2:script>
-      </bpmn2:scriptTask>
+      </bpmn2:serviceTask>
     </bpmn2:subProcess>
     <bpmn2:exclusiveGateway id="isAAIQueryOk_ExclusiveGateway_2" name="Is AAI Query Ok?" default="querySuccessNo_SequenceFlow">
       <bpmn2:incoming>isRelationshipExistNo_SequenceFlow</bpmn2:incoming>
@@ -159,13 +141,10 @@ DoDeleteNetworkInstance.setExceptionFlag(execution)</bpmn2:script>
     <bpmn2:endEvent id="EndEvent_1">
       <bpmn2:incoming>SequenceFlow_0f25bme</bpmn2:incoming>
     </bpmn2:endEvent>
-    <bpmn2:scriptTask id="callRESTQueryCloudRegion_ScriptTask" name="Call REST Query Cloud Region " scriptFormat="groovy">
+    <bpmn2:serviceTask id="callRESTQueryCloudRegion_ScriptTask" name="Call REST Query Cloud Region " camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteNetworkInstance$CallRESTQueryAAICloudRegion">
       <bpmn2:incoming>isResponseEmptyNo_SequenceFlow</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_30</bpmn2:outgoing>
-      <bpmn2:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def deleteNetMod = new DoDeleteNetworkInstance()
-deleteNetMod.callRESTQueryAAICloudRegion(execution)</bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_30" name="" sourceRef="callRESTQueryCloudRegion_ScriptTask" targetRef="prepareNetworkRequest_ScriptTask" />
     <bpmn2:exclusiveGateway id="isRelationshipExists_ExclusiveGateway" name="Is Relationship Exists?" default="isRelationshipExistNo_SequenceFlow">
       <bpmn2:incoming>SequenceFlow_6</bpmn2:incoming>
@@ -183,20 +162,14 @@ deleteNetMod.callRESTQueryAAICloudRegion(execution)</bpmn2:script>
     <bpmn2:endEvent id="EndEvent_3">
       <bpmn2:incoming>SequenceFlow_1pbgnr2</bpmn2:incoming>
     </bpmn2:endEvent>
-    <bpmn2:scriptTask id="prepareSDNCTopoRequest_ScriptTask" name="Prepare SDNC Topology Request" scriptFormat="groovy">
+    <bpmn2:serviceTask id="prepareSDNCTopoRequest_ScriptTask" name="Prepare SDNC Topology Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteNetworkInstance$PrepareSDNCRequest">
       <bpmn2:incoming>SequenceFlow_0r3pvf8</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1pdp4d2</bpmn2:outgoing>
-      <bpmn2:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def prepareSDNCRequest = new DoDeleteNetworkInstance()
-prepareSDNCRequest.prepareSDNCRequest(execution)</bpmn2:script>
-    </bpmn2:scriptTask>
-    <bpmn2:scriptTask id="prepareNetworkRequest_ScriptTask" name="Prepare Network Request" scriptFormat="groovy">
+    </bpmn2:serviceTask>
+    <bpmn2:serviceTask id="prepareNetworkRequest_ScriptTask" name="Prepare Network Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteNetworkInstance$PrepareNetworkRequest">
       <bpmn2:incoming>SequenceFlow_30</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_15</bpmn2:outgoing>
-      <bpmn2:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def prepareNetworkRequest = new DoDeleteNetworkInstance()
-prepareNetworkRequest.prepareNetworkRequest(execution)</bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_15" name="" sourceRef="prepareNetworkRequest_ScriptTask" targetRef="Activity_1bwwwba" />
     <bpmn2:subProcess id="SubProcess_1" name="Sub-process for UnexpectedErrors" triggeredByEvent="true">
       <bpmn2:startEvent id="StartEvent_1">
@@ -206,23 +179,17 @@ prepareNetworkRequest.prepareNetworkRequest(execution)</bpmn2:script>
       <bpmn2:endEvent id="EndEvent_4">
         <bpmn2:incoming>SequenceFlow_17</bpmn2:incoming>
       </bpmn2:endEvent>
-      <bpmn2:scriptTask id="unexpectedError_DeleteNetworkInfra_ScriptTask_1" name="Log / Print Unexpected Error" scriptFormat="groovy">
+      <bpmn2:serviceTask id="unexpectedError_DeleteNetworkInfra_ScriptTask_1" name="Log / Print Unexpected Error" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteNetworkInstance$ProcessJavaException">
         <bpmn2:incoming>SequenceFlow_13</bpmn2:incoming>
         <bpmn2:outgoing>SequenceFlow_17</bpmn2:outgoing>
-        <bpmn2:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def deleteNetMod = new DoDeleteNetworkInstance()
-deleteNetMod.processJavaException(execution)</bpmn2:script>
-      </bpmn2:scriptTask>
+      </bpmn2:serviceTask>
       <bpmn2:sequenceFlow id="SequenceFlow_13" name="" sourceRef="StartEvent_1" targetRef="unexpectedError_DeleteNetworkInfra_ScriptTask_1" />
       <bpmn2:sequenceFlow id="SequenceFlow_17" name="" sourceRef="unexpectedError_DeleteNetworkInfra_ScriptTask_1" targetRef="EndEvent_4" />
     </bpmn2:subProcess>
-    <bpmn2:scriptTask id="ScriptTask_01xjfhu" name="PostProcess Response" scriptFormat="groovy">
+    <bpmn2:serviceTask id="ScriptTask_01xjfhu" name="PostProcess Response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteNetworkInstance$PostProcessResponse">
       <bpmn2:incoming>sdncTopoDeleteYes_SequenceFlow</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1pbgnr2</bpmn2:outgoing>
-      <bpmn2:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def DoDeleteNetworkInstance = new DoDeleteNetworkInstance()
-DoDeleteNetworkInstance.postProcessResponse(execution)</bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_1pbgnr2" sourceRef="ScriptTask_01xjfhu" targetRef="EndEvent_3" />
     <bpmn2:sequenceFlow id="SequenceFlow_1pdp4d2" sourceRef="prepareSDNCTopoRequest_ScriptTask" targetRef="callDeleteSDNCAdapter_CallActivity" />
     <bpmn2:exclusiveGateway id="ExclusiveGateway_02t94x3" name="is not &#39;1610&#39; SNDC Call?" default="SequenceFlow_0r3pvf8">
@@ -231,13 +198,10 @@ DoDeleteNetworkInstance.postProcessResponse(execution)</bpmn2:script>
       <bpmn2:outgoing>SequenceFlow_0kqnddy</bpmn2:outgoing>
     </bpmn2:exclusiveGateway>
     <bpmn2:sequenceFlow id="SequenceFlow_0r3pvf8" name="No" sourceRef="ExclusiveGateway_02t94x3" targetRef="prepareSDNCTopoRequest_ScriptTask" />
-    <bpmn2:scriptTask id="ScriptTask_0iqzbz6" name="Prepare RSRC SDNC Unassign Request" scriptFormat="groovy">
+    <bpmn2:serviceTask id="ScriptTask_0iqzbz6" name="Prepare RSRC SDNC Unassign Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteNetworkInstance$PrepareRpcSDNCRequest">
       <bpmn2:incoming>SequenceFlow_0f13b17</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_0zlbzad</bpmn2:outgoing>
-      <bpmn2:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def prepareSDNCRequest = new DoDeleteNetworkInstance()
-prepareSDNCRequest.prepareRpcSDNCRequest(execution)</bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:callActivity id="CallActivity_03wzdas" name="Call RSRC SDNC Unassign Adapter V1 " calledElement="sdncAdapter">
       <bpmn2:extensionElements>
         <camunda:in source="DELNWKI_deleteSDNCRequest" target="sdncAdapterWorkflowRequest" />
@@ -256,21 +220,15 @@ prepareSDNCRequest.prepareRpcSDNCRequest(execution)</bpmn2:script>
     <bpmn2:sequenceFlow id="SequenceFlow_0kqnddy" name="Yes" sourceRef="ExclusiveGateway_02t94x3" targetRef="ScriptTask_1wf192s">
       <bpmn2:conditionExpression xsi:type="bpmn2:tFormalExpression">#{execution.getVariable("sdncVersion") != '1610'}</bpmn2:conditionExpression>
     </bpmn2:sequenceFlow>
-    <bpmn2:scriptTask id="ScriptTask_01w2cd9" name="PreProcess Incoming Request" scriptFormat="groovy">
+    <bpmn2:serviceTask id="ScriptTask_01w2cd9" name="PreProcess Incoming Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteNetworkInstance$PreProcessRequest">
       <bpmn2:incoming>SequenceFlow_1</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_0msqfwu</bpmn2:outgoing>
-      <bpmn2:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def DoDeleteNetworkInstance = new DoDeleteNetworkInstance()
-DoDeleteNetworkInstance.preProcessRequest(execution)</bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_0msqfwu" sourceRef="ScriptTask_01w2cd9" targetRef="callAAIQuery_scriptTask" />
-    <bpmn2:scriptTask id="ScriptTask_0dtzzht" name="PostProcess Response" scriptFormat="groovy">
+    <bpmn2:serviceTask id="ScriptTask_0dtzzht" name="PostProcess Response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteNetworkInstance$PostProcessResponse">
       <bpmn2:incoming>silentSuccess_SequenceFlow</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_0f25bme</bpmn2:outgoing>
-      <bpmn2:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def DoDeleteNetworkInstance = new DoDeleteNetworkInstance()
-DoDeleteNetworkInstance.postProcessResponse(execution)</bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_0f25bme" sourceRef="ScriptTask_0dtzzht" targetRef="EndEvent_1" />
     <bpmn2:callActivity id="CallActivity_0wyu1mx" name="Call RSRC SDNC Deactivate Adapter" calledElement="sdncAdapter">
       <bpmn2:extensionElements>
@@ -285,26 +243,20 @@ DoDeleteNetworkInstance.postProcessResponse(execution)</bpmn2:script>
       <bpmn2:incoming>SequenceFlow_1o088sy</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1i3193l</bpmn2:outgoing>
     </bpmn2:callActivity>
-    <bpmn2:scriptTask id="ScriptTask_1wf192s" name="Prepare SDNC RSRC Deactivate Request" scriptFormat="groovy">
+    <bpmn2:serviceTask id="ScriptTask_1wf192s" name="Prepare SDNC RSRC Deactivate Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteNetworkInstance$PrepareRpcSDNCDeactivate">
       <bpmn2:incoming>SequenceFlow_0kqnddy</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1o088sy</bpmn2:outgoing>
-      <bpmn2:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def DoDeleteNetworkInstance = new DoDeleteNetworkInstance()
-DoDeleteNetworkInstance.prepareRpcSDNCDeactivate(execution)</bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_1o088sy" sourceRef="ScriptTask_1wf192s" targetRef="CallActivity_0wyu1mx" />
     <bpmn2:exclusiveGateway id="ExclusiveGateway_024qvqd" default="SequenceFlow_1qyo7ot">
       <bpmn2:incoming>SequenceFlow_0n8sf23</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1qyo7ot</bpmn2:outgoing>
       <bpmn2:outgoing>SequenceFlow_0f13b17</bpmn2:outgoing>
     </bpmn2:exclusiveGateway>
-    <bpmn2:scriptTask id="ScriptTask_00vwf2h" name="Validate Deactivate SDNC Response" scriptFormat="groovy">
+    <bpmn2:serviceTask id="ScriptTask_00vwf2h" name="Validate Deactivate SDNC Response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteNetworkInstance$ValidateRpcSDNCDeactivateResponse">
       <bpmn2:incoming>SequenceFlow_1i3193l</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_0n8sf23</bpmn2:outgoing>
-      <bpmn2:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def DoDeleteNetworkInstance = new DoDeleteNetworkInstance()
-DoDeleteNetworkInstance.validateRpcSDNCDeactivateResponse(execution)</bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:boundaryEvent id="BoundaryEvent_0un9yyu" name="" attachedToRef="ScriptTask_00vwf2h">
       <bpmn2:outgoing>SequenceFlow_08hus4u</bpmn2:outgoing>
       <bpmn2:errorEventDefinition errorRef="Error_3" />

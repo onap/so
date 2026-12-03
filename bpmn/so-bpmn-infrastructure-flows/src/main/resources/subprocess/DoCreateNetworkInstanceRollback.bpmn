@@ -4,13 +4,10 @@
     <bpmn:startEvent id="StartEvent_1">
       <bpmn:outgoing>SequenceFlow_1krl2dg</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:scriptTask id="Task_0whino1" name="PreProcess Incoming Data" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_0whino1" name="PreProcess Incoming Data" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateNetworkInstanceRollback$PreProcessRequest">
       <bpmn:incoming>SequenceFlow_1krl2dg</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0u41iz2</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def DoCreateNetworkInstanceRollback = new DoCreateNetworkInstanceRollback()
-DoCreateNetworkInstanceRollback.preProcessRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_1krl2dg" sourceRef="StartEvent_1" targetRef="Task_0whino1" />
     <bpmn:sequenceFlow id="SequenceFlow_0u41iz2" sourceRef="Task_0whino1" targetRef="ExclusiveGateway_0p5zgdb" />
     <bpmn:callActivity id="CallActivity_1x88fsq" name="Call RSRC SDNC Deactivate Adapter" calledElement="sdncAdapter">
@@ -68,14 +65,11 @@ DoCreateNetworkInstanceRollback.preProcessRequest(execution)</bpmn:script>
       <bpmn:outgoing>SequenceFlow_101y57s</bpmn:outgoing>
       <bpmn:outgoing>SequenceFlow_0mw0dgd</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:scriptTask id="ScriptTask_1ggaxfu" name="Validate Rollback Responses" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_1ggaxfu" name="Validate Rollback Responses" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateNetworkInstanceRollback$ValidateRollbackResponses">
       <bpmn:incoming>SequenceFlow_0qc4v9t</bpmn:incoming>
       <bpmn:incoming>SequenceFlow_0el8yzs</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0yto4gz</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def DoCreateNetworkInstanceRollback = new DoCreateNetworkInstanceRollback()
-DoCreateNetworkInstanceRollback.validateRollbackResponses(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:exclusiveGateway id="ExclusiveGateway_1n5jck8" name="is SDNC Rollback?" default="SequenceFlow_0qc4v9t">
       <bpmn:incoming>SequenceFlow_1lteduj</bpmn:incoming>
       <bpmn:incoming>SequenceFlow_17o4w67</bpmn:incoming>
@@ -106,13 +100,10 @@ DoCreateNetworkInstanceRollback.validateRollbackResponses(execution)</bpmn:scrip
     <bpmn:sequenceFlow id="SequenceFlow_0790olb" sourceRef="CallActivity_1xilevb" targetRef="ExclusiveGateway_0b9kbop" />
     <bpmn:sequenceFlow id="SequenceFlow_1rrutp3" sourceRef="CallActivity_0kbwa1x" targetRef="ExclusiveGateway_0b9kbop" />
     <bpmn:subProcess id="SubProcess_1p4663w" name="Sub-process for UnexpectedErrors" triggeredByEvent="true">
-      <bpmn:scriptTask id="ScriptTask_0by1uwk" name="Log / Print Unexpected Error" scriptFormat="groovy">
+      <bpmn:serviceTask id="ScriptTask_0by1uwk" name="Log / Print Unexpected Error" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateNetworkInstanceRollback$ProcessJavaException">
         <bpmn:incoming>SequenceFlow_0xktw7v</bpmn:incoming>
         <bpmn:outgoing>SequenceFlow_0soe5t3</bpmn:outgoing>
-        <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def DoCreateNetworkInstanceRollback = new DoCreateNetworkInstanceRollback()
-DoCreateNetworkInstanceRollback.processJavaException(execution)</bpmn:script>
-      </bpmn:scriptTask>
+      </bpmn:serviceTask>
       <bpmn:startEvent id="StartEvent_1j0eixl">
         <bpmn:outgoing>SequenceFlow_0xktw7v</bpmn:outgoing>
         <bpmn:errorEventDefinition errorRef="Error_1" />
@@ -134,13 +125,10 @@ DoCreateNetworkInstanceRollback.processJavaException(execution)</bpmn:script>
       <bpmn:endEvent id="EndEvent_1aqh7ih">
         <bpmn:incoming>SequenceFlow_0lomcvn</bpmn:incoming>
       </bpmn:endEvent>
-      <bpmn:scriptTask id="Task_07i164j" name="Catch Exception" scriptFormat="groovy">
+      <bpmn:serviceTask id="Task_07i164j" name="Catch Exception" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateNetworkInstanceRollback$CopyWorkflowException">
         <bpmn:incoming>SequenceFlow_0q0te67</bpmn:incoming>
         <bpmn:outgoing>SequenceFlow_0lomcvn</bpmn:outgoing>
-        <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-execution.setVariable("workflowException", execution.getVariable("WorkflowException")
-</bpmn:script>
-      </bpmn:scriptTask>
+      </bpmn:serviceTask>
       <bpmn:sequenceFlow id="SequenceFlow_0q0te67" sourceRef="StartEvent_1p75ok8" targetRef="Task_07i164j" />
       <bpmn:sequenceFlow id="SequenceFlow_0lomcvn" sourceRef="Task_07i164j" targetRef="EndEvent_1aqh7ih" />
       <bpmn:startEvent id="StartEvent_1p75ok8">
@@ -172,13 +160,10 @@ execution.setVariable("workflowException", execution.getVariable("WorkflowExcept
     </bpmn:endEvent>
     <bpmn:sequenceFlow id="SequenceFlow_1j55a94" sourceRef="BoundaryEvent_1yj6513" targetRef="EndEvent_05tcxw3" />
     <bpmn:sequenceFlow id="SequenceFlow_1yn24xq" sourceRef="BoundaryEvent_1y8kgef" targetRef="EndEvent_05tcxw3" />
-    <bpmn:scriptTask id="ServiceTask_0bqh5yl" name="Set Response" scriptFormat="groovy">
+    <bpmn:serviceTask id="ServiceTask_0bqh5yl" name="Set Response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateNetworkInstanceRollback$SetNetworkAdapterResponseCode">
       <bpmn:incoming>Flow_0t2n952</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_17o4w67</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def DoCreateNetworkInstanceRollback = new DoCreateNetworkInstanceRollback()
-DoCreateNetworkInstanceRollback.setNetworkAdapterResponseCode(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:callActivity id="Activity_0620gqx" name="openstack Adapter" calledElement="openstackAdapterTask">
       <bpmn:extensionElements>
         <camunda:in source="CRENWKIR_rollbackNetworkRequest" target="openstackAdapterTaskRequest" />

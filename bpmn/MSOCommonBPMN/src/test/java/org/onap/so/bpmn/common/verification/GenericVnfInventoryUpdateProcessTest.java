@@ -39,9 +39,11 @@ import java.util.List;
 import java.util.Optional;
 import java.util.jar.JarFile;
 import org.camunda.bpm.engine.runtime.ProcessInstance;
+import org.camunda.bpm.model.bpmn.Bpmn;
+import org.camunda.bpm.model.bpmn.instance.ScriptTask;
+import org.camunda.bpm.model.bpmn.instance.ServiceTask;
 import org.junit.After;
 import org.junit.Before;
-import org.junit.Assume;
 import org.junit.Test;
 import org.mockito.MockedConstruction;
 import org.onap.aai.domain.yang.GenericVnf;
@@ -97,6 +99,17 @@ public class GenericVnfInventoryUpdateProcessTest extends WorkflowPersistenceSup
     public void restoreExternalInventory() {
         if (clients != null) {
             clients.close();
+        }
+    }
+
+    @Test
+    public void inventoryStepsUseJavaDelegates() throws Exception {
+        var model = Bpmn.readModelFromStream(new ByteArrayInputStream(productionResource()));
+        assertTrue(model.getModelElementsByType(ScriptTask.class).isEmpty());
+        for (String id : List.of("ProcessReceivedRequest", "QueryAAIForGenericVNF", "UpdateGenericVNF",
+                "AAIQueryFailure", "HandleUpdateGenericVNFFailure")) {
+            ServiceTask task = model.getModelElementById(id);
+            assertTrue(id, task.getCamundaClass().startsWith(UpdateAAIGenericVnf.class.getName() + "$"));
         }
     }
 
@@ -183,8 +196,6 @@ public class GenericVnfInventoryUpdateProcessTest extends WorkflowPersistenceSup
 
     @Test
     public void aDifferentModelInvariantStopsBeforePatching() {
-        Assume.assumeTrue("SO-4457: model mismatch logging fails before recording the workflow error",
-                Boolean.getBoolean("groovy.migration.verification"));
         ProcessInstance process = start("<persona-model-id>different-model</persona-model-id>"
                 + "<persona-model-version>v2</persona-model-version>");
         restart();

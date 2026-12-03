@@ -8,28 +8,19 @@
       <bpmn:incoming>SequenceFlow_0ow44q0_activate</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:sequenceFlow id="SequenceFlow_0ow44q0_activate" sourceRef="Task_023hred_activate" targetRef="EndEvent_1x6k78c_activate" />
-    <bpmn:scriptTask id="Task_023hred_activate" name="post SDNC activate call">
+    <bpmn:task id="Task_023hred_activate" name="post SDNC activate call">
       <bpmn:incoming>SequenceFlow_1vnx1pp_activate</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0ow44q0_activate</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcsi = new ActivateSDNCNetworkResource()
-dcsi.postActivateSDNCCall(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:task>
     <bpmn:sequenceFlow id="SequenceFlow_18l3crb_activate" sourceRef="Task_13sx2bp_activate" targetRef="ScriptTask_1gih50a_activate" />
-    <bpmn:scriptTask id="Task_13sx2bp_activate" name="Pre Process Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_13sx2bp_activate" name="Pre Process Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.ActivateSDNCNetworkResource$PreProcessRequest">
       <bpmn:incoming>SequenceFlow_1c92ks3_activate</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_18l3crb_activate</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcsi = new ActivateSDNCNetworkResource()
-dcsi.preProcessRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Task_0uwlr22_activate" name="Create progress update parameters After create" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_0uwlr22_activate" name="Create progress update parameters After create" camunda:class="org.onap.so.bpmn.infrastructure.scripts.ActivateSDNCNetworkResource$PrepareUpdateAfterActivateSDNCResource">
       <bpmn:incoming>SequenceFlow_13ee4rf</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1jr6zi0_activate</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcsi = new ActivateSDNCNetworkResource()
-dcsi.prepareUpdateAfterActivateSDNCResource(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:serviceTask id="ServiceTask_1cm8iwr_activate" name="update progress update">
       <bpmn:extensionElements>
         <camunda:connector>
@@ -55,13 +46,10 @@ dcsi.prepareUpdateAfterActivateSDNCResource(execution)</bpmn:script>
     <bpmn:sequenceFlow id="SequenceFlow_1jr6zi0_activate" sourceRef="Task_0uwlr22_activate" targetRef="ServiceTask_1cm8iwr_activate" />
     <bpmn:sequenceFlow id="SequenceFlow_1vnx1pp_activate" sourceRef="ServiceTask_1cm8iwr_activate" targetRef="Task_023hred_activate" />
     <bpmn:sequenceFlow id="SequenceFlow_1c92ks3_activate" sourceRef="createNS_StartEvent_activate" targetRef="Task_13sx2bp_activate" />
-    <bpmn:scriptTask id="ScriptTask_1gih50a_activate" name="Prepare SDNC Actiate request" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_1gih50a_activate" name="Prepare SDNC Actiate request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.ActivateSDNCNetworkResource$PrepareSDNCRequest">
       <bpmn:incoming>SequenceFlow_18l3crb_activate</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0sjrnv5_activate</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcsi = new ActivateSDNCNetworkResource()
-dcsi.prepareSDNCRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_0sjrnv5_activate" sourceRef="ScriptTask_1gih50a_activate" targetRef="CallActivity_1241bmd_activate" />
     <bpmn:callActivity id="CallActivity_1241bmd_activate" name="Call SDNC RSRC &#10; Adapter V1&#10;" calledElement="sdncAdapter">
       <bpmn:extensionElements>

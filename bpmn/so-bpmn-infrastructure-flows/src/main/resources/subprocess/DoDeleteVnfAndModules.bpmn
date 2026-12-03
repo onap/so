@@ -5,13 +5,10 @@
       <bpmn2:outgoing>SequenceFlow_1</bpmn2:outgoing>
     </bpmn2:startEvent>
     <bpmn2:sequenceFlow id="SequenceFlow_1" name="" sourceRef="StartEvent_1" targetRef="intialization" />
-    <bpmn2:scriptTask id="intialization" name="Intialization" scriptFormat="groovy">
+    <bpmn2:serviceTask id="intialization" name="Intialization" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteVnfAndModules$Prepare">
       <bpmn2:incoming>SequenceFlow_1</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_08nd69s</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-DoDeleteVnfAndModules deleteVnfAndModules = new DoDeleteVnfAndModules()
-deleteVnfAndModules.preProcessRequest(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:subProcess id="javaErrorHandlingSubProcess" name="Java Exception Handling Sub Process" triggeredByEvent="true">
       <bpmn2:endEvent id="EndEvent_4">
         <bpmn2:incoming>SequenceFlow_19</bpmn2:incoming>
@@ -50,7 +47,7 @@ deleteVnfAndModules.preProcessRequest(execution)]]></bpmn2:script>
     </bpmn2:callActivity>
     <bpmn2:sequenceFlow id="SequenceFlow_08nd69s" sourceRef="intialization" targetRef="QueryVnf" />
     <bpmn2:sequenceFlow id="SequenceFlow_1qrkdn3" name="yes" sourceRef="ExclusiveGateway_1amun4k" targetRef="PrepareModuleList">
-      <bpmn2:conditionExpression xsi:type="bpmn2:tFormalExpression" language="groovy"><![CDATA[execution.getVariable("DDVAM_nextModule") < execution.getVariable("DDVAM_moduleCount")]]></bpmn2:conditionExpression>
+      <bpmn2:conditionExpression xsi:type="bpmn2:tFormalExpression"><![CDATA[#{execution.getVariable("DDVAM_nextModule") < execution.getVariable("DDVAM_moduleCount")}]]></bpmn2:conditionExpression>
     </bpmn2:sequenceFlow>
     <bpmn2:callActivity id="DeleteVFModule" name="Delete VF Module" calledElement="DoDeleteVfModule">
       <bpmn2:extensionElements>
@@ -81,30 +78,21 @@ deleteVnfAndModules.preProcessRequest(execution)]]></bpmn2:script>
     <bpmn2:sequenceFlow id="SequenceFlow_1936oc0" name="no" sourceRef="ExclusiveGateway_1amun4k" targetRef="ExclusiveGateway_0189gqf" />
     <bpmn2:sequenceFlow id="SequenceFlow_05ujwz8" name="no" sourceRef="ExclusiveGateway_0189gqf" targetRef="DeleteVNF" />
     <bpmn2:sequenceFlow id="SequenceFlow_1uqlr6b" sourceRef="DeleteVNF" targetRef="EndEvent_2" />
-    <bpmn2:scriptTask id="QueryVnf" name="Query VNF" scriptFormat="groovy">
+    <bpmn2:serviceTask id="QueryVnf" name="Query VNF" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteVnfAndModules$QueryInventory">
       <bpmn2:incoming>SequenceFlow_08nd69s</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_0lu7b1v</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def ddvam = new DoDeleteVnfAndModules()
-ddvam.queryAAIVfModule(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
-    <bpmn2:scriptTask id="PrepareModuleList" name="Prepare Next Module To Delete" scriptFormat="groovy">
+    </bpmn2:serviceTask>
+    <bpmn2:serviceTask id="PrepareModuleList" name="Prepare Next Module To Delete" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteVnfAndModules$NextModule">
       <bpmn2:incoming>SequenceFlow_1qrkdn3</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1qoor0l</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def ddvam = new DoDeleteVnfAndModules()
-ddvam.prepareNextModuleToDelete(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_0lu7b1v" sourceRef="QueryVnf" targetRef="ExclusiveGateway_027lai5" />
     <bpmn2:sequenceFlow id="SequenceFlow_1qoor0l" sourceRef="PrepareModuleList" targetRef="ExclusiveGateway_0b36mti" />
-    <bpmn2:scriptTask id="PostProcessDeleteVfModule" name="PostProcess Delete VF Module" scriptFormat="groovy">
+    <bpmn2:serviceTask id="PostProcessDeleteVfModule" name="PostProcess Delete VF Module" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteVnfAndModules$AdvanceModule">
       <bpmn2:incoming>SequenceFlow_1p4ycii</bpmn2:incoming>
       <bpmn2:incoming>SequenceFlow_0xl033m</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_0t4yszi</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-int nextModule = execution.getVariable("DDVAM_nextModule")
-			execution.setVariable("DDVAM_nextModule", nextModule + 1)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:exclusiveGateway id="ExclusiveGateway_027lai5" name="Is SDNC Interaction Enabled?" default="SequenceFlow_1tt31qu">
       <bpmn2:incoming>SequenceFlow_0lu7b1v</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1tt31qu</bpmn2:outgoing>
@@ -117,21 +105,14 @@ int nextModule = execution.getVariable("DDVAM_nextModule")
     <bpmn2:sequenceFlow id="SequenceFlow_0fhhsyo" sourceRef="preProcessSDNCDeactivateRequest" targetRef="callSDNCAdapterTopologyDeactivate" />
     <bpmn2:sequenceFlow id="SequenceFlow_0qdn8k4" sourceRef="callSDNCAdapterTopologyDeactivate" targetRef="postProcessSDNCDeactivateRequest" />
     <bpmn2:sequenceFlow id="SequenceFlow_1fccvli" sourceRef="postProcessSDNCDeactivateRequest" targetRef="ExclusiveGateway_1amun4k" />
-    <bpmn2:scriptTask id="preProcessSDNCDeactivateRequest" name="PreProcess SDNC Deactivate Request" scriptFormat="groovy">
+    <bpmn2:serviceTask id="preProcessSDNCDeactivateRequest" name="PreProcess SDNC Deactivate Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteVnfAndModules$PrepareDeactivation">
       <bpmn2:incoming>SDNCInteractionEnabled1</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_0fhhsyo</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def ddvam = new DoDeleteVnfAndModules()
-ddvam.preProcessSDNCDeactivateRequest(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
-    <bpmn2:scriptTask id="postProcessSDNCDeactivateRequest" name="PostProcess SDNC Deactivate Request" scriptFormat="groovy">
+    </bpmn2:serviceTask>
+    <bpmn2:serviceTask id="postProcessSDNCDeactivateRequest" name="PostProcess SDNC Deactivate Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteVnfAndModules$ValidateDeactivation">
       <bpmn2:incoming>SequenceFlow_0qdn8k4</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1fccvli</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def ddvam = new DoDeleteVnfAndModules()
-String response = execution.getVariable("DDVAM_deactivateSDNCAdapterResponse")
-ddvam.validateSDNCResponse(execution, response, "deactivate")]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:callActivity id="callSDNCAdapterTopologyDeactivate" name="Call SDNC Adapter Topology Deactivate" calledElement="sdncAdapter">
       <bpmn2:extensionElements>
         <camunda:in source="DDVAM_deactivateSDNCRequest" target="sdncAdapterWorkflowRequest" />
@@ -151,13 +132,10 @@ ddvam.validateSDNCResponse(execution, response, "deactivate")]]></bpmn2:script>
     <bpmn2:sequenceFlow id="SequenceFlow_001uxa1" sourceRef="preProcessSDNCUnassignRequest" targetRef="callSDNCAdapterTopologyUnassign" />
     <bpmn2:sequenceFlow id="SequenceFlow_1x29mht" sourceRef="callSDNCAdapterTopologyUnassign" targetRef="postProcessSDNCUnassignRequest" />
     <bpmn2:sequenceFlow id="SequenceFlow_1x25m7t" sourceRef="postProcessSDNCUnassignRequest" targetRef="DeleteVNF" />
-    <bpmn2:scriptTask id="preProcessSDNCUnassignRequest" name="PreProcess SDNC Unassign Request" scriptFormat="groovy">
+    <bpmn2:serviceTask id="preProcessSDNCUnassignRequest" name="PreProcess SDNC Unassign Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteVnfAndModules$PrepareUnassignment">
       <bpmn2:incoming>SDNCInteractionEnabled2</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_001uxa1</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def ddvam = new DoDeleteVnfAndModules()
-ddvam.preProcessSDNCUnassignRequest(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:callActivity id="callSDNCAdapterTopologyUnassign" name="Call SDNC Adapter Topology Unassign" calledElement="sdncAdapter">
       <bpmn2:extensionElements>
         <camunda:in source="DDVAM_unassignSDNCRequest" target="sdncAdapterWorkflowRequest" />
@@ -171,14 +149,10 @@ ddvam.preProcessSDNCUnassignRequest(execution)]]></bpmn2:script>
       <bpmn2:incoming>SequenceFlow_001uxa1</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1x29mht</bpmn2:outgoing>
     </bpmn2:callActivity>
-    <bpmn2:scriptTask id="postProcessSDNCUnassignRequest" name="PostProcess SDNC Unassign Request" scriptFormat="groovy">
+    <bpmn2:serviceTask id="postProcessSDNCUnassignRequest" name="PostProcess SDNC Unassign Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteVnfAndModules$ValidateUnassignment">
       <bpmn2:incoming>SequenceFlow_1x29mht</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1x25m7t</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def ddvam = new DoDeleteVnfAndModules()
-String response = execution.getVariable("DDVAM_unassignSDNCAdapterResponse")
-ddvam.validateSDNCResponse(execution, response, "unassign")]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:exclusiveGateway id="ExclusiveGateway_0b36mti" name="Is SDNC Interaction Enabled?" default="SequenceFlow_1xujrk5">
       <bpmn2:incoming>SequenceFlow_1qoor0l</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1xujrk5</bpmn2:outgoing>

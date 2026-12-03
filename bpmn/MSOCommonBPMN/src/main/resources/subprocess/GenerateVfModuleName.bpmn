@@ -1,23 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="1.4.0">
+<bpmn:definitions xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="1.4.0">
   <bpmn:process id="GenerateVfModuleName" name="GenerateVfModuleName" isExecutable="true">
     <bpmn:startEvent id="StartEvent_1">
       <bpmn:outgoing>SequenceFlow_1opqmjl</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:scriptTask id="InitializeVariables" name="Initialize Variables" scriptFormat="groovy">
+    <bpmn:serviceTask id="InitializeVariables" name="Initialize Variables" camunda:class="org.onap.so.bpmn.common.scripts.GenerateVfModuleName$PreProcess">
       <bpmn:incoming>SequenceFlow_1opqmjl</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0aqc89s</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.common.scripts.*
-def generateVfModuleName = new GenerateVfModuleName()
-generateVfModuleName.preProcessRequest(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="QueryAAIForIndex" name="Query AAI for Index" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="QueryAAIForIndex" name="Query AAI for Index" camunda:class="org.onap.so.bpmn.common.scripts.GenerateVfModuleName$QueryInventory">
       <bpmn:incoming>SequenceFlow_0aqc89s</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1afb896</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.common.scripts.*
-def generateVfModuleName = new GenerateVfModuleName()
-generateVfModuleName.queryAAI(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_1opqmjl" sourceRef="StartEvent_1" targetRef="InitializeVariables" />
     <bpmn:sequenceFlow id="SequenceFlow_0aqc89s" sourceRef="InitializeVariables" targetRef="QueryAAIForIndex" />
     <bpmn:sequenceFlow id="SequenceFlow_1afb896" sourceRef="QueryAAIForIndex" targetRef="PostProcessAAIResponse" />
@@ -26,13 +20,10 @@ generateVfModuleName.queryAAI(execution)]]></bpmn:script>
       <bpmn:incoming>SequenceFlow_0o6nle0</bpmn:incoming>
       <bpmn:terminateEventDefinition />
     </bpmn:endEvent>
-    <bpmn:scriptTask id="PostProcessAAIResponse" name="Generate Name Based on Lowest Index" scriptFormat="groovy">
+    <bpmn:serviceTask id="PostProcessAAIResponse" name="Generate Name Based on Lowest Index" camunda:class="org.onap.so.bpmn.common.scripts.GenerateVfModuleName$GenerateName">
       <bpmn:incoming>SequenceFlow_1afb896</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0o6nle0</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.common.scripts.*
-def generateVfModuleName = new GenerateVfModuleName()
-generateVfModuleName.generateName(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_1">
     <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="GenerateVfModuleName">

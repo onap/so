@@ -4,29 +4,20 @@
     <bpmn:startEvent id="StartEvent_1" name="Start Resource Delete">
       <bpmn:outgoing>SequenceFlow_0stqur4</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:scriptTask id="ScriptTask_0ngvt9d" name="Prepare Delete Resource Recipe" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_0ngvt9d" name="Prepare Delete Resource Recipe" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteResourcesV1$PreResourceDelete">
       <bpmn:incoming>SequenceFlow_1oil1t3</bpmn:incoming>
       <bpmn:incoming>SequenceFlow_13nyd1j</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1qm7owo</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def ddrs = new DoDeleteResourcesV1()
-ddrs.preResourceDelete(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="ScriptTask_15zy0jf" name="Execute Delete Resource Recipe" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ScriptTask_15zy0jf" name="Execute Delete Resource Recipe" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteResourcesV1$ExecuteResourceDelete">
       <bpmn:incoming>SequenceFlow_098gain</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1ly5jrs</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def ddr = new DoDeleteResourcesV1()
-ddr.executeResourceDelete(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="ScriptTask_1gf78zz" name="Parse Next Resource" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ScriptTask_1gf78zz" name="Parse Next Resource" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteResourcesV1$ParseNextResource">
       <bpmn:incoming>SequenceFlow_1ly5jrs</bpmn:incoming>
       <bpmn:incoming>SequenceFlow_0djplpd</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0i1gez5</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def ddr = new DoDeleteResourcesV1()
-ddr.parseNextResource(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:exclusiveGateway id="ExclusiveGateway_0rtr0n7" name="Is All Resource Deleted">
       <bpmn:incoming>SequenceFlow_0i1gez5</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1oil1t3</bpmn:outgoing>
@@ -84,22 +75,16 @@ ddr.parseNextResource(execution)]]></bpmn:script>
       <bpmn:outgoing>SequenceFlow_0o21fg8</bpmn:outgoing>
     </bpmn:exclusiveGateway>
     <bpmn:sequenceFlow id="SequenceFlow_0o21fg8" sourceRef="ExclusiveGateway_1jybr0n" targetRef="EndEvent_17bzayo" />
-    <bpmn:scriptTask id="ScriptTask_12460xo" name="Sequense Resources" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_12460xo" name="Sequense Resources" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteResourcesV1$SequenceResource">
       <bpmn:incoming>SequenceFlow_14dezx8</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_13nyd1j</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def ddrs = new DoDeleteResourcesV1()
-ddrs.sequenceResource(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_13nyd1j" sourceRef="ScriptTask_12460xo" targetRef="ScriptTask_0ngvt9d" />
     <bpmn:sequenceFlow id="SequenceFlow_14dezx8" sourceRef="Task_1ue68b0" targetRef="ScriptTask_12460xo" />
-    <bpmn:scriptTask id="Task_1ue68b0" name="Preprocess Incoming Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_1ue68b0" name="Preprocess Incoming Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteResourcesV1$PreProcessRequest">
       <bpmn:incoming>SequenceFlow_0stqur4</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_14dezx8</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def ddrs = new DoDeleteResourcesV1()
-ddrs.preProcessRequest(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:exclusiveGateway id="ExclusiveGateway_0khn1my" name="Is The Resource Instance Exists">
       <bpmn:incoming>SequenceFlow_1qm7owo</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_098gain</bpmn:outgoing>
@@ -130,24 +115,18 @@ ddrs.preProcessRequest(execution)]]></bpmn:script>
       <bpmn:incoming>SequenceFlow_11bgbsh</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0djplpd</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:scriptTask id="ScriptTask_0shhhxr" name="Prepare progress finished for the resource" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_0shhhxr" name="Prepare progress finished for the resource" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteResourcesV1$PrepareFinishedProgressForResource">
       <bpmn:incoming>SequenceFlow_19ccmqv</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_11bgbsh</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def dcsi = new DoDeleteResourcesV1()
-dcsi.prepareFinishedProgressForResource(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_11bgbsh" sourceRef="ScriptTask_0shhhxr" targetRef="ServiceTask_1bw1mjh" />
     <bpmn:sequenceFlow id="SequenceFlow_19ccmqv" name="no" sourceRef="ExclusiveGateway_0khn1my" targetRef="ScriptTask_0shhhxr" />
     <bpmn:sequenceFlow id="SequenceFlow_0djplpd" sourceRef="ServiceTask_1bw1mjh" targetRef="ScriptTask_1gf78zz" />
     <bpmn:sequenceFlow id="SequenceFlow_11h5pba" sourceRef="prepareSDNCServiceTopologyDelete" targetRef="CallActivity_1ueonyc" />
-    <bpmn:scriptTask id="prepareSDNCServiceTopologyDelete" name="Prepare SDNC service Topology Deactivate" scriptFormat="groovy">
+    <bpmn:serviceTask id="prepareSDNCServiceTopologyDelete" name="Prepare SDNC service Topology Deactivate" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteResourcesV1$PrepareSDNCServiceDeactivateRequest">
       <bpmn:incoming>SequenceFlow_1s1nnmj</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_11h5pba</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def ddr = new DoDeleteResourcesV1()
-ddr.prepareSDNCServiceDeactivateRequest(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:callActivity id="CallActivity_1ueonyc" name="Call SDNC RSRC &#10; Adapter V1&#10;" calledElement="sdncAdapter">
       <bpmn:extensionElements>
         <camunda:in source="sdncAdapterWorkflowRequest" target="sdncAdapterWorkflowRequest" />
@@ -176,13 +155,10 @@ ddr.prepareSDNCServiceDeactivateRequest(execution)]]></bpmn:script>
       <bpmn:outgoing>SequenceFlow_14fx6hv</bpmn:outgoing>
     </bpmn:callActivity>
     <bpmn:sequenceFlow id="SequenceFlow_14fx6hv" sourceRef="CallActivity_0zuhttc" targetRef="ExclusiveGateway_1jybr0n" />
-    <bpmn:scriptTask id="ScriptTask_0k6kwv7" name="Prepare SDNC service Topology Delete" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_0k6kwv7" name="Prepare SDNC service Topology Delete" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteResourcesV1$PrepareSDNCServiceDeleteRequest">
       <bpmn:incoming>SequenceFlow_0gqlayv</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0etaubw</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def ddr = new DoDeleteResourcesV1()
-ddr.prepareSDNCServiceDeleteRequest(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_0etaubw" sourceRef="ScriptTask_0k6kwv7" targetRef="CallActivity_0zuhttc" />
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_1">

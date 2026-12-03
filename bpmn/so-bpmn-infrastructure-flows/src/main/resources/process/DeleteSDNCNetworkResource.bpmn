@@ -6,50 +6,35 @@
     </bpmn:startEvent>
     <bpmn:sequenceFlow id="SequenceFlow_1qo2pln_delete" sourceRef="deleteNetworkResource_StartEvent_delete" targetRef="Task_1dlrfiw_delete" />
     <bpmn:sequenceFlow id="SequenceFlow_0khtova_delete" sourceRef="PreprocessIncomingRequest_task_delete" targetRef="Task_0tfzqd4_delete" />
-    <bpmn:scriptTask id="PreprocessIncomingRequest_task_delete" name="prepare SDNC Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="PreprocessIncomingRequest_task_delete" name="prepare SDNC Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DeleteSDNCNetworkResource$PrepareSDNCRequest">
       <bpmn:incoming>SequenceFlow_0jh88qw_delete</bpmn:incoming>
       <bpmn:incoming>SequenceFlow_00vqgvt_delete</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0khtova_delete</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcsi = new DeleteSDNCNetworkResource()
-dcsi.prepareSDNCRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:endEvent id="EndEvent_1x6k78c_delete" name="delete SDNC call end">
       <bpmn:incoming>SequenceFlow_15wux6a_delete</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:sequenceFlow id="SequenceFlow_0ow44q0_delete" sourceRef="Task_023hred_delete" targetRef="ScriptTask_1emjxm2_delete" />
-    <bpmn:scriptTask id="Task_023hred_delete" name="post SDNC delete call">
+    <bpmn:task id="Task_023hred_delete" name="post SDNC delete call">
       <bpmn:incoming>SequenceFlow_0ds04u5_delete</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0ow44q0_delete</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcsi = new DeleteSDNCNetworkResource()
-dcsi.postDeleteSDNCCall(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:task>
     <bpmn:sequenceFlow id="SequenceFlow_0w2es8j_delete" sourceRef="Task_1dlrfiw_delete" targetRef="Task_13sx2bp_delete" />
     <bpmn:sequenceFlow id="SequenceFlow_18l3crb_delete" sourceRef="Task_13sx2bp_delete" targetRef="ExclusiveGateway_0xrgeq3_delete" />
-    <bpmn:scriptTask id="Task_1dlrfiw_delete" name="Set the Recipe DesignTimeParam" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_1dlrfiw_delete" name="Set the Recipe DesignTimeParam" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DeleteSDNCNetworkResource$InitializeRecipeParameters">
       <bpmn:incoming>SequenceFlow_1qo2pln_delete</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0w2es8j_delete</bpmn:outgoing>
-      <bpmn:script>String recipeParamXsdDemo="""{"operationType":"GRE"}"""
-String recipeParamXsd=""
-execution.setVariable("recipeParamXsd", recipeParamXsd)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Task_13sx2bp_delete" name="Pre Process Request" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_13sx2bp_delete" name="Pre Process Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DeleteSDNCNetworkResource$PreProcessRequest">
       <bpmn:incoming>SequenceFlow_0w2es8j_delete</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_18l3crb_delete</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcsi = new DeleteSDNCNetworkResource()
-dcsi.preProcessRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_1mz0vdx_delete" sourceRef="Task_0tfzqd4_delete" targetRef="Task_18tomkl_delete" />
     <bpmn:sequenceFlow id="SequenceFlow_15mvedq_delete" sourceRef="Task_18tomkl_delete" targetRef="CallActivity_0bj0odq" />
-    <bpmn:scriptTask id="Task_0tfzqd4_delete" name="Delete progress update parameters before delete" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_0tfzqd4_delete" name="Delete progress update parameters before delete" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DeleteSDNCNetworkResource$PrepareUpdateBeforeDeleteSDNCResource">
       <bpmn:incoming>SequenceFlow_0khtova_delete</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1mz0vdx_delete</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcsi = new DeleteSDNCNetworkResource()
-dcsi.prepareUpdateBeforeDeleteSDNCResource(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:serviceTask id="Task_18tomkl_delete" name="update progress update">
       <bpmn:extensionElements>
         <camunda:connector>
@@ -94,13 +79,10 @@ dcsi.prepareUpdateBeforeDeleteSDNCResource(execution)</bpmn:script>
       <bpmn:incoming>SequenceFlow_0yooswe_delete</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0ds04u5_delete</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:scriptTask id="ScriptTask_1emjxm2_delete" name="Send Sync Ack Response" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_1emjxm2_delete" name="Send Sync Ack Response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DeleteSDNCNetworkResource$SendSyncResponse">
       <bpmn:incoming>SequenceFlow_0ow44q0_delete</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_15wux6a_delete</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi = new  DeleteSDNCNetworkResource()
-csi.sendSyncResponse(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_15wux6a_delete" sourceRef="ScriptTask_1emjxm2_delete" targetRef="EndEvent_1x6k78c_delete" />
     <bpmn:sequenceFlow id="SequenceFlow_0ds04u5_delete" sourceRef="ServiceTask_1cm8iwr_delete" targetRef="Task_023hred_delete" />
     <bpmn:exclusiveGateway id="ExclusiveGateway_0xrgeq3_delete" name="is Deactivate Required">
@@ -128,13 +110,10 @@ csi.sendSyncResponse(execution)</bpmn:script>
       <bpmn:incoming>SequenceFlow_0h3klf0_delete</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_00vqgvt_delete</bpmn:outgoing>
     </bpmn:callActivity>
-    <bpmn:scriptTask id="Task_1ikbt2h_delete" name="Create progress update parameters After delete" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_1ikbt2h_delete" name="Create progress update parameters After delete" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DeleteSDNCNetworkResource$PrepareUpdateAfterDeleteSDNCResource">
       <bpmn:incoming>SequenceFlow_0lplazm</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0yooswe_delete</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def dcsi = new DeleteSDNCNetworkResource()
-dcsi.prepareUpdateAfterDeleteSDNCResource(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_0yooswe_delete" sourceRef="Task_1ikbt2h_delete" targetRef="ServiceTask_1cm8iwr_delete" />
     <bpmn:callActivity id="CallActivity_0bj0odq" name="Call SDNC RSRC &#10; Adapter V1&#10;" calledElement="sdncAdapter">
       <bpmn:extensionElements>

@@ -4,6 +4,8 @@
  * ================================================================================
  * Copyright (C) 2017 AT&T Intellectual Property. All rights reserved.
  * ================================================================================
+ * Modifications Copyright (C) 2026 Deutsche Telekom AG.
+ * ================================================================================
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -22,6 +24,7 @@ package org.onap.so.bpmn.infrastructure.scripts
 
 import com.github.tomakehurst.wiremock.junit.WireMockRule
 import org.camunda.bpm.engine.ProcessEngineServices
+import org.camunda.bpm.engine.delegate.BpmnError
 import org.camunda.bpm.engine.RepositoryService
 import org.camunda.bpm.engine.impl.persistence.entity.ExecutionEntity
 import org.camunda.bpm.engine.repository.ProcessDefinition
@@ -122,6 +125,20 @@ public class DoDeleteVnfAndModulesTest extends MsoGroovyTest{
         mockAAIGenericVnf("12345","__files/AAI/GenericVnfVfModule.json")
         doDeleteVnfAndModules.queryAAIVfModule(mockExecution)
         Mockito.verify(mockExecution).setVariable("DCVFM_queryAAIVfModuleResponseCode", 200)
+    }
+
+    @Test
+    public void refusesToDeleteInventoryModulesWhenDecompositionIsEmpty() {
+        when(mockExecution.getVariable("vnfId")).thenReturn("12345")
+        when(mockExecution.getVariable("DDVAM_vfModulesFromDecomposition")).thenReturn([])
+        mockAAIGenericVnf("12345", "__files/AAI/GenericVnfVfModule.json")
+
+        Assert.assertThrows(BpmnError.class, { doDeleteVnfAndModules.queryAAIVfModule(mockExecution) })
+
+        ArgumentCaptor<WorkflowException> failure = ArgumentCaptor.forClass(WorkflowException.class)
+        Mockito.verify(mockExecution).setVariable(Mockito.eq("WorkflowException"), failure.capture())
+        Assert.assertEquals(1002, failure.getValue().getErrorCode())
+        Mockito.verify(mockExecution, never()).setVariable(Mockito.eq("DDVAM_vfModules"), Mockito.any())
     }
 
     private ExecutionEntity setupMock() {
