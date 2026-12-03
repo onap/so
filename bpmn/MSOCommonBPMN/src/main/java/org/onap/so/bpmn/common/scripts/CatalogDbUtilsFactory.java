@@ -20,14 +20,14 @@
  * ============LICENSE_END=========================================================
  */
 
-package org.onap.so.bpmn.common.scripts
+package org.onap.so.bpmn.common.scripts;
 
-import org.onap.so.bpmn.core.json.JsonUtils
-import org.onap.so.client.HttpClientFactory
+import org.onap.so.bpmn.core.json.JsonUtils;
+import org.onap.so.client.HttpClientFactory;
 
 public class CatalogDbUtilsFactory {
 
-    CatalogDbUtils create() {
-        return new CatalogDbUtils(new HttpClientFactory(), new JsonUtils())
+    public CatalogDbUtils create() {
+        return new CatalogDbUtils(new HttpClientFactory(), new JsonUtils());
     }
 }

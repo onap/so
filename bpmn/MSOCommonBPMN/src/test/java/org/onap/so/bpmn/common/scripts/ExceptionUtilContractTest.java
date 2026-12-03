@@ -41,7 +41,6 @@ import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
 import org.camunda.bpm.engine.delegate.BpmnError;
 import org.camunda.bpm.engine.delegate.DelegateExecution;
-import org.junit.Assume;
 import org.junit.Test;
 import org.onap.logging.filter.base.ONAPComponentsList;
 import org.onap.so.bpmn.core.WorkflowException;
@@ -118,8 +117,6 @@ public class ExceptionUtilContractTest {
 
     @Test
     public void javaExceptionDoesNotSwallowABpmnErrorFromErrorStorage() {
-        Assume.assumeTrue("SO-4443: ExceptionUtil logging masks BpmnError; verification profile reproduces the blocker",
-                Boolean.getBoolean("groovy.migration.verification"));
         Map<String, Object> variables = variables();
         DelegateExecution execution = execution(variables);
         BpmnError original = new BpmnError("storage-error", "Cannot store workflow error");
@@ -201,6 +198,20 @@ public class ExceptionUtilContractTest {
         assertEquals("Internal Error",
                 document.getElementsByTagNameNS(ERROR_NAMESPACE, "ErrorMessage").item(0).getTextContent());
         assertEquals("2500", document.getElementsByTagNameNS(ERROR_NAMESPACE, "ErrorCode").item(0).getTextContent());
+    }
+
+    @Test
+    public void errorAccessorsReturnTheStoredDetails() {
+        WorkflowException error = new WorkflowException("CreateVCEV2", 400, "SDNC Test Error");
+
+        assertEquals(400, utility.getErrorCode(error));
+        assertEquals("SDNC Test Error", utility.getErrorMessage(error, "CreateVCEV2"));
+    }
+
+    @Test
+    public void errorAccessorsSupplyFallbacksWhenNoErrorExists() {
+        assertEquals(2500, utility.getErrorCode(null));
+        assertEquals("Unexpected error encountered in CreateVCEV2", utility.getErrorMessage(null, "CreateVCEV2"));
     }
 
     private static Map<String, Object> variables() {
