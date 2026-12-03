@@ -10,23 +10,16 @@
         <bpmn2:incoming>SequenceFlow_22</bpmn2:incoming>
       </bpmn2:endEvent>
       <bpmn2:sequenceFlow id="SequenceFlow_12" name="" sourceRef="CatchExceptions" targetRef="SetFailedRollbackStatus" />
-      <bpmn2:scriptTask id="LogSaveWorkflowException" name="Log and Save Workflow Exception" scriptFormat="groovy">
+      <bpmn2:serviceTask id="LogSaveWorkflowException" name="Log and Save Workflow Exception" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateVnfAndModulesRollback$LogSaveWorkflowException">
         <bpmn2:incoming>SequenceFlow_1wch84s</bpmn2:incoming>
         <bpmn2:outgoing>SequenceFlow_22</bpmn2:outgoing>
-        <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def dcvfmr = new DoCreateVfModuleRollback()
-dcvfmr.logWorkflowException(execution, 'DoCreateVfModuleRollback caught an event')
-dcvfmr.saveWorkflowException(execution, 'DCVFMR_CaughtWorkflowException1')]]></bpmn2:script>
-      </bpmn2:scriptTask>
+      </bpmn2:serviceTask>
       <bpmn2:sequenceFlow id="SequenceFlow_22" name="" sourceRef="LogSaveWorkflowException" targetRef="EndEvent_1" />
       <bpmn2:sequenceFlow id="SequenceFlow_1wch84s" sourceRef="SetFailedRollbackStatus" targetRef="LogSaveWorkflowException" />
-      <bpmn2:scriptTask id="SetFailedRollbackStatus" name="Set Failed Rollback Status" scriptFormat="groovy">
+      <bpmn2:serviceTask id="SetFailedRollbackStatus" name="Set Failed Rollback Status" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateVnfAndModulesRollback$SetFailedRollbackStatus">
         <bpmn2:incoming>SequenceFlow_12</bpmn2:incoming>
         <bpmn2:outgoing>SequenceFlow_1wch84s</bpmn2:outgoing>
-        <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def dcvamr= new DoCreateVnfAndModulesRollback()
-dcvamr.setFailedRollbackStatus(execution)]]></bpmn2:script>
-      </bpmn2:scriptTask>
+      </bpmn2:serviceTask>
     </bpmn2:subProcess>
     <bpmn2:boundaryEvent id="BoundaryEvent_1" name="" attachedToRef="SubProcess_1">
       <bpmn2:outgoing>SequenceFlow_23</bpmn2:outgoing>
@@ -57,22 +50,16 @@ dcvamr.setFailedRollbackStatus(execution)]]></bpmn2:script>
       <bpmn2:incoming>SequenceFlow_03cc9y6</bpmn2:incoming>
     </bpmn2:endEvent>
     <bpmn2:sequenceFlow id="SequenceFlow_1537b7m" sourceRef="StartEvent_1gai4qr" targetRef="PreProcessRequest" />
-    <bpmn2:scriptTask id="PreProcessRequest" name="PreProcess Request" scriptFormat="groovy">
+    <bpmn2:serviceTask id="PreProcessRequest" name="PreProcess Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateVnfAndModulesRollback$PreProcessRequest">
       <bpmn2:incoming>SequenceFlow_1537b7m</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_0bmsi5h</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def dcvamr = new DoCreateVnfAndModulesRollback()
-dcvamr.preProcessRequest(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_0bmsi5h" sourceRef="PreProcessRequest" targetRef="ExclusiveGateway_01o1lkn" />
     <bpmn2:sequenceFlow id="SequenceFlow_1ycq005" sourceRef="Task_1sbxjc8" targetRef="RollbackCreateVFModule" />
-    <bpmn2:scriptTask id="Task_1sbxjc8" name="Prepare Rollback Create VF Module Request" scriptFormat="groovy">
+    <bpmn2:serviceTask id="Task_1sbxjc8" name="Prepare Rollback Create VF Module Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateVnfAndModulesRollback$PreProcessCreateVfModuleRollback">
       <bpmn2:incoming>SequenceFlow_0v85t87</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1ycq005</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def dcvamr = new DoCreateVnfAndModulesRollback()
-dcvamr.preProcessCreateVfModuleRollback(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:callActivity id="RollbackCreateVFModule" name="Rollback Create VF Module " calledElement="DoCreateVfModuleRollback">
       <bpmn2:extensionElements>
         <camunda:in source="DCVAMR_RollbackData" target="rollbackData" />
@@ -108,29 +95,19 @@ dcvamr.preProcessCreateVfModuleRollback(execution)]]></bpmn2:script>
       <bpmn2:outgoing>SequenceFlow_04yd2yr</bpmn2:outgoing>
     </bpmn2:callActivity>
     <bpmn2:sequenceFlow id="SequenceFlow_181hb2a" sourceRef="RollbackCreateVFModule" targetRef="Task_0kf9oby" />
-    <bpmn2:scriptTask id="Task_0kf9oby" name="PostProcess Rollback Create VF Module" scriptFormat="groovy">
+    <bpmn2:serviceTask id="Task_0kf9oby" name="PostProcess Rollback Create VF Module" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateVnfAndModulesRollback$PostProcessCreateVfModuleRollback">
       <bpmn2:incoming>SequenceFlow_181hb2a</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1srw52v</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def dcvamr = new DoCreateVnfAndModulesRollback()
-dcvamr.postProcessCreateVfModuleRollback(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_1srw52v" sourceRef="Task_0kf9oby" targetRef="ExclusiveGateway_12v8g91" />
-    <bpmn2:scriptTask id="PreProcessSDNCDeactivateRequest" name="PreProcess SDNC Deactivate Request" scriptFormat="groovy">
+    <bpmn2:serviceTask id="PreProcessSDNCDeactivateRequest" name="PreProcess SDNC Deactivate Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateVnfAndModulesRollback$PreProcessSDNCDeactivateRequest">
       <bpmn2:incoming>SDNCDeactivateYes</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_0nysmc9</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def dcvamr= new DoCreateVnfAndModulesRollback()
-dcvamr.preProcessSDNCDeactivateRequest(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
-    <bpmn2:scriptTask id="ScriptTask_1ug98j4" name="PostProcess SDNC Deactivate Request" scriptFormat="groovy">
+    </bpmn2:serviceTask>
+    <bpmn2:serviceTask id="ScriptTask_1ug98j4" name="PostProcess SDNC Deactivate Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateVnfAndModulesRollback$ValidateDeactivation">
       <bpmn2:incoming>SequenceFlow_1hc04x2</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_19xaddm</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def dcvamr = new DoDeleteVnfAndModules()
-String response = execution.getVariable("DCVAMR_deactivateSDNCAdapterResponse")
-dcvamr.validateSDNCResponse(execution, response, "deactivate")]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:callActivity id="SDNCAdapterTopologyDeactivate" name="Call SDNC Adapter Topology Deactivate" calledElement="sdncAdapter">
       <bpmn2:extensionElements>
         <camunda:in source="DCVAMR_deactivateSDNCRequest" target="sdncAdapterWorkflowRequest" />
@@ -162,13 +139,10 @@ dcvamr.validateSDNCResponse(execution, response, "deactivate")]]></bpmn2:script>
       <bpmn2:outgoing>SequenceFlow_01am36p</bpmn2:outgoing>
     </bpmn2:exclusiveGateway>
     <bpmn2:sequenceFlow id="SequenceFlow_1g6psjt" name="no" sourceRef="ExclusiveGateway_07kr3gt" targetRef="ExclusiveGateway_09ajxqr" />
-    <bpmn2:scriptTask id="ScriptTask_1ma7nvr" name="PreProcess SDNC Unassign Request" scriptFormat="groovy">
+    <bpmn2:serviceTask id="ScriptTask_1ma7nvr" name="PreProcess SDNC Unassign Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateVnfAndModulesRollback$PreProcessSDNCUnassignRequest">
       <bpmn2:incoming>SequenceFlow_01am36p</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_0a5ecvu</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def dcvamr= new DoCreateVnfAndModulesRollback()
-dcvamr.preProcessSDNCUnassignRequest(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:callActivity id="CallActivity_018fqnd" name="Call SDNC Adapter Topology Unassign" calledElement="sdncAdapter">
       <bpmn2:extensionElements>
         <camunda:in source="DCVAMR_unassignSDNCRequest" target="sdncAdapterWorkflowRequest" />
@@ -182,14 +156,10 @@ dcvamr.preProcessSDNCUnassignRequest(execution)]]></bpmn2:script>
       <bpmn2:incoming>SequenceFlow_0a5ecvu</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1ilok6u</bpmn2:outgoing>
     </bpmn2:callActivity>
-    <bpmn2:scriptTask id="ScriptTask_0b3jyb7" name="PostProcess SDNC Unassign Request" scriptFormat="groovy">
+    <bpmn2:serviceTask id="ScriptTask_0b3jyb7" name="PostProcess SDNC Unassign Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateVnfAndModulesRollback$ValidateUnassignment">
       <bpmn2:incoming>SequenceFlow_1ilok6u</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_152tazp</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def dcvamr = new DoDeleteVnfAndModules()
-String response = execution.getVariable("DCVAMR_unassignSDNCAdapterResponse")
-dcvamr.validateSDNCResponse(execution, response, "unassign")]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_0a5ecvu" sourceRef="ScriptTask_1ma7nvr" targetRef="CallActivity_018fqnd" />
     <bpmn2:sequenceFlow id="SequenceFlow_1ilok6u" sourceRef="CallActivity_018fqnd" targetRef="ScriptTask_0b3jyb7" />
     <bpmn2:sequenceFlow id="SequenceFlow_152tazp" sourceRef="ScriptTask_0b3jyb7" targetRef="ExclusiveGateway_09ajxqr" />
@@ -206,14 +176,11 @@ dcvamr.validateSDNCResponse(execution, response, "unassign")]]></bpmn2:script>
       <bpmn2:conditionExpression xsi:type="bpmn2:tFormalExpression"><![CDATA[#{execution.getVariable("skipRollback" )  == true}]]></bpmn2:conditionExpression>
     </bpmn2:sequenceFlow>
     <bpmn2:sequenceFlow id="SequenceFlow_03cc9y6" sourceRef="SetSuccessfulRollbackStatus" targetRef="EndEvent_1seag7u" />
-    <bpmn2:scriptTask id="SetSuccessfulRollbackStatus" name="Set Successful Rollback Status" scriptFormat="groovy">
+    <bpmn2:serviceTask id="SetSuccessfulRollbackStatus" name="Set Successful Rollback Status" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateVnfAndModulesRollback$SetSuccessfulRollbackStatus">
       <bpmn2:incoming>SequenceFlow_1yas9ol</bpmn2:incoming>
       <bpmn2:incoming>SequenceFlow_04yd2yr</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_03cc9y6</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def dcvamr= new DoCreateVnfAndModulesRollback()
-dcvamr.setSuccessfulRollbackStatus(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
   </bpmn2:process>
   <bpmn2:error id="Error_1" name="MSO Workflow Exception" errorCode="MSOWorkflowException" />
   <bpmn2:message id="Message_1" name="DoCreateVfModuleRollbackRequest" />
