@@ -134,7 +134,7 @@ nss.prepareTnFhRequest(execution)</bpmn:script>
 def nss = new DoModifyAccessNSSI()
 nss.createFhAllocateNssiJobQuery(execution)</bpmn:script>
     </bpmn:scriptTask>
-    <bpmn:callActivity id="Activity_07kzsym" name="Query Job status" calledElement="QueryJobStatus ">
+    <bpmn:callActivity id="Activity_07kzsym" name="Query Job status" calledElement="QueryJobStatus">
       <bpmn:extensionElements>
         <camunda:in source="esrInfo" target="esrInfo" />
         <camunda:in source="serviceInfo" target="serviceInfo" />
@@ -171,7 +171,7 @@ nss.prepareTnMhRequest(execution)</bpmn:script>
 def nss = new DoModifyAccessNSSI()
 nss.createMhAllocateNssiJobQuery(execution)</bpmn:script>
     </bpmn:scriptTask>
-    <bpmn:callActivity id="Activity_031x96n" name="Query Job status" calledElement="QueryJobStatus ">
+    <bpmn:callActivity id="Activity_031x96n" name="Query Job status" calledElement="QueryJobStatus">
       <bpmn:extensionElements>
         <camunda:in source="esrInfo" target="esrInfo" />
         <camunda:in source="serviceInfo" target="serviceInfo" />
@@ -231,7 +231,7 @@ nss.prepareTnFhDeallocateRequest(execution)</bpmn:script>
 def nss = new DoModifyAccessNSSI()
 nss.createFhAllocateNssiJobQuery(execution)</bpmn:script>
     </bpmn:scriptTask>
-    <bpmn:callActivity id="Activity_0sjyngn" name="Query Job status" calledElement="QueryJobStatus ">
+    <bpmn:callActivity id="Activity_0sjyngn" name="Query Job status" calledElement="QueryJobStatus">
       <bpmn:extensionElements>
         <camunda:in source="esrInfo" target="esrInfo" />
         <camunda:in source="serviceInfo" target="serviceInfo" />
@@ -275,7 +275,7 @@ nss.prepareTnMhDeallocateRequest(execution)</bpmn:script>
 def nss = new DoModifyAccessNSSI()
 nss.createMhAllocateNssiJobQuery(execution)</bpmn:script>
     </bpmn:scriptTask>
-    <bpmn:callActivity id="Activity_18gqpmg" name="Query Job status" calledElement="QueryJobStatus ">
+    <bpmn:callActivity id="Activity_18gqpmg" name="Query Job status" calledElement="QueryJobStatus">
       <bpmn:extensionElements>
         <camunda:in source="esrInfo" target="esrInfo" />
         <camunda:in source="serviceInfo" target="serviceInfo" />
