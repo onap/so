@@ -17,7 +17,6 @@
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-    <so.project.version>${project.version}</so.project.version>
     <docker.skip>false</docker.skip>
     <docker.skip.build>false</docker.skip.build>
     <docker.skip.push>false</docker.skip.push>
@@ -31,31 +30,35 @@
     <finalName>${project.artifactId}-${project.version}</finalName>
     <plugins>
       <plugin>
-        <groupId>org.codehaus.groovy.maven</groupId>
-        <artifactId>gmaven-plugin</artifactId>
-        <version>1.0</version>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>build-helper-maven-plugin</artifactId>
         <executions>
           <execution>
+            <id>docker-staging-alias</id>
             <phase>validate</phase>
             <goals>
-              <goal>execute</goal>
+              <goal>regex-property</goal>
             </goals>
             <configuration>
-              <source>
-                println 'Project version: ' + project.properties['so.project.version'];
-                def versionArray;
-                if ( project.properties['so.project.version'] != null ) {
-                  versionArray = project.properties['so.project.version'].split('-');
-                }
-
-                if ( project.properties['so.project.version'].endsWith("-SNAPSHOT") ) {
-                  project.properties['project.docker.latesttag.version']=versionArray[0] + "-SNAPSHOT-latest";
-                } else {
-                  project.properties['project.docker.latesttag.version']=versionArray[0] + "-STAGING-latest";
-                }
-
-                println 'New tag for docker: ' + project.properties['project.docker.latesttag.version'];
-              </source>
+              <name>project.docker.latesttag.version</name>
+              <value>${project.version}</value>
+              <regex>^(?!.*-SNAPSHOT$)([^-]*)(?:-.*)?$</regex>
+              <replacement>$1-STAGING-latest</replacement>
+              <failIfNoMatch>false</failIfNoMatch>
+            </configuration>
+          </execution>
+          <execution>
+            <id>docker-snapshot-alias</id>
+            <phase>validate</phase>
+            <goals>
+              <goal>regex-property</goal>
+            </goals>
+            <configuration>
+              <name>project.docker.latesttag.version</name>
+              <value>${project.docker.latesttag.version}</value>
+              <regex>^([^-]*)(?:-.*)?-SNAPSHOT$</regex>
+              <replacement>$1-SNAPSHOT-latest</replacement>
+              <failIfNoMatch>false</failIfNoMatch>
             </configuration>
           </execution>
         </executions>

@@ -11,6 +11,8 @@
   <name>mso-openstack-adapters</name>
   <description>Consolidate openstack adapters into one Spring Boot project</description>
   <properties>
+    <!-- This module also contains a legacy Maven wrapper directory. -->
+    <base-path>${project.basedir}/../..</base-path>
     <openfeign.version>10.1.0</openfeign.version>
   </properties>
   <build>
