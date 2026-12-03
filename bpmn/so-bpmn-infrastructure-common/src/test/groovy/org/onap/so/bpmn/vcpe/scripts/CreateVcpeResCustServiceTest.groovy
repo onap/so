@@ -252,8 +252,6 @@ class CreateVcpeResCustServiceTest extends GroovyTestBase {
         CreateVcpeResCustService CreateVcpeResCustService = new CreateVcpeResCustService()
         CreateVcpeResCustService.sendSyncResponse(mex)
 
-        verify(mex).getVariable(DBGFLAG)
-
         verify(mex).setVariable(processName + "WorkflowResponseSent", "true")
 
         assertEquals("202", map.get(processName + "ResponseCode"))
@@ -873,8 +871,6 @@ class CreateVcpeResCustServiceTest extends GroovyTestBase {
         CreateVcpeResCustService CreateVcpeResCustService = new CreateVcpeResCustService()
         CreateVcpeResCustService.prepareFalloutRequest(mex)
 
-        verify(mex, times(4)).getVariable("WorkflowException")
-
         def fo = map.get(Prefix + "falloutRequest")
 
         assertTrue(fo.indexOf("<hello>world</") >= 0)
@@ -906,8 +902,6 @@ class CreateVcpeResCustServiceTest extends GroovyTestBase {
         CreateVcpeResCustService CreateVcpeResCustService = new CreateVcpeResCustService()
         CreateVcpeResCustService.sendSyncError(mex)
 
-        verify(mex).getVariable(DBGFLAG)
-
         verify(mex).setVariable(processName + "WorkflowResponseSent", "true")
 
         assertEquals("500", map.get(processName + "ResponseCode"))
@@ -931,8 +925,6 @@ class CreateVcpeResCustServiceTest extends GroovyTestBase {
         CreateVcpeResCustService CreateVcpeResCustService = new CreateVcpeResCustService()
         CreateVcpeResCustService.sendSyncError(mex)
 
-        verify(mex).getVariable(DBGFLAG)
-
         verify(mex).setVariable(processName + "WorkflowResponseSent", "true")
 
         assertEquals("500", map.get(processName + "ResponseCode"))
@@ -955,8 +947,6 @@ class CreateVcpeResCustServiceTest extends GroovyTestBase {
 
         CreateVcpeResCustService CreateVcpeResCustService = new CreateVcpeResCustService()
         CreateVcpeResCustService.sendSyncError(mex)
-
-        verify(mex).getVariable(DBGFLAG)
 
         verify(mex).setVariable(processName + "WorkflowResponseSent", "true")
 
@@ -1049,7 +1039,6 @@ class CreateVcpeResCustServiceTest extends GroovyTestBase {
     }
 
     private initSendSyncResponse(ExecutionEntity mex) {
-        when(mex.getVariable(DBGFLAG)).thenReturn("true")
         when(mex.getVariable("mso-request-id")).thenReturn("mri")
         when(mex.getVariable("serviceInstanceId")).thenReturn("sii")
     }
@@ -1247,7 +1236,6 @@ class CreateVcpeResCustServiceTest extends GroovyTestBase {
     private initPrepareFalloutRequest(ExecutionEntity mex) {
         WorkflowException wfe = mock(WorkflowException.class)
 
-        when(mex.getVariable(DBGFLAG)).thenReturn("true")
         when(mex.getVariable("WorkflowException")).thenReturn(wfe)
         when(mex.getVariable(Prefix + "requestInfo")).thenReturn("<hello>world</hello>")
 
@@ -1257,7 +1245,6 @@ class CreateVcpeResCustServiceTest extends GroovyTestBase {
     private initSendSyncError(ExecutionEntity mex) {
         WorkflowException wfe = mock(WorkflowException.class)
 
-        when(mex.getVariable(DBGFLAG)).thenReturn("true")
         when(mex.getVariable("mso-request-id")).thenReturn("mri")
         when(mex.getVariable("WorkflowException")).thenReturn(wfe)
 

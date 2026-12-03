@@ -960,7 +960,6 @@ String rollbackNetworkRequest =
 			when(mockExecution.getVariable("so.auth.username")).thenReturn("poBpmn")
 			when(mockExecution.getVariable("so.auth.password")).thenReturn("password1\$")
 			when(mockExecution.getVariable("mso.msoKey")).thenReturn("07a7159d3bf51a0e53be7a8f89699be7")
-			when(mockExecution.getVariable("isDebugLogEnabled")).thenReturn("true")
 			when(mockExecution.getVariable("mso.rollback")).thenReturn("true")
 			when(mockExecution.getVariable("disableRollback")).thenReturn("true")
 
@@ -972,7 +971,6 @@ String rollbackNetworkRequest =
 				println " Test End - Handle catch-throw BpmnError()! "
 			}
 
-			verify(mockExecution, atLeast(1)).getVariable("isDebugLogEnabled")
 			verify(mockExecution, atLeast(1)).setVariable("prefix", Prefix + "")
 
 			//verify variable initialization
@@ -1017,7 +1015,6 @@ String rollbackNetworkRequest =
 			when(mockExecution.getVariable("so.auth.username")).thenReturn("poBpmn")
 			when(mockExecution.getVariable("so.auth.password")).thenReturn("password1\$")
 			when(mockExecution.getVariable("mso.msoKey")).thenReturn("07a7159d3bf51a0e53be7a8f89699be7")
-			when(mockExecution.getVariable("isDebugLogEnabled")).thenReturn("true")
 			when(mockExecution.getVariable("mso.rollback")).thenReturn("true")
 			when(mockExecution.getVariable("disableRollback")).thenReturn("true")
 
@@ -1032,7 +1029,6 @@ String rollbackNetworkRequest =
 			//MockitoDebuggerImpl preDebugger = new MockitoDebuggerImpl()
 			//preDebugger.printInvocations(mockExecution)
 
-			verify(mockExecution, atLeast(1)).getVariable("isDebugLogEnabled")
 			verify(mockExecution, atLeast(1)).setVariable("prefix", Prefix + "")
 
 			//verify variable initialization

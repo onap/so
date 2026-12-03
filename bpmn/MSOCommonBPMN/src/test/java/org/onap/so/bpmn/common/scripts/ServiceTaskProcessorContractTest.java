@@ -287,6 +287,18 @@ public class ServiceTaskProcessorContractTest {
         }
     }
 
+    @Test
+    public void namedLegacyTaskReceivesTheExecutionAndAdditionalArguments() {
+        processor.executeMethod("legacyTask", execution, "payload");
+        assertEquals("payload", variables.get("legacyResult"));
+    }
+
+    @Test
+    public void missingLegacyMethodLeavesExecutionVariablesUntouched() {
+        processor.executeMethod("unknownTask", execution);
+        verify(execution, never()).setVariable(anyString(), any());
+    }
+
     private void assertPayload(String name, Object expected) {
         assertTrue(variables.get(name) instanceof VariableMap);
         VariableMap map = (VariableMap) variables.get(name);
@@ -312,6 +324,10 @@ public class ServiceTaskProcessorContractTest {
     private static class Processor extends AbstractServiceTaskProcessor {
         @Override
         public void preProcessRequest(DelegateExecution execution) {}
+
+        public void legacyTask(DelegateExecution execution, String argument) {
+            execution.setVariable("legacyResult", argument);
+        }
 
         void respond(DelegateExecution execution, Object code, String body) {
             sendWorkflowResponse(execution, code, body);
