@@ -40,12 +40,19 @@ import static org.mockito.Mockito.mockStatic;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import java.io.InputStream;
 import java.net.URL;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import javax.script.ScriptEngineManager;
 import org.camunda.bpm.engine.MismatchingMessageCorrelationException;
 import org.camunda.bpm.engine.delegate.DelegateExecution;
 import org.camunda.bpm.engine.history.HistoricVariableInstance;
+import org.camunda.bpm.engine.impl.cfg.AbstractProcessEnginePlugin;
+import org.camunda.bpm.engine.impl.cfg.ProcessEngineConfigurationImpl;
+import org.camunda.bpm.engine.impl.cfg.ProcessEnginePlugin;
+import org.camunda.bpm.engine.impl.scripting.engine.DefaultScriptEngineResolver;
 import org.camunda.bpm.engine.impl.util.ClockUtil;
 import org.camunda.bpm.engine.repository.ProcessDefinition;
 import org.camunda.bpm.engine.runtime.Job;
@@ -61,6 +68,19 @@ import org.onap.so.bpmn.core.WorkflowException;
 public class OofWorkflowPersistenceTest extends WorkflowPersistenceSupport {
     private WireMockServer requests;
     private MockedStatic<UrnPropertiesReader> properties;
+
+    @Override
+    protected List<ProcessEnginePlugin> processEnginePlugins() {
+        List<ProcessEnginePlugin> plugins = new ArrayList<>(super.processEnginePlugins());
+        plugins.add(new AbstractProcessEnginePlugin() {
+            @Override
+            public void preInit(ProcessEngineConfigurationImpl configuration) {
+                configuration.setEnableFetchScriptEngineFromProcessApplication(false);
+                configuration.setScriptEngineResolver(new DefaultScriptEngineResolver(new ScriptEngineManager(null)));
+            }
+        });
+        return plugins;
+    }
 
     @Before
     public void deployOofAndConfigureItsExternalBoundary() throws Exception {
