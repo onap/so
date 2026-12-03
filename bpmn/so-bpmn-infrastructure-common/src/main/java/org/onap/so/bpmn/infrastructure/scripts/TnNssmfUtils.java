@@ -21,13 +21,14 @@
 package org.onap.so.bpmn.infrastructure.scripts;
 
 import static org.apache.commons.lang3.StringUtils.isBlank;
+import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import org.codehaus.groovy.runtime.InvokerHelper;
-import org.codehaus.groovy.runtime.typehandling.DefaultTypeTransformation;
+import java.util.function.Predicate;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.camunda.bpm.engine.delegate.BpmnError;
 import org.camunda.bpm.engine.delegate.DelegateExecution;
 import org.onap.aai.domain.yang.AllottedResources;
@@ -45,7 +46,9 @@ import org.onap.aaiclient.client.aai.entities.uri.AAIUriFactory;
 import org.onap.aaiclient.client.aai.entities.uri.AAIClientUriFactory;
 import org.onap.aaiclient.client.generated.fluentbuilders.AAIFluentTypeBuilder;
 import org.onap.aaiclient.client.graphinventory.GraphInventoryObjectName;
+import org.onap.aaiclient.client.graphinventory.GraphInventoryRelationships;
 import org.onap.so.bpmn.common.scripts.ExceptionUtil;
+import org.onap.so.bpmn.common.scripts.WorkflowVariables;
 import org.onap.so.bpmn.common.scripts.MsoUtils;
 import org.onap.so.bpmn.common.scripts.SDNCAdapterUtils;
 import org.onap.so.bpmn.core.RollbackData;
@@ -236,8 +239,7 @@ public class TnNssmfUtils {
         }
 
         WorkflowException workflowException = (WorkflowException) execution.getVariable("WorkflowException");
-        boolean successIndicator =
-                DefaultTypeTransformation.castToBoolean(execution.getVariable("SDNCA_SuccessIndicator"));
+        boolean successIndicator = WorkflowVariables.isTruthy(execution.getVariable("SDNCA_SuccessIndicator"));
 
         logger.debug("TnNssmfUtils.validateSDNCResponse: SDNCResponse: " + response);
         logger.debug("TnNssmfUtils.validateSDNCResponse: workflowException: " + workflowException);
@@ -548,7 +550,6 @@ public class TnNssmfUtils {
     }
 
 
-    @SuppressWarnings("unchecked")
     public List<AAIResourceUri> getRelationshipUriListInAai(DelegateExecution execution, AAIResourceUri uri,
             Object info, boolean exceptionOnErr) {
         AAIResourcesClient client = new AAIResourcesClient();
@@ -558,8 +559,15 @@ public class TnNssmfUtils {
             if (info instanceof GraphInventoryObjectName) {
                 return relationships.get().getRelatedUris((GraphInventoryObjectName) info);
             }
-            return (List<AAIResourceUri>) InvokerHelper.invokeMethod(relationships.get(), "getRelatedUris",
-                    new Object[] {info});
+            if (info instanceof Predicate<?>) {
+                return getRelatedUrisMatching(relationships.get(), (Predicate<?>) info);
+            }
+            if (info == null) {
+                throw new IllegalArgumentException("Ambiguous method overloading for method "
+                        + Relationships.class.getName() + "#getRelatedUris.");
+            }
+            throw new IllegalArgumentException("No signature of method: " + Relationships.class.getName()
+                    + ".getRelatedUris() for argument type " + info.getClass().getName());
         } else {
             if (exceptionOnErr) {
                 String msg = "ERROR: getRelationshipUriListInAai: No relationship found";
@@ -569,6 +577,20 @@ public class TnNssmfUtils {
         }
 
         return null;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<AAIResourceUri> getRelatedUrisMatching(Relationships relationships, Predicate<?> filter) {
+        try {
+            // The former dynamic call also exposed the library's protected filtering overload.
+            var method = GraphInventoryRelationships.class.getDeclaredMethod("getRelatedUris", Predicate.class);
+            method.setAccessible(true);
+            return (List<AAIResourceUri>) method.invoke(relationships, filter);
+        } catch (InvocationTargetException e) {
+            return ExceptionUtils.rethrow(e.getCause());
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Cannot invoke the A&AI relationship filter", e);
+        }
     }
 
     public List<String> getLogicalLinkNamesFromAr(DelegateExecution execution, String serviceInstanceId, String arId,

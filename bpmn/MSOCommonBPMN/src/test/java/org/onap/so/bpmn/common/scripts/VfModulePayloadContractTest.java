@@ -140,6 +140,24 @@ public class VfModulePayloadContractTest {
         assertNull(processor.findVfModule("<generic-vnf/>", "module-1"));
     }
 
+    @Test
+    public void lookupMatchesUnprefixedDirectChildrenAndKeepsSignificantWhitespace() {
+        String defaultNamespace = "<generic-vnf xmlns='urn:aai'><vf-modules><vf-module>"
+                + "<vf-module-id>m</vf-module-id><vf-module-name>  module  </vf-module-name>"
+                + "</vf-module></vf-modules></generic-vnf>";
+        VfModule selected = processor.findVfModule(defaultNamespace, "m");
+        assertNotNull(selected);
+        assertEquals("  module  ", selected.getElementText("vf-module-name"));
+
+        String prefixed = "<a:generic-vnf xmlns:a='urn:aai'><a:vf-modules><a:vf-module>"
+                + "<a:vf-module-id>m</a:vf-module-id></a:vf-module></a:vf-modules></a:generic-vnf>";
+        assertNull(processor.findVfModule(prefixed, "m"));
+
+        String nested = "<generic-vnf><vf-modules><group><vf-module><vf-module-id>m</vf-module-id>"
+                + "</vf-module></group></vf-modules></generic-vnf>";
+        assertNull(processor.findVfModule(nested, "m"));
+    }
+
     private static Document xml(String fragment) throws Exception {
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
         factory.setNamespaceAware(true);
