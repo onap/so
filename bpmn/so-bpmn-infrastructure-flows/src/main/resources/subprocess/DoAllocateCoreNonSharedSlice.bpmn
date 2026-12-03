@@ -12,27 +12,18 @@
     <bpmn:sequenceFlow id="SequenceFlow_0vxnxew" sourceRef="StartEvent_0niin4a" targetRef="Activity_0kvdq8n" />
     <bpmn:sequenceFlow id="SequenceFlow_1terk7m" sourceRef="Task_0n4n0mx" targetRef="Task_0nowehc" />
     <bpmn:sequenceFlow id="SequenceFlow_0pkw03j" sourceRef="Task_1p5lbp7" targetRef="ExclusiveGateway_09xlga4" />
-    <bpmn:scriptTask id="Task_0n4n0mx" name="Call AAI&#10;Create NSSI" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_0n4n0mx" name="Call AAI&#10;Create NSSI" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoAllocateCoreNonSharedSlice$CreateNSSIinAAI">
       <bpmn:incoming>Flow_13lzgo4</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1terk7m</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def allocateNssi = new DoAllocateCoreNonSharedSlice()
-allocateNssi.createNSSIinAAI(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Task_0nowehc" name="Prepare serviceOrder request" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_0nowehc" name="Prepare serviceOrder request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoAllocateCoreNonSharedSlice$PrepareServiceOrderRequest">
       <bpmn:incoming>SequenceFlow_1terk7m</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0qeif6i</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def allocateNssi = new DoAllocateCoreNonSharedSlice()
-allocateNssi.prepareServiceOrderRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Task_1p5lbp7" name="Call serviceOrder api" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_1p5lbp7" name="Call serviceOrder api" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoAllocateCoreNonSharedSlice$PostNBIServiceOrder">
       <bpmn:incoming>SequenceFlow_0cqjgbm</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0pkw03j</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def allocateNssi = new DoAllocateCoreNonSharedSlice()
-allocateNssi.postNBIServiceOrder(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_1xofp8o" name="ACK" sourceRef="ExclusiveGateway_09xlga4" targetRef="Task_15tmmrz">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">#{(execution.getVariable("ServiceOrderId" )  != null &amp;&amp; execution.getVariable("ServiceOrderId" )  != "" )}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
@@ -46,21 +37,15 @@ allocateNssi.postNBIServiceOrder(execution)</bpmn:script>
       <bpmn:incoming>Flow_0ginxdy</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:sequenceFlow id="Flow_13lzgo4" sourceRef="Activity_0kvdq8n" targetRef="Task_0n4n0mx" />
-    <bpmn:scriptTask id="Activity_0kvdq8n" name="Preprocess Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_0kvdq8n" name="Preprocess Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoAllocateCoreNonSharedSlice$PreProcessRequest">
       <bpmn:incoming>SequenceFlow_0vxnxew</bpmn:incoming>
       <bpmn:outgoing>Flow_13lzgo4</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def allocateNssi = new DoAllocateCoreNonSharedSlice()
-allocateNssi.preProcessRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Task_15tmmrz" name="Call Get ServiceOrder Progress" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_15tmmrz" name="Call Get ServiceOrder Progress" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoAllocateCoreNonSharedSlice$GetNBIServiceOrderProgress">
       <bpmn:incoming>Flow_1xofp8o</bpmn:incoming>
       <bpmn:incoming>Flow_0d9xaja</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1g8lnjx</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def allocateNssi = new DoAllocateCoreNonSharedSlice()
-allocateNssi.getNBIServiceOrderProgress(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:serviceTask id="Activity_19ywbh2" name="Update Resource Operation Status">
       <bpmn:extensionElements>
         <camunda:connector>
@@ -91,20 +76,14 @@ allocateNssi.getNBIServiceOrderProgress(execution)</bpmn:script>
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">#{(execution.getVariable("status" ) == "processing" )}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_0d9xaja" sourceRef="Activity_0h5vkls" targetRef="Task_15tmmrz" />
-    <bpmn:scriptTask id="Activity_0h5vkls" name="Time Delay" scriptFormat="groovy">
+    <bpmn:serviceTask id="Activity_0h5vkls" name="Time Delay" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoAllocateCoreNonSharedSlice$TimeDelay">
       <bpmn:incoming>SequenceFlow_0zuc4mh</bpmn:incoming>
       <bpmn:outgoing>Flow_0d9xaja</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def allocateNssi = new DoAllocateCoreNonSharedSlice()
-allocateNssi.timeDelay(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Activity_0luwonx" name="Call AAI associate NSSI with network service instance" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Activity_0luwonx" name="Call AAI associate NSSI with network service instance" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoAllocateCoreNonSharedSlice$UpdateRelationship">
       <bpmn:incoming>Flow_1hjbkma</bpmn:incoming>
       <bpmn:outgoing>Flow_140j38y</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def allocateNssi = new DoAllocateCoreNonSharedSlice()
-allocateNssi.updateRelationship(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_140j38y" sourceRef="Activity_0luwonx" targetRef="Activity_19ywbh2" />
     <bpmn:sequenceFlow id="SequenceFlow_0qeif6i" sourceRef="Task_0nowehc" targetRef="IntermediateThrowEvent_0m8avak" />
     <bpmn:intermediateThrowEvent id="IntermediateThrowEvent_0m8avak" name="callServiceOrder">
@@ -128,13 +107,10 @@ allocateNssi.updateRelationship(execution)</bpmn:script>
         <bpmn:incoming>Flow_07lojd9</bpmn:incoming>
         <bpmn:outgoing>Flow_0luurk9</bpmn:outgoing>
       </bpmn:serviceTask>
-      <bpmn:scriptTask id="Activity_016j574" name="Prepare Resource Operation Status Update" scriptFormat="groovy">
+      <bpmn:serviceTask id="Activity_016j574" name="Prepare Resource Operation Status Update" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoAllocateCoreNonSharedSlice$PrepareFailedOperationStatusUpdate">
         <bpmn:incoming>Flow_022y6dc</bpmn:incoming>
         <bpmn:outgoing>Flow_0g444ik</bpmn:outgoing>
-        <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def allocateNssi = new DoAllocateCoreNonSharedSlice()
-allocateNssi.prepareFailedOperationStatusUpdate(execution)</bpmn:script>
-      </bpmn:scriptTask>
+      </bpmn:serviceTask>
       <bpmn:serviceTask id="Activity_1wz7ppl" name="Update Resource Operation Status">
         <bpmn:extensionElements>
           <camunda:connector>

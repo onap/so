@@ -6,7 +6,7 @@
     </bpmn:startEvent>
     <bpmn:sequenceFlow id="SequenceFlow_0lzwdto" sourceRef="StartEvent_1" targetRef="Task_1beyt5u" />
     <bpmn:sequenceFlow id="SequenceFlow_1gjmyhd" sourceRef="Task_1beyt5u" targetRef="Task_0dz4tto" />
-    <bpmn:scriptTask id="Task_1beyt5u" name="PreProcessRequest" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_1beyt5u" name="PreProcessRequest" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateCommunicationService$PreProcessRequest">
       <bpmn:extensionElements>
         <camunda:properties>
           <camunda:property />
@@ -14,17 +14,11 @@
       </bpmn:extensionElements>
       <bpmn:incoming>SequenceFlow_0lzwdto</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1gjmyhd</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi= new CreateCommunicationService()
-csi.preProcessRequest(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Task_0dz4tto" name="Init Task Status" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_0dz4tto" name="Init Task Status" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateCommunicationService$PrepareInitOperationStatus">
       <bpmn:incoming>SequenceFlow_1gjmyhd</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1vcepmd</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi= new CreateCommunicationService()
-csi.prepareInitOperationStatus(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_1vcepmd" sourceRef="Task_0dz4tto" targetRef="ServiceTask_0ozije4" />
     <bpmn:serviceTask id="ServiceTask_0ozije4" name="Update Service Operation Status">
       <bpmn:extensionElements>
@@ -48,20 +42,14 @@ csi.prepareInitOperationStatus(execution)</bpmn:script>
       <bpmn:incoming>SequenceFlow_1vcepmd</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1ltd3dc</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:scriptTask id="Task_1khpb1m" name="Generate E2EService Profile" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_1khpb1m" name="Generate E2EService Profile" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateCommunicationService$GenerateE2EServiceProfile">
       <bpmn:incoming>SequenceFlow_0kypqg8</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0akbbpi</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi= new CreateCommunicationService()
-csi.generateE2EServiceProfile(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="Task_0siw5ye" name="Pre Request Send To NSMF" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_0siw5ye" name="Pre Request Send To NSMF" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateCommunicationService$PreRequestSend2NSMF">
       <bpmn:incoming>SequenceFlow_0akbbpi</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0j35uff</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi= new CreateCommunicationService()
-csi.preRequestSend2NSMF(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:serviceTask id="ServiceTask_0y8x077" name="Send Request To NSMF">
       <bpmn:extensionElements>
         <camunda:connector>
@@ -132,13 +120,10 @@ csi.preRequestSend2NSMF(execution)</bpmn:script>
       <bpmn:incoming>SequenceFlow_0elkfli</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:sequenceFlow id="SequenceFlow_0elkfli" sourceRef="ServiceTask_1t0awxp" targetRef="EndEvent_0lu4p9e" />
-    <bpmn:scriptTask id="Task_1a4kd0x" name="Create Relationship CS-SS" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_1a4kd0x" name="Create Relationship CS-SS" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateCommunicationService$CreateCSAndSSRelationship">
       <bpmn:incoming>SequenceFlow_1uvyn2n</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1j65sro</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi= new CreateCommunicationService()
-csi.createCSAndSSRelationship(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_0akbbpi" sourceRef="Task_1khpb1m" targetRef="Task_0siw5ye" />
     <bpmn:callActivity id="CallCreateCommunicationService" name="CallCreateCommunicationService" calledElement="DoCreateCommunicationService">
       <bpmn:extensionElements>
@@ -161,31 +146,22 @@ csi.createCSAndSSRelationship(execution)</bpmn:script>
     </bpmn:callActivity>
     <bpmn:sequenceFlow id="SequenceFlow_1ltd3dc" sourceRef="ServiceTask_0ozije4" targetRef="Task_0k0z1g4" />
     <bpmn:sequenceFlow id="SequenceFlow_0x9rd1d" sourceRef="CallCreateCommunicationService" targetRef="ExclusiveGateway_1djfumr" />
-    <bpmn:scriptTask id="Task_0u6zuwq" name="Update Finish Status In AAI&#10;" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_0u6zuwq" name="Update Finish Status In AAI&#10;" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateCommunicationService$UpdateFinishStatusInAAI">
       <bpmn:incoming>SequenceFlow_114tqpz</bpmn:incoming>
       <bpmn:incoming>SequenceFlow_1fpj5vj</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_04321fy</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi= new CreateCommunicationService()
-csi.updateFinishStatusInAAI(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_04321fy" sourceRef="Task_0u6zuwq" targetRef="ScriptTask_1y7nvia" />
     <bpmn:sequenceFlow id="SequenceFlow_1inkg6e" sourceRef="ScriptTask_1y7nvia" targetRef="ServiceTask_1t0awxp" />
-    <bpmn:scriptTask id="ScriptTask_1y7nvia" name="Prepare Complete Status in requestDB" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_1y7nvia" name="Prepare Complete Status in requestDB" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateCommunicationService$PrepareCompleteStatus">
       <bpmn:incoming>SequenceFlow_04321fy</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1inkg6e</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi= new CreateCommunicationService()
-csi.prepareCompleteStatus(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_1iiorr4" sourceRef="Task_0z4msb8" targetRef="ServiceTask_0yyq6ly" />
-    <bpmn:scriptTask id="Task_0z4msb8" name="Prepare Update Operation Status" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_0z4msb8" name="Prepare Update Operation Status" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateCommunicationService$PrepareUpdateOperationStatus">
       <bpmn:incoming>SequenceFlow_1j65sro</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1iiorr4</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi= new CreateCommunicationService()
-csi.prepareUpdateOperationStatus(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:callActivity id="Task_0k0z1g4" name="Call DocomposeService" calledElement="DecomposeService">
       <bpmn:extensionElements>
         <camunda:in source="msoRequestId" target="msoRequestId" />
@@ -198,13 +174,10 @@ csi.prepareUpdateOperationStatus(execution)</bpmn:script>
       <bpmn:incoming>SequenceFlow_1ltd3dc</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_13aldsi</bpmn:outgoing>
     </bpmn:callActivity>
-    <bpmn:scriptTask id="Task_1iyttxg" name="Prepare Compose E2E Template" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_1iyttxg" name="Prepare Compose E2E Template" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateCommunicationService$PrepareDoComposeE2E">
       <bpmn:incoming>SequenceFlow_13aldsi</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1f1zdf9</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi= new CreateCommunicationService()
-csi.prepareDoComposeE2E(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:callActivity id="CallActivity_0w00x24" name="Call e2e DocomposeService" calledElement="DecomposeService">
       <bpmn:extensionElements>
         <camunda:in source="msoRequestId" target="msoRequestId" />
@@ -238,13 +211,10 @@ csi.prepareDoComposeE2E(execution)</bpmn:script>
         <bpmn:errorEventDefinition id="ErrorEventDefinition_0uaz13d" />
       </bpmn:startEvent>
       <bpmn:sequenceFlow id="SequenceFlow_07fl9jy" sourceRef="StartEvent_0wgf0cs" targetRef="ScriptTask_18gv408" />
-      <bpmn:scriptTask id="ScriptTask_18gv408" name="Send Error Response" scriptFormat="groovy">
+      <bpmn:serviceTask id="ScriptTask_18gv408" name="Send Error Response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateCommunicationService$SendSyncError">
         <bpmn:incoming>SequenceFlow_07fl9jy</bpmn:incoming>
         <bpmn:outgoing>SequenceFlow_1kmsen3</bpmn:outgoing>
-        <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi= new CreateCommunicationService()
-csi.sendSyncError(execution)</bpmn:script>
-      </bpmn:scriptTask>
+      </bpmn:serviceTask>
       <bpmn:sequenceFlow id="SequenceFlow_1kmsen3" sourceRef="ScriptTask_18gv408" targetRef="EndEvent_0zmwd5y" />
     </bpmn:subProcess>
     <bpmn:exclusiveGateway id="ExclusiveGateway_1djfumr" name="Is create in aai Successful?" default="SequenceFlow_0c89n51">
@@ -263,13 +233,10 @@ csi.sendSyncError(execution)</bpmn:script>
       <bpmn:outgoing>SequenceFlow_0hkz9h0</bpmn:outgoing>
       <bpmn:linkEventDefinition id="LinkEventDefinition_0g6ab6j" name="ProcessNSMF" />
     </bpmn:intermediateCatchEvent>
-    <bpmn:scriptTask id="ScriptTask_01pvcx5" name="Process NSMF response" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_01pvcx5" name="Process NSMF response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateCommunicationService$ProcessNSMFResponse">
       <bpmn:incoming>SequenceFlow_0hkz9h0</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_056nqyg</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi= new CreateCommunicationService()
-csi.processNSMFResponse(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_15mad8z" sourceRef="ServiceTask_0yyq6ly" targetRef="IntermediateThrowEvent_1u6yhg1" />
     <bpmn:intermediateThrowEvent id="IntermediateThrowEvent_1u6yhg1" name="Goto check processing status">
       <bpmn:incoming>SequenceFlow_15mad8z</bpmn:incoming>
@@ -297,20 +264,14 @@ csi.processNSMFResponse(execution)</bpmn:script>
     <bpmn:sequenceFlow id="SequenceFlow_114tqpz" name="No" sourceRef="ExclusiveGateway_19x2qmv" targetRef="Task_0u6zuwq">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">#{execution.getVariable("ProcessNsmfSuccess") == "ERROR"}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
-    <bpmn:scriptTask id="ScriptTask_0sxtscf" name="Send Sync Ack Response" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_0sxtscf" name="Send Sync Ack Response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateCommunicationService$SendSyncResponse">
       <bpmn:incoming>SequenceFlow_1b66kfh</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0kypqg8</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi= new CreateCommunicationService()
-csi.sendSyncResponse(execution)</bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="ScriptTask_0cdmkso" name="Parse CS Params From Request" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ScriptTask_0cdmkso" name="Parse CS Params From Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateCommunicationService$ParseCSParamsFromReq">
       <bpmn:incoming>SequenceFlow_1ofzxsf</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_18guyhw</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi= new CreateCommunicationService()
-csi.parseCSParamsFromReq(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_18guyhw" sourceRef="ScriptTask_0cdmkso" targetRef="IntermediateThrowEvent_1w15bcr" />
     <bpmn:sequenceFlow id="SequenceFlow_0kypqg8" sourceRef="ScriptTask_0sxtscf" targetRef="Task_1khpb1m" />
     <bpmn:callActivity id="CallCheckServiceProcessStatus" name="CallCheckServiceProcessStatus" calledElement="CheckServiceProcessStatus">
@@ -339,13 +300,10 @@ csi.parseCSParamsFromReq(execution)</bpmn:script>
     </bpmn:callActivity>
     <bpmn:sequenceFlow id="SequenceFlow_1fpj5vj" sourceRef="CallCheckServiceProcessStatus" targetRef="Task_0u6zuwq" />
     <bpmn:sequenceFlow id="SequenceFlow_0spge8t" sourceRef="IntermediateThrowEvent_13zkj1k" targetRef="Task_0misguw" />
-    <bpmn:scriptTask id="Task_0misguw" name="Prepare Call CheckServiceProcessStatus" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_0misguw" name="Prepare Call CheckServiceProcessStatus" camunda:class="org.onap.so.bpmn.infrastructure.scripts.CreateCommunicationService$PrepareCallCheckProcessStatus">
       <bpmn:incoming>SequenceFlow_0spge8t</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_079hxvu</bpmn:outgoing>
-      <bpmn:script>import org.onap.so.bpmn.infrastructure.scripts.*
-def csi= new CreateCommunicationService()
-csi.prepareCallCheckProcessStatus(execution)</bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_079hxvu" sourceRef="Task_0misguw" targetRef="CallCheckServiceProcessStatus" />
     <bpmn:sequenceFlow id="SequenceFlow_0j35uff" sourceRef="Task_0siw5ye" targetRef="ServiceTask_0y8x077" />
     <bpmn:sequenceFlow id="SequenceFlow_1u66yqo" sourceRef="ServiceTask_0y8x077" targetRef="IntermediateThrowEvent_1r29nqs" />

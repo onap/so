@@ -171,7 +171,7 @@ public class CoreNssiActivationContractTest {
     }
 
     @Test
-    public void pollingReadsTheReturnedRequestLinkWithAuthentication() {
+    public void pollingReadsTheReturnedRequestLinkWithAuthentication() throws Exception {
         variables.put("requestSelfLink", pollUrl());
         macro.stubFor(get(urlEqualTo(POLL_PATH))
                 .willReturn(aResponse().withStatus(200).withHeader("Content-Type", "application/json")
