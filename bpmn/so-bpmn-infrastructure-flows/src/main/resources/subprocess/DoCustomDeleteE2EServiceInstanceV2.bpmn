@@ -4,31 +4,21 @@
     <bpmn:startEvent id="StartEvent_0212h2r" name="Start Flow">
       <bpmn:outgoing>SequenceFlow_0vz7cd9</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:scriptTask id="ScriptTask_06phzgv" name="PreProcess Incoming Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_06phzgv" name="PreProcess Incoming Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCustomDeleteE2EServiceInstanceV2$PreProcess">
       <bpmn:incoming>SequenceFlow_0vz7cd9</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_11e6bfy</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def ddsi = new DoCustomDeleteE2EServiceInstanceV2()
-ddsi.preProcessRequest(execution)
-]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:endEvent id="EndEvent_1uqzt26">
       <bpmn:incoming>SequenceFlow_06tonva</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:scriptTask id="ScriptTask_1rtnsh8" name="AAI&#10;Query&#10;(svc instance)" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_1rtnsh8" name="AAI&#10;Query&#10;(svc instance)" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCustomDeleteE2EServiceInstanceV2$LoadInventory">
       <bpmn:incoming>SequenceFlow_11e6bfy</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_00a3ijv</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def ddsi = new DoCustomDeleteE2EServiceInstanceV2()
-ddsi.getServiceInstance(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="ScriptTask_01erufg" name="&#10;AAI&#10;Delete&#10;(svc instance)&#10;" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ScriptTask_01erufg" name="&#10;AAI&#10;Delete&#10;(svc instance)&#10;" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCustomDeleteE2EServiceInstanceV2$DeleteInventory">
       <bpmn:incoming>SequenceFlow_0t5f2dt</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0e7inkl</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def ddsi = new DoCustomDeleteE2EServiceInstance()
-ddsi.deleteServiceInstance(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:subProcess id="SubProcess_1u8zt9i" name="Sub-process for UnexpectedErrors" triggeredByEvent="true">
       <bpmn:startEvent id="StartEvent_0sf5lpt">
         <bpmn:outgoing>SequenceFlow_1921mo3</bpmn:outgoing>
@@ -47,42 +37,25 @@ ddsi.deleteServiceInstance(execution)]]></bpmn:script>
     <bpmn:sequenceFlow id="SequenceFlow_0vz7cd9" sourceRef="StartEvent_0212h2r" targetRef="ScriptTask_06phzgv" />
     <bpmn:sequenceFlow id="SequenceFlow_11e6bfy" sourceRef="ScriptTask_06phzgv" targetRef="ScriptTask_1rtnsh8" />
     <bpmn:sequenceFlow id="SequenceFlow_0e7inkl" sourceRef="ScriptTask_01erufg" targetRef="ScriptTask_1vlvb1r" />
-    <bpmn:scriptTask id="ScriptTask_postProcessVFCDelete" name="Post Process VFC Delete" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_postProcessVFCDelete" name="Post Process VFC Delete" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCustomDeleteE2EServiceInstanceV2$PostProcessVfc">
       <bpmn:incoming>SequenceFlow_1931m8u</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_17b01zs</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-
-String response = execution.getVariable("vfcDeleteResponse")
-def ddsi = new DoCustomDeleteE2EServiceInstanceV2()
-ddsi.postProcessVFCDelete(execution, response, "delete")]]></bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="ScriptTask_1g0tsto" name="Post Process SDNC Delete" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ScriptTask_1g0tsto" name="Post Process SDNC Delete" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCustomDeleteE2EServiceInstanceV2$PostProcessSdnc">
       <bpmn:incoming>SequenceFlow_1w2n8dn</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_09z6zl7</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-
-String response = execution.getVariable("sdncDeleteResponse")
-def ddsi = new DoCustomDeleteE2EServiceInstanceV2()
-ddsi.postProcessSDNCDelete(execution, response, "delete")]]></bpmn:script>
-    </bpmn:scriptTask>
-    <bpmn:scriptTask id="ScriptTask_0z30dax" name="Prepare Resource Delele For Overlay" scriptFormat="groovy">
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ScriptTask_0z30dax" name="Prepare Resource Delele For Overlay" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCustomDeleteE2EServiceInstanceV2$PrepareUnderlay">
       <bpmn:incoming>SequenceFlow_1jfyo1x</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1t1mg6y</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-String resourceName = "underlay"
-def ddsi = new DoCustomDeleteE2EServiceInstanceV2()
-ddsi.preSDNCResourceDelete(execution, resourceName )]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_0rpu756" sourceRef="CallActivity_Del_SDNC_cust" targetRef="ExclusiveGateway_0plkf6p" />
     <bpmn:sequenceFlow id="SequenceFlow_1wnkgpx" sourceRef="Task_preProcessVFCResourceDelete" targetRef="Task_CallNetworkServiceDeleteforVFC" />
     <bpmn:sequenceFlow id="SequenceFlow_1931m8u" sourceRef="Task_CallNetworkServiceDeleteforVFC" targetRef="ScriptTask_postProcessVFCDelete" />
-    <bpmn:scriptTask id="Task_preProcessVFCResourceDelete" name="Prepare Resource Delele For VFC" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_preProcessVFCResourceDelete" name="Prepare Resource Delele For VFC" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCustomDeleteE2EServiceInstanceV2$PrepareVfc">
       <bpmn:incoming>SequenceFlow_1bx4es4</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1wnkgpx</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def ddsi = new DoCustomDeleteE2EServiceInstanceV2()
-ddsi.preProcessVFCResourceDelete(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:callActivity id="Task_CallNetworkServiceDeleteforVFC" name="Call Network Service Delete for VFC" calledElement="DoDeleteVFCNetworkServiceInstance">
       <bpmn:extensionElements>
         <camunda:in source="globalSubscriberId" target="globalSubscriberId" />
@@ -103,14 +76,10 @@ ddsi.preProcessVFCResourceDelete(execution)]]></bpmn:script>
     </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_1g4djgh" sourceRef="Task_1j1u666" targetRef="ExclusiveGateway_125wehq" />
     <bpmn:sequenceFlow id="SequenceFlow_0uc2beq" sourceRef="Task_0edkv0m" targetRef="ExclusiveGateway_1kavnc9" />
-    <bpmn:scriptTask id="Task_14erap6" name="Prepare Resource Delele For Underlay" scriptFormat="groovy">
+    <bpmn:serviceTask id="Task_14erap6" name="Prepare Resource Delele For Underlay" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCustomDeleteE2EServiceInstanceV2$PrepareUnderlay">
       <bpmn:incoming>SequenceFlow_1lv9vmb</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_16r9z75</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-String resourceName = "underlay"
-def ddsi = new DoCustomDeleteE2EServiceInstanceV2()
-ddsi.preSDNCResourceDelete(execution, resourceName )]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:serviceTask id="Task_1j1u666" name="Call Custom Delete SDNC Underlay" camunda:class="org.onap.so.bpmn.infrastructure.workflow.serviceTask.SdncNetworkTopologyOperationTask">
       <bpmn:incoming>SequenceFlow_0m7ks9t</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1g4djgh</bpmn:outgoing>
@@ -151,21 +120,15 @@ ddsi.preSDNCResourceDelete(execution, resourceName )]]></bpmn:script>
       <bpmn:outgoing>SequenceFlow_13c2v9z</bpmn:outgoing>
     </bpmn:exclusiveGateway>
     <bpmn:sequenceFlow id="SequenceFlow_0n7qeqt" name="No" sourceRef="ExclusiveGateway_ServiceResourceIsFinish" targetRef="ScriptTask_preProcessDecomposeNextResource" />
-    <bpmn:scriptTask id="ScriptTask_preProcessDecomposeNextResource" name="PreProcess Decompose Next Resouce" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_preProcessDecomposeNextResource" name="PreProcess Decompose Next Resouce" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCustomDeleteE2EServiceInstanceV2$PrepareDecomposition">
       <bpmn:incoming>SequenceFlow_0n7qeqt</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1a5ki3p</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def ddsi = new DoCustomDeleteE2EServiceInstanceV2()
-ddsi.preProcessDecomposeNextResource(execution )]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_1a5ki3p" sourceRef="ScriptTask_preProcessDecomposeNextResource" targetRef="ScriptTask_0mjvi2p" />
-    <bpmn:scriptTask id="ScriptTask_postProcessDecomposeNextResource" name="PostProcess Decompose Next Resouce" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_postProcessDecomposeNextResource" name="PostProcess Decompose Next Resouce" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCustomDeleteE2EServiceInstanceV2$PostProcessDecomposition">
       <bpmn:incoming>SequenceFlow_17b01zs</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0gxv0wp</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def ddsi = new DoCustomDeleteE2EServiceInstanceV2()
-ddsi.postProcessDecomposeNextResource(execution )]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_0gxv0wp" sourceRef="ScriptTask_postProcessDecomposeNextResource" targetRef="ScriptTask_06sbvjm" />
     <bpmn:intermediateThrowEvent id="IntermediateThrowEvent_01fw8bb" name="GoTo Delete Servcie Instance">
       <bpmn:incoming>SequenceFlow_13c2v9z</bpmn:incoming>
@@ -219,21 +182,15 @@ ddsi.postProcessDecomposeNextResource(execution )]]></bpmn:script>
       <bpmn:linkEventDefinition name="UpateOperStatus" />
     </bpmn:intermediateThrowEvent>
     <bpmn:sequenceFlow id="SequenceFlow_00a3ijv" sourceRef="ScriptTask_1rtnsh8" targetRef="IntermediateThrowEvent_1q64g27" />
-    <bpmn:scriptTask id="ScriptTask_PrepareServiceResources" name="Prepare Service Resources" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_PrepareServiceResources" name="Prepare Service Resources" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCustomDeleteE2EServiceInstanceV2$PrepareServiceResources">
       <bpmn:incoming>SequenceFlow_18wibmi</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_11405m9</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def ddsi = new DoCustomDeleteE2EServiceInstanceV2()
-ddsi.prepareServiceDeleteResource(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_11405m9" sourceRef="ScriptTask_PrepareServiceResources" targetRef="ScriptTask_0w4scer" />
-    <bpmn:scriptTask id="ScriptTask_1ut5zs5" name="Prepare Update Service Oper Status" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_1ut5zs5" name="Prepare Update Service Oper Status" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCustomDeleteE2EServiceInstanceV2$PrepareStatus">
       <bpmn:incoming>SequenceFlow_033eqeg</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1sm5x5e</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def ddsi = new DoCustomDeleteE2EServiceInstanceV2()
-ddsi.preUpdateServiceOperationStatus(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:serviceTask id="ServiceTask_0kl5qtj" name="Update Service Oper Status">
       <bpmn:extensionElements>
         <camunda:connector>
@@ -258,15 +215,10 @@ ddsi.preUpdateServiceOperationStatus(execution)]]></bpmn:script>
     </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_1sm5x5e" sourceRef="ScriptTask_1ut5zs5" targetRef="ServiceTask_0kl5qtj" />
     <bpmn:sequenceFlow id="SequenceFlow_18wibmi" sourceRef="ServiceTask_0kl5qtj" targetRef="ScriptTask_PrepareServiceResources" />
-    <bpmn:scriptTask id="ScriptTask_1vlvb1r" name="Prepare Update Service Oper Status(100%)" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_1vlvb1r" name="Prepare Update Service Oper Status(100%)" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCustomDeleteE2EServiceInstanceV2$PrepareFinalStatus">
       <bpmn:incoming>SequenceFlow_0e7inkl</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0l4qcge</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-execution.setVariable("progress", "100")
-execution.setVariable("operationStatus", "End")
-def ddsi = new DoCustomDeleteE2EServiceInstanceV2()
-ddsi.preUpdateServiceOperationStatus(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:serviceTask id="ServiceTask_0lint2e" name="Update Service Oper Status">
       <bpmn:extensionElements>
         <camunda:connector>
@@ -291,13 +243,10 @@ ddsi.preUpdateServiceOperationStatus(execution)]]></bpmn:script>
     </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_0l4qcge" sourceRef="ScriptTask_1vlvb1r" targetRef="ServiceTask_0lint2e" />
     <bpmn:sequenceFlow id="SequenceFlow_06tonva" sourceRef="ServiceTask_0lint2e" targetRef="EndEvent_1uqzt26" />
-    <bpmn:scriptTask id="ScriptTask_06sbvjm" name="Prepare Update Service Oper Status" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_06sbvjm" name="Prepare Update Service Oper Status" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCustomDeleteE2EServiceInstanceV2$PrepareStatus">
       <bpmn:incoming>SequenceFlow_0gxv0wp</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1i96ytk</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def ddsi = new DoCustomDeleteE2EServiceInstanceV2()
-ddsi.preUpdateServiceOperationStatus(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_1i96ytk" sourceRef="ScriptTask_06sbvjm" targetRef="ServiceTask_0bia9bb" />
     <bpmn:serviceTask id="ServiceTask_0bia9bb" name="Update Service Oper Status">
       <bpmn:extensionElements>
@@ -322,14 +271,10 @@ ddsi.preUpdateServiceOperationStatus(execution)]]></bpmn:script>
       <bpmn:outgoing>SequenceFlow_0eoibq3</bpmn:outgoing>
     </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_0eoibq3" sourceRef="ServiceTask_0bia9bb" targetRef="ExclusiveGateway_ServiceResourceIsFinish" />
-    <bpmn:scriptTask id="ScriptTask_0mjvi2p" name="Prepare Update Service Oper Status" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_0mjvi2p" name="Prepare Update Service Oper Status" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCustomDeleteE2EServiceInstanceV2$PrepareStatus">
       <bpmn:incoming>SequenceFlow_1a5ki3p</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_1oo4g4h</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-
-def ddsi = new DoCustomDeleteE2EServiceInstanceV2()
-ddsi.preUpdateServiceOperationStatus(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_1oo4g4h" sourceRef="ScriptTask_0mjvi2p" targetRef="ServiceTask_0vk2b9b" />
     <bpmn:exclusiveGateway id="ExclusiveGateway_1kavnc9">
       <bpmn:incoming>SequenceFlow_0uc2beq</bpmn:incoming>
@@ -361,13 +306,10 @@ ddsi.preUpdateServiceOperationStatus(execution)]]></bpmn:script>
       <bpmn:outgoing>SequenceFlow_1bx4es4</bpmn:outgoing>
     </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_1bx4es4" sourceRef="ServiceTask_0vk2b9b" targetRef="Task_preProcessVFCResourceDelete" />
-    <bpmn:scriptTask id="ScriptTask_0w4scer" name="Prepare Resource Oper Status" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_0w4scer" name="Prepare Resource Oper Status" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCustomDeleteE2EServiceInstanceV2$PrepareResourceStatus">
       <bpmn:incoming>SequenceFlow_11405m9</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_15d5odq</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def ddsi = new DoCustomDeleteE2EServiceInstanceV2()
-ddsi.preInitResourcesOperStatus(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_15d5odq" sourceRef="ScriptTask_0w4scer" targetRef="ServiceTask_1mg7vnx" />
     <bpmn:serviceTask id="ServiceTask_1mg7vnx" name="Init Resource Oper Status">
       <bpmn:extensionElements>

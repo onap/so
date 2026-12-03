@@ -5,29 +5,19 @@
       <bpmn2:outgoing>SequenceFlow_1</bpmn2:outgoing>
     </bpmn2:startEvent>
     <bpmn2:sequenceFlow id="SequenceFlow_1" name="" sourceRef="StartEvent_1" targetRef="initialization" />
-    <bpmn2:scriptTask id="initialization" name="Initialization" scriptFormat="groovy">
+    <bpmn2:serviceTask id="initialization" name="Initialization" camunda:class="org.onap.so.bpmn.vcpe.scripts.DoCreateAllottedResourceTXC$PreProcess">
       <bpmn2:incoming>SequenceFlow_1</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_2</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.vcpe.scripts.*
-DoCreateAllottedResourceTXC dcar = new DoCreateAllottedResourceTXC()
-dcar.preProcessRequest(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_2" name="" sourceRef="initialization" targetRef="ScriptTask_0n6wvp0" />
-    <bpmn2:scriptTask id="GetAAIAR" name="Get AAI AR" scriptFormat="groovy">
+    <bpmn2:serviceTask id="GetAAIAR" name="Get AAI AR" camunda:class="org.onap.so.bpmn.vcpe.scripts.DoCreateAllottedResourceTXC$LoadInventory">
       <bpmn2:incoming>SequenceFlow_01zb7a0</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_0gbsa12</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.vcpe.scripts.*
-DoCreateAllottedResourceTXC dcar = new DoCreateAllottedResourceTXC()
-dcar.getAaiAR(execution)
-]]></bpmn2:script>
-    </bpmn2:scriptTask>
-    <bpmn2:scriptTask id="CreateAAIAR" name="Create AAI  AR&#10;" scriptFormat="groovy">
+    </bpmn2:serviceTask>
+    <bpmn2:serviceTask id="CreateAAIAR" name="Create AAI  AR&#10;" camunda:class="org.onap.so.bpmn.vcpe.scripts.DoCreateAllottedResourceTXC$CreateInventory">
       <bpmn2:incoming>SequenceFlow_0vrw9a9</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_11</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.vcpe.scripts.*
-DoCreateAllottedResourceTXC dcar = new DoCreateAllottedResourceTXC()
-dcar.createAaiAR(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_11" name="" sourceRef="CreateAAIAR" targetRef="IntermediateThrowEvent_1lqaeh8" />
     <bpmn2:endEvent id="EndEvent_3">
       <bpmn2:incoming>SequenceFlow_09xwplc</bpmn2:incoming>
@@ -39,14 +29,10 @@ dcar.createAaiAR(execution)]]></bpmn2:script>
     <bpmn2:sequenceFlow id="SequenceFlow_1lalmvp" sourceRef="PreProcessSDNCCreate" targetRef="SDNCCreate" />
     <bpmn2:sequenceFlow id="SequenceFlow_0eb41vb" sourceRef="SDNCCreate" targetRef="postProcessSDNCCreate" />
     <bpmn2:sequenceFlow id="SequenceFlow_15z3gpq" sourceRef="postProcessSDNCCreate" targetRef="UpdateAAIARCreated" />
-    <bpmn2:scriptTask id="PreProcessSDNCAssign" name="PreProcess SDNC Assign" scriptFormat="groovy">
+    <bpmn2:serviceTask id="PreProcessSDNCAssign" name="PreProcess SDNC Assign" camunda:class="org.onap.so.bpmn.vcpe.scripts.DoCreateAllottedResourceTXC$PrepareAssign">
       <bpmn2:incoming>SequenceFlow_0gd64w9</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1q6udwm</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.vcpe.scripts.*
-
-DoCreateAllottedResourceTXC dcar = new DoCreateAllottedResourceTXC()
-dcar.preProcessSDNCAssign(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:callActivity id="SDNCAssign" name="SDNC Assign" calledElement="sdncAdapter">
       <bpmn2:extensionElements>
         <camunda:in source="sdncAssignRequest" target="sdncAdapterWorkflowRequest" />
@@ -59,24 +45,14 @@ dcar.preProcessSDNCAssign(execution)]]></bpmn2:script>
       <bpmn2:incoming>SequenceFlow_1q6udwm</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_15knw0q</bpmn2:outgoing>
     </bpmn2:callActivity>
-    <bpmn2:scriptTask id="PostProcessSDNCAssign" name="PostProcess SDNC Assign" scriptFormat="groovy">
+    <bpmn2:serviceTask id="PostProcessSDNCAssign" name="PostProcess SDNC Assign" camunda:class="org.onap.so.bpmn.vcpe.scripts.DoCreateAllottedResourceTXC$ValidateAssign">
       <bpmn2:incoming>SequenceFlow_15knw0q</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_0c5h00o</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.vcpe.scripts.*
-
-String response = execution.getVariable("sdncAssignResponse")
-
-DoCreateAllottedResourceTXC dcar = new DoCreateAllottedResourceTXC()
-dcar.validateSDNCResp(execution, response, "assign" )]]></bpmn2:script>
-    </bpmn2:scriptTask>
-    <bpmn2:scriptTask id="PreProcessSDNCCreate" name="PreProcess SDNC Create" scriptFormat="groovy">
+    </bpmn2:serviceTask>
+    <bpmn2:serviceTask id="PreProcessSDNCCreate" name="PreProcess SDNC Create" camunda:class="org.onap.so.bpmn.vcpe.scripts.DoCreateAllottedResourceTXC$PrepareCreate">
       <bpmn2:incoming>SequenceFlow_0c5h00o</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1lalmvp</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.vcpe.scripts.*
-
-DoCreateAllottedResourceTXC dcar = new DoCreateAllottedResourceTXC()
-dcar.preProcessSDNCCreate(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:callActivity id="SDNCCreate" name="SDNC Create" calledElement="sdncAdapter">
       <bpmn2:extensionElements>
         <camunda:in source="sdncCreateRequest" target="sdncAdapterWorkflowRequest" />
@@ -89,24 +65,14 @@ dcar.preProcessSDNCCreate(execution)]]></bpmn2:script>
       <bpmn2:incoming>SequenceFlow_1lalmvp</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_0eb41vb</bpmn2:outgoing>
     </bpmn2:callActivity>
-    <bpmn2:scriptTask id="postProcessSDNCCreate" name="PostProcess SDNC Create " scriptFormat="groovy">
+    <bpmn2:serviceTask id="postProcessSDNCCreate" name="PostProcess SDNC Create " camunda:class="org.onap.so.bpmn.vcpe.scripts.DoCreateAllottedResourceTXC$ValidateCreate">
       <bpmn2:incoming>SequenceFlow_0eb41vb</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_15z3gpq</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.vcpe.scripts.*
-
-String response = execution.getVariable("sdncCreateResponse")
-
-DoCreateAllottedResourceTXC dcar = new DoCreateAllottedResourceTXC()
-dcar.validateSDNCResp(execution, response, "create" )]]></bpmn2:script>
-    </bpmn2:scriptTask>
-    <bpmn2:scriptTask id="PreProcessSDNCActivate" name="PreProcess SDNC Activate" scriptFormat="groovy">
+    </bpmn2:serviceTask>
+    <bpmn2:serviceTask id="PreProcessSDNCActivate" name="PreProcess SDNC Activate" camunda:class="org.onap.so.bpmn.vcpe.scripts.DoCreateAllottedResourceTXC$PrepareActivate">
       <bpmn2:incoming>SequenceFlow_04t1zc2</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_06w33tk</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.vcpe.scripts.*
-
-DoCreateAllottedResourceTXC dcar = new DoCreateAllottedResourceTXC()
-dcar.preProcessSDNCActivate(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:callActivity id="SDNCActivate" name="SDNC Activate" calledElement="sdncAdapter">
       <bpmn2:extensionElements>
         <camunda:in source="sdncActivateRequest" target="sdncAdapterWorkflowRequest" />
@@ -119,16 +85,10 @@ dcar.preProcessSDNCActivate(execution)]]></bpmn2:script>
       <bpmn2:incoming>SequenceFlow_06w33tk</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1s7yieq</bpmn2:outgoing>
     </bpmn2:callActivity>
-    <bpmn2:scriptTask id="PostProcessSDNCActivate" name="PostProcess SDNC Activate" scriptFormat="groovy">
+    <bpmn2:serviceTask id="PostProcessSDNCActivate" name="PostProcess SDNC Activate" camunda:class="org.onap.so.bpmn.vcpe.scripts.DoCreateAllottedResourceTXC$ValidateActivate">
       <bpmn2:incoming>SequenceFlow_1s7yieq</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_00i7x43</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.vcpe.scripts.*
-
-String response = execution.getVariable("sdncActivateResponse")
-
-DoCreateAllottedResourceTXC dcar = new DoCreateAllottedResourceTXC()
-dcar.validateSDNCResp(execution, response, "activate" )]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_06w33tk" sourceRef="PreProcessSDNCActivate" targetRef="SDNCActivate" />
     <bpmn2:sequenceFlow id="SequenceFlow_1s7yieq" sourceRef="SDNCActivate" targetRef="PostProcessSDNCActivate" />
     <bpmn2:sequenceFlow id="SequenceFlow_00i7x43" sourceRef="PostProcessSDNCActivate" targetRef="UpdateAAIARActive" />
@@ -155,22 +115,14 @@ dcar.validateSDNCResp(execution, response, "activate" )]]></bpmn2:script>
       <bpmn2:endEvent id="EndEvent_1fgqhmi">
         <bpmn2:incoming>SequenceFlow_0t4ut76</bpmn2:incoming>
       </bpmn2:endEvent>
-      <bpmn2:scriptTask id="ScriptTask_0ji3121" name="Pre Process Rollback" scriptFormat="groovy">
+      <bpmn2:serviceTask id="ScriptTask_0ji3121" name="Pre Process Rollback" camunda:class="org.onap.so.bpmn.vcpe.scripts.DoCreateAllottedResourceTXC$PreProcessRollback">
         <bpmn2:incoming>SequenceFlow_1h61pqs</bpmn2:incoming>
         <bpmn2:outgoing>SequenceFlow_1kbzr5v</bpmn2:outgoing>
-        <bpmn2:script><![CDATA[import org.onap.so.bpmn.vcpe.scripts.*
-
-DoCreateAllottedResourceTXC dcar = new DoCreateAllottedResourceTXC()
-dcar.preProcessRollback(execution)]]></bpmn2:script>
-      </bpmn2:scriptTask>
-      <bpmn2:scriptTask id="ScriptTask_1kgumd4" name="Post Process Rollback" scriptFormat="groovy">
+      </bpmn2:serviceTask>
+      <bpmn2:serviceTask id="ScriptTask_1kgumd4" name="Post Process Rollback" camunda:class="org.onap.so.bpmn.vcpe.scripts.DoCreateAllottedResourceTXC$PostProcessRollback">
         <bpmn2:incoming>SequenceFlow_1cxj4yz</bpmn2:incoming>
         <bpmn2:outgoing>SequenceFlow_0t4ut76</bpmn2:outgoing>
-        <bpmn2:script><![CDATA[import org.onap.so.bpmn.vcpe.scripts.*
-
-DoCreateAllottedResourceTXC dcar = new DoCreateAllottedResourceTXC()
-dcar.postProcessRollback(execution)]]></bpmn2:script>
-      </bpmn2:scriptTask>
+      </bpmn2:serviceTask>
       <bpmn2:sequenceFlow id="SequenceFlow_1h61pqs" sourceRef="StartEvent_1ibe7qx" targetRef="ScriptTask_0ji3121" />
       <bpmn2:sequenceFlow id="SequenceFlow_0t4ut76" sourceRef="ScriptTask_1kgumd4" targetRef="EndEvent_1fgqhmi" />
       <bpmn2:sequenceFlow id="SequenceFlow_1kbzr5v" sourceRef="ScriptTask_0ji3121" targetRef="CallActivity_0s6hs9u" />
@@ -187,40 +139,23 @@ dcar.postProcessRollback(execution)]]></bpmn2:script>
       </bpmn2:callActivity>
       <bpmn2:sequenceFlow id="SequenceFlow_1cxj4yz" sourceRef="CallActivity_0s6hs9u" targetRef="ScriptTask_1kgumd4" />
     </bpmn2:subProcess>
-    <bpmn2:scriptTask id="UpdateAAIARActive" name="Update AAI AR Active" scriptFormat="groovy">
+    <bpmn2:serviceTask id="UpdateAAIARActive" name="Update AAI AR Active" camunda:class="org.onap.so.bpmn.vcpe.scripts.DoCreateAllottedResourceTXC$MarkInventoryActive">
       <bpmn2:incoming>SequenceFlow_00i7x43</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_07kxd8t</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.vcpe.scripts.*
-
-DoCreateAllottedResourceTXC dcar = new DoCreateAllottedResourceTXC()
-dcar.updateAaiAROrchStatus(execution, "Active")]]></bpmn2:script>
-    </bpmn2:scriptTask>
-    <bpmn2:scriptTask id="UpdateAAIARCreated" name="Update AAI AR Created" scriptFormat="groovy">
+    </bpmn2:serviceTask>
+    <bpmn2:serviceTask id="UpdateAAIARCreated" name="Update AAI AR Created" camunda:class="org.onap.so.bpmn.vcpe.scripts.DoCreateAllottedResourceTXC$MarkInventoryCreated">
       <bpmn2:incoming>SequenceFlow_15z3gpq</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_04t1zc2</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.vcpe.scripts.*
-
-DoCreateAllottedResourceTXC dcar = new DoCreateAllottedResourceTXC()
-dcar.updateAaiAROrchStatus(execution, "Created")]]></bpmn2:script>
-    </bpmn2:scriptTask>
-    <bpmn2:scriptTask id="PreProcessSDNCGet" name="PreProcess SDNC Get" scriptFormat="groovy">
+    </bpmn2:serviceTask>
+    <bpmn2:serviceTask id="PreProcessSDNCGet" name="PreProcess SDNC Get" camunda:class="org.onap.so.bpmn.vcpe.scripts.DoCreateAllottedResourceTXC$PrepareQuery">
       <bpmn2:incoming>SequenceFlow_0z8luou</bpmn2:incoming>
       <bpmn2:incoming>SequenceFlow_08hhqb2</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_030mhcm</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.vcpe.scripts.*
-DoCreateAllottedResourceTXC dcar = new DoCreateAllottedResourceTXC()
-dcar.preProcessSDNCGet(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
-    <bpmn2:scriptTask id="postProcessSDNCGetResponse" name="PostProcess SDNC Get" scriptFormat="groovy">
+    </bpmn2:serviceTask>
+    <bpmn2:serviceTask id="postProcessSDNCGetResponse" name="PostProcess SDNC Get" camunda:class="org.onap.so.bpmn.vcpe.scripts.DoCreateAllottedResourceTXC$ValidateQuery">
       <bpmn2:incoming>SequenceFlow_0q1hz2p</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1iy3cqb</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.vcpe.scripts.*
-
-String response = execution.getVariable("sdncGetResponse")
-
-DoCreateAllottedResourceTXC dcar = new DoCreateAllottedResourceTXC()
-dcar.validateSDNCResp(execution, response, "get" )]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_030mhcm" sourceRef="PreProcessSDNCGet" targetRef="SDNCGet" />
     <bpmn2:sequenceFlow id="SequenceFlow_0q1hz2p" sourceRef="SDNCGet" targetRef="postProcessSDNCGetResponse" />
     <bpmn2:exclusiveGateway id="ActiveARinAAI" name="Active AR Exists in AAI?" default="SequenceFlow_1m8u8dl">
@@ -242,13 +177,10 @@ dcar.validateSDNCResp(execution, response, "get" )]]></bpmn2:script>
       <bpmn2:linkEventDefinition name="SDNCTasks" />
     </bpmn2:intermediateThrowEvent>
     <bpmn2:sequenceFlow id="SequenceFlow_0gbsa12" sourceRef="GetAAIAR" targetRef="ActiveARinAAI" />
-    <bpmn2:scriptTask id="generateOutputs" name="Generate Outputs" scriptFormat="groovy">
+    <bpmn2:serviceTask id="generateOutputs" name="Generate Outputs" camunda:class="org.onap.so.bpmn.vcpe.scripts.DoCreateAllottedResourceTXC$GenerateOutputs">
       <bpmn2:incoming>SequenceFlow_1iy3cqb</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_09xwplc</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.vcpe.scripts.*
-DoCreateAllottedResourceTXC dcar = new DoCreateAllottedResourceTXC()
-dcar.generateOutputs(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_09xwplc" sourceRef="generateOutputs" targetRef="EndEvent_3" />
     <bpmn2:sequenceFlow id="SequenceFlow_07kxd8t" sourceRef="UpdateAAIARActive" targetRef="IntermediateThrowEvent_0ti2fv8" />
     <bpmn2:intermediateCatchEvent id="IntermediateThrowEvent_0ti2fv8" name="Await SDNC Replication&#10;&#10;">
@@ -259,21 +191,14 @@ dcar.generateOutputs(execution)]]></bpmn2:script>
       </bpmn2:timerEventDefinition>
     </bpmn2:intermediateCatchEvent>
     <bpmn2:sequenceFlow id="SequenceFlow_08hhqb2" sourceRef="IntermediateThrowEvent_0ti2fv8" targetRef="PreProcessSDNCGet" />
-    <bpmn2:scriptTask id="ScriptTask_0n6wvp0" name="&#10;AAI&#10;Query&#10;(svc instance)&#10;" scriptFormat="groovy">
+    <bpmn2:serviceTask id="ScriptTask_0n6wvp0" name="&#10;AAI&#10;Query&#10;(svc instance)&#10;" camunda:class="org.onap.so.bpmn.vcpe.scripts.DoCreateAllottedResourceBRG$LoadServiceInstance">
       <bpmn2:incoming>SequenceFlow_2</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_01zb7a0</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.vcpe.scripts.*
-DoCreateAllottedResourceBRG dcar = new DoCreateAllottedResourceBRG()
-dcar.getServiceInstance(execution)
-]]></bpmn2:script>
-    </bpmn2:scriptTask>
-    <bpmn2:scriptTask id="ScriptTask_10d76y6" name="&#10;AAI&#10;Query&#10;(svc instance)&#10;" scriptFormat="groovy">
+    </bpmn2:serviceTask>
+    <bpmn2:serviceTask id="ScriptTask_10d76y6" name="&#10;AAI&#10;Query&#10;(svc instance)&#10;" camunda:class="org.onap.so.bpmn.vcpe.scripts.DoCreateAllottedResourceBRG$LoadParentServiceInstance">
       <bpmn2:incoming>SequenceFlow_1m8u8dl</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_0vrw9a9</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.vcpe.scripts.*
-DoCreateAllottedResourceBRG dcar = new DoCreateAllottedResourceBRG()
-dcar.getParentServiceInstance(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_01zb7a0" sourceRef="ScriptTask_0n6wvp0" targetRef="GetAAIAR" />
     <bpmn2:sequenceFlow id="SequenceFlow_0vrw9a9" sourceRef="ScriptTask_10d76y6" targetRef="CreateAAIAR" />
   </bpmn2:process>

@@ -5,14 +5,10 @@
       <bpmn2:outgoing>SequenceFlow_1</bpmn2:outgoing>
     </bpmn2:startEvent>
     <bpmn2:sequenceFlow id="SequenceFlow_1" name="" sourceRef="createSIRollback_startEvent" targetRef="preProcessRequest_ScriptTask" />
-    <bpmn2:scriptTask id="preProcessRequest_ScriptTask" name="PreProcess Incoming Request" scriptFormat="groovy">
+    <bpmn2:serviceTask id="preProcessRequest_ScriptTask" name="PreProcess Incoming Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateServiceInstanceRollback$Prepare">
       <bpmn2:incoming>SequenceFlow_1</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_2</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def rbk = new DoCreateServiceInstanceRollback()
-rbk.preProcessRequest(execution)
-]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:endEvent id="EndEvent_3">
       <bpmn2:incoming>SequenceFlow_01l4ssl</bpmn2:incoming>
     </bpmn2:endEvent>
@@ -25,13 +21,10 @@ rbk.preProcessRequest(execution)
         <bpmn2:incoming>SequenceFlow_7</bpmn2:incoming>
       </bpmn2:endEvent>
       <bpmn2:sequenceFlow id="SequenceFlow_8" name="" sourceRef="StartEvent_1" targetRef="ScriptTask_1" />
-      <bpmn2:scriptTask id="ScriptTask_1" name="Handle Errors" scriptFormat="groovy">
+      <bpmn2:serviceTask id="ScriptTask_1" name="Handle Errors" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateServiceInstanceRollback$WorkflowError">
         <bpmn2:incoming>SequenceFlow_8</bpmn2:incoming>
         <bpmn2:outgoing>SequenceFlow_7</bpmn2:outgoing>
-        <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def rbk= new DoCreateServiceInstanceRollback()
-rbk.processRollbackException(execution)]]></bpmn2:script>
-      </bpmn2:scriptTask>
+      </bpmn2:serviceTask>
       <bpmn2:sequenceFlow id="SequenceFlow_7" name="" sourceRef="ScriptTask_1" targetRef="EndEvent_1" />
     </bpmn2:subProcess>
     <bpmn2:sequenceFlow id="SequenceFlow_2" name="" sourceRef="preProcessRequest_ScriptTask" targetRef="ExclusiveGateway_19tbjgn" />
@@ -65,29 +58,22 @@ rbk.processRollbackException(execution)]]></bpmn2:script>
       <bpmn2:incoming>SequenceFlow_11fnnkb</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_0k28xib</bpmn2:outgoing>
     </bpmn2:callActivity>
-    <bpmn2:scriptTask id="ScriptTask_1uxr0cx" name="Post Process SDNC Deactivate" scriptFormat="groovy">
+    <bpmn2:serviceTask id="ScriptTask_1uxr0cx" name="Post Process SDNC Deactivate" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateServiceInstanceRollback$ValidateDeactivation">
       <bpmn2:incoming>SequenceFlow_0k28xib</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_0khjo7l</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-String response = execution.getVariable("sdncDeactivateResponse")
-def rbk= new DoCreateServiceInstanceRollback()
-rbk.validateSDNCResponse(execution, response, "deactivate")]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_0khjo7l" sourceRef="ScriptTask_1uxr0cx" targetRef="CallActivity_0ppz9nd" />
     <bpmn2:exclusiveGateway id="ExclusiveGateway_19tbjgn" name="skip Rollback" default="SequenceFlow_06aasqh">
       <bpmn2:incoming>SequenceFlow_2</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_06aasqh</bpmn2:outgoing>
       <bpmn2:outgoing>SequenceFlow_1rzlaoy</bpmn2:outgoing>
     </bpmn2:exclusiveGateway>
-    <bpmn2:scriptTask id="PostProcess_ScriptTask" name="Post Process Request" scriptFormat="groovy">
+    <bpmn2:serviceTask id="PostProcess_ScriptTask" name="Post Process Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateServiceInstanceRollback$Complete">
       <bpmn2:incoming>SequenceFlow_1n7wade</bpmn2:incoming>
       <bpmn2:incoming>SequenceFlow_1rzlaoy</bpmn2:incoming>
       <bpmn2:incoming>SequenceFlow_0h3wkj4</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_01l4ssl</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def rbk = new DoCreateServiceInstanceRollback()
-rbk.postProcessRequest(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_01l4ssl" sourceRef="PostProcess_ScriptTask" targetRef="EndEvent_3" />
     <bpmn2:sequenceFlow id="SequenceFlow_06aasqh" name="no" sourceRef="ExclusiveGateway_19tbjgn" targetRef="ExclusiveGateway_09wkav2" />
     <bpmn2:sequenceFlow id="SequenceFlow_1rzlaoy" name="yes" sourceRef="ExclusiveGateway_19tbjgn" targetRef="PostProcess_ScriptTask">
@@ -98,13 +84,10 @@ rbk.postProcessRequest(execution)]]></bpmn2:script>
         <bpmn2:outgoing>SequenceFlow_1ch4xrf</bpmn2:outgoing>
         <bpmn2:errorEventDefinition errorRef="Error_1" />
       </bpmn2:startEvent>
-      <bpmn2:scriptTask id="ScriptTask_15yddb0" name="Process Java Error" scriptFormat="groovy">
+      <bpmn2:serviceTask id="ScriptTask_15yddb0" name="Process Java Error" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCreateServiceInstanceRollback$JavaError">
         <bpmn2:incoming>SequenceFlow_1ch4xrf</bpmn2:incoming>
         <bpmn2:outgoing>SequenceFlow_1pjk2ff</bpmn2:outgoing>
-        <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def rbk= new DoCreateServiceInstanceRollback()
-rbk.processRollbackJavaException(execution)]]></bpmn2:script>
-      </bpmn2:scriptTask>
+      </bpmn2:serviceTask>
       <bpmn2:endEvent id="EndEvent_12e3h6k">
         <bpmn2:incoming>SequenceFlow_1pjk2ff</bpmn2:incoming>
         <bpmn2:terminateEventDefinition />
@@ -112,14 +95,11 @@ rbk.processRollbackJavaException(execution)]]></bpmn2:script>
       <bpmn2:sequenceFlow id="SequenceFlow_1ch4xrf" name="" sourceRef="StartEvent_1gxe17c" targetRef="ScriptTask_15yddb0" />
       <bpmn2:sequenceFlow id="SequenceFlow_1pjk2ff" name="" sourceRef="ScriptTask_15yddb0" targetRef="EndEvent_12e3h6k" />
     </bpmn2:subProcess>
-    <bpmn2:scriptTask id="ScriptTask_1awt1ds" name="Post Process SDNC Delete">
+    <bpmn2:task id="ScriptTask_1awt1ds" name="Post Process SDNC Delete">
+      <bpmn2:documentation>The previous script used the default JUEL language and performed no response validation.</bpmn2:documentation>
       <bpmn2:incoming>SequenceFlow_006g9e8</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1njogr1</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-String response = execution.getVariable("sdncDeleteResponse")
-def rbk= new DoCreateServiceInstanceRollback()
-rbk.validateSDNCResponse(execution, response, "delete")]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:task>
     <bpmn2:callActivity id="CallActivity_0ppz9nd" name="Call SDNC Service Topology Dekete" calledElement="sdncAdapter">
       <bpmn2:extensionElements>
         <camunda:in source="sdncDelete" target="sdncAdapterWorkflowRequest" />

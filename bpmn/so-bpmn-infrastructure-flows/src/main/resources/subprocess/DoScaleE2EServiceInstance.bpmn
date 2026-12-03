@@ -4,24 +4,17 @@
     <bpmn:startEvent id="StartEvent_08ndnk6" name="Start Flow">
       <bpmn:outgoing>SequenceFlow_1fhno84</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:scriptTask id="ScriptTask_16yrgke" name="PreProcess Incoming Request" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_16yrgke" name="PreProcess Incoming Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoScaleE2EServiceInstance$PreProcessRequest">
       <bpmn:incoming>SequenceFlow_1fhno84</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_194bhkx</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def ddsi = new DoScaleE2EServiceInstance()
-ddsi.preProcessRequest(execution)
-]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:endEvent id="EndEvent_1f5ursk">
       <bpmn:incoming>SequenceFlow_1yee730</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:scriptTask id="ScriptTask_0vmzliy" name="Prepare Resource Oper Status" scriptFormat="groovy">
+    <bpmn:serviceTask id="ScriptTask_0vmzliy" name="Prepare Resource Oper Status" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoScaleE2EServiceInstance$PreInitResourcesOperStatus">
       <bpmn:incoming>SequenceFlow_194bhkx</bpmn:incoming>
       <bpmn:outgoing>SequenceFlow_0b5p6gy</bpmn:outgoing>
-      <bpmn:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def ddsi = new DoScaleE2EServiceInstance()
-ddsi.preInitResourcesOperStatus(execution)]]></bpmn:script>
-    </bpmn:scriptTask>
+    </bpmn:serviceTask>
     <bpmn:serviceTask id="ServiceTask_17d588b" name="Init Resource Oper Status">
       <bpmn:extensionElements>
         <camunda:connector>

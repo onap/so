@@ -4,14 +4,10 @@
     <bpmn2:startEvent id="deleteSI_startEven" name="Start Flow">
       <bpmn2:outgoing>SequenceFlow_0jfgn05</bpmn2:outgoing>
     </bpmn2:startEvent>
-    <bpmn2:scriptTask id="preProcessRequest_ScriptTask" name="PreProcess Incoming Request" scriptFormat="groovy">
+    <bpmn2:serviceTask id="preProcessRequest_ScriptTask" name="PreProcess Incoming Request" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteServiceInstance$Prepare">
       <bpmn2:incoming>SequenceFlow_0jfgn05</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1jqc16k</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def ddsi = new DoDeleteServiceInstance()
-ddsi.preProcessRequest(execution)
-]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:endEvent id="EndEvent_3">
       <bpmn2:incoming>SequenceFlow_1wyvxwi</bpmn2:incoming>
     </bpmn2:endEvent>
@@ -28,23 +24,15 @@ ddsi.preProcessRequest(execution)
       <bpmn2:incoming>SequenceFlow_0yohjl7</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_0k28xib</bpmn2:outgoing>
     </bpmn2:callActivity>
-    <bpmn2:scriptTask id="ScriptTask_1uxr0cx" name="Post Process SDNC Deactivate" scriptFormat="groovy">
+    <bpmn2:serviceTask id="ScriptTask_1uxr0cx" name="Post Process SDNC Deactivate" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteServiceInstance$ValidateDeactivation">
       <bpmn2:incoming>SequenceFlow_0k28xib</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1w8ao21</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-
-String response = execution.getVariable("sdncDeactivateResponse")
-def ddsi = new DoDeleteServiceInstance()
-ddsi.postProcessSDNCDelete(execution, response, "deactivate")]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_0jfgn05" sourceRef="deleteSI_startEven" targetRef="preProcessRequest_ScriptTask" />
-    <bpmn2:scriptTask id="ScriptTask_0xxwbdq" name="PreProcess SDNC Delete" scriptFormat="groovy">
+    <bpmn2:serviceTask id="ScriptTask_0xxwbdq" name="PreProcess SDNC Delete" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteServiceInstance$PrepareControllerRequests">
       <bpmn2:incoming>SequenceFlow_1dwch0k</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1ju26o1</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def ddsi = new DoDeleteServiceInstance()
-ddsi.preProcessSDNCDelete(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:exclusiveGateway id="ExclusiveGateway_0590oev" name="SI found in AAI" default="SequenceFlow_05jfuko">
       <bpmn2:incoming>SequenceFlow_1up0j5r</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1hcfvcj</bpmn2:outgoing>
@@ -68,22 +56,16 @@ ddsi.preProcessSDNCDelete(execution)]]></bpmn2:script>
     </bpmn2:sequenceFlow>
     <bpmn2:sequenceFlow id="SequenceFlow_1dwch0k" name="yes" sourceRef="ExclusiveGateway_1mrh7us" targetRef="ScriptTask_0xxwbdq" />
     <bpmn2:sequenceFlow id="SequenceFlow_1jqc16k" sourceRef="preProcessRequest_ScriptTask" targetRef="ScriptTask_02da0lj" />
-    <bpmn2:scriptTask id="ScriptTask_02da0lj" name="AAI&#10;Query&#10;(svc instance)" scriptFormat="groovy">
+    <bpmn2:serviceTask id="ScriptTask_02da0lj" name="AAI&#10;Query&#10;(svc instance)" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteServiceInstance$QueryInventory">
       <bpmn2:incoming>SequenceFlow_1jqc16k</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1up0j5r</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def ddsi = new DoDeleteServiceInstance()
-ddsi.getServiceInstance(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_1up0j5r" sourceRef="ScriptTask_02da0lj" targetRef="ExclusiveGateway_0590oev" />
-    <bpmn2:scriptTask id="ScriptTask_1ybdq3e" name="&#10;AAI&#10;Delete&#10;(svc instance)&#10;" scriptFormat="groovy">
+    <bpmn2:serviceTask id="ScriptTask_1ybdq3e" name="&#10;AAI&#10;Delete&#10;(svc instance)&#10;" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteServiceInstance$DeleteInventory">
       <bpmn2:incoming>SequenceFlow_0riudmc</bpmn2:incoming>
       <bpmn2:incoming>SequenceFlow_0znbzxu</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_1wyvxwi</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-def ddsi = new DoDeleteServiceInstance()
-ddsi.deleteServiceInstance(execution)]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_1wyvxwi" sourceRef="ScriptTask_1ybdq3e" targetRef="EndEvent_3" />
     <bpmn2:subProcess id="SubProcess_1jggn82" name="Sub-process for UnexpectedErrors" triggeredByEvent="true">
       <bpmn2:startEvent id="StartEvent_1antv0y">
@@ -113,15 +95,10 @@ ddsi.deleteServiceInstance(execution)]]></bpmn2:script>
       <bpmn2:incoming>SequenceFlow_1swzrij</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_14x55db</bpmn2:outgoing>
     </bpmn2:callActivity>
-    <bpmn2:scriptTask id="ScriptTask_0lc115e" name="Post Process SDNC Delete" scriptFormat="groovy">
+    <bpmn2:serviceTask id="ScriptTask_0lc115e" name="Post Process SDNC Delete" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoDeleteServiceInstance$ValidateDeletion">
       <bpmn2:incoming>SequenceFlow_14x55db</bpmn2:incoming>
       <bpmn2:outgoing>SequenceFlow_0znbzxu</bpmn2:outgoing>
-      <bpmn2:script><![CDATA[import org.onap.so.bpmn.infrastructure.scripts.*
-
-String response = execution.getVariable("sdncDeleteResponse")
-def ddsi = new DoDeleteServiceInstance()
-ddsi.postProcessSDNCDelete(execution, response, "delete")]]></bpmn2:script>
-    </bpmn2:scriptTask>
+    </bpmn2:serviceTask>
     <bpmn2:sequenceFlow id="SequenceFlow_14x55db" sourceRef="CallActivity_1c5wru8" targetRef="ScriptTask_0lc115e" />
     <bpmn2:sequenceFlow id="SequenceFlow_0znbzxu" sourceRef="ScriptTask_0lc115e" targetRef="ScriptTask_1ybdq3e" />
     <bpmn2:exclusiveGateway id="ExclusiveGateway_1xbefi3" name="skipDeactivate for TRANSPORT" default="SequenceFlow_0yohjl7">
