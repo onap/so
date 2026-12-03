@@ -141,7 +141,7 @@ public class DoAllocateNssiContractTest {
     }
 
     @Test
-    public void rejectedAllocationDoesNotPublishAResultFromTheErrorBody() {
+    public void rejectedAllocationDoesNotPublishAResultFromTheErrorBody() throws Exception {
         for (int status : new int[] {400, 404, 500, 503}) {
             adapter.resetAll();
             variables.remove("nssiAllocateResult");
@@ -181,7 +181,7 @@ public class DoAllocateNssiContractTest {
     }
 
     @Test
-    public void pollingDiscoversAnInitiallyMissingNssiWithoutCompletingTheJob() {
+    public void pollingDiscoversAnInitiallyMissingNssiWithoutCompletingTheJob() throws Exception {
         preparePolling(null);
         respond(JOB, 200, progress(40, "processing", "discovered-1"));
         script.queryNSSIStatus(execution);
@@ -191,7 +191,7 @@ public class DoAllocateNssiContractTest {
     }
 
     @Test
-    public void completedPollingUsesABooleanFlagAndPreservesAnExistingNssiIdentity() {
+    public void completedPollingUsesABooleanFlagAndPreservesAnExistingNssiIdentity() throws Exception {
         preparePolling("existing-1");
         respond(JOB, 200, progress(100, "finished", "other-1"));
         script.queryNSSIStatus(execution);
@@ -203,7 +203,7 @@ public class DoAllocateNssiContractTest {
     }
 
     @Test
-    public void completedPollingPublishesADiscoveredIdentityForNullOrBlankInitialIds() {
+    public void completedPollingPublishesADiscoveredIdentityForNullOrBlankInitialIds() throws Exception {
         for (String identity : new String[] {null, "", "  "}) {
             adapter.resetAll();
             variables.remove("jobFinished");
@@ -219,7 +219,7 @@ public class DoAllocateNssiContractTest {
     }
 
     @Test
-    public void rejectedPollingCannotPublishCompletionFromAnErrorResponse() {
+    public void rejectedPollingCannotPublishCompletionFromAnErrorResponse() throws Exception {
         preparePolling("existing-1");
         for (int status : new int[] {400, 500, 503}) {
             adapter.resetAll();
@@ -288,7 +288,7 @@ public class DoAllocateNssiContractTest {
     }
 
     @Test
-    public void accessNetworkFunctionProgressReachesItsOwnOrchestrationSlot() {
+    public void accessNetworkFunctionProgressReachesItsOwnOrchestrationSlot() throws Exception {
         Assume.assumeTrue("SO-4457: DoAllocateNSSI does not update the AN_NF orchestration slot",
                 Boolean.getBoolean("groovy.migration.verification"));
         SliceTaskParamsAdapter parameters = new SliceTaskParamsAdapter();
