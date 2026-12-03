@@ -22,7 +22,6 @@ package org.onap.so.bpmn.common.scripts
 
 import org.camunda.bpm.engine.impl.persistence.entity.ExecutionEntity
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.MockitoAnnotations
@@ -115,7 +114,6 @@ public class SDNCAdapterRestV1Test {
 	}
 
 	@Test
-	@Ignore
 	public void testPreProcessRequestBadTimeout() {
 		// bpTimeout is invalid and "mso.adapters.sdnc.timeout" is undefined
 
