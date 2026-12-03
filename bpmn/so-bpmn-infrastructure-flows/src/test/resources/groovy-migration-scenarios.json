@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "baseline": {
     "originRevision": "9ab75d74efaf02ae1f74d62d4b1d8b20dc7189d6",
-    "sha256": "e10d84f3aa3bfbf002c43716683dce0d3aa4d418a28cce3b0c06b9ebccafa8eb",
-    "resources": 242,
-    "processes": 242,
-    "groovySurfaces": 1217,
+    "sha256": "56a9e2b9ec0aaedc6d685c7fa8deb99191ec66d79a8f10766d9d0d12128b7350",
+    "resources": 240,
+    "processes": 240,
+    "groovySurfaces": 1204,
     "detection": "Groovy scriptFormat and explicit language attributes"
   },
   "protectedSurfaces": [],
@@ -1310,9 +1310,7 @@
     {
       "id": "remaining-E2EServiceRollbackProcessTest-updateWithoutRecordedResourcesSkipsEveryExternalAction",
       "module": "so-bpmn-infrastructure-flows",
-      "test": "org.onap.so.bpmn.infrastructure.process.E2EServiceRollbackProcessTest#updateWithoutRecordedResourcesSkipsEveryExternalAction",
-      "processId": "DoUpdateE2EServiceInstanceRollback",
-      "entryActivity": "preProcessRequest_ScriptTask"
+      "test": "org.onap.so.bpmn.infrastructure.process.E2EServiceRollbackProcessTest#updateWithoutRecordedResourcesSkipsEveryExternalAction"
     },
     {
       "id": "remaining-E2EServiceRollbackProcessTest-disabledCreationRollbackDoesNotDeleteResources",
@@ -1324,9 +1322,7 @@
     {
       "id": "remaining-E2EServiceRollbackProcessTest-disabledUpdateRollbackDoesNotMutateInventory",
       "module": "so-bpmn-infrastructure-flows",
-      "test": "org.onap.so.bpmn.infrastructure.process.E2EServiceRollbackProcessTest#disabledUpdateRollbackDoesNotMutateInventory",
-      "processId": "DoUpdateE2EServiceInstanceRollback",
-      "entryActivity": "preProcessRequest_ScriptTask"
+      "test": "org.onap.so.bpmn.infrastructure.process.E2EServiceRollbackProcessTest#disabledUpdateRollbackDoesNotMutateInventory"
     },
     {
       "id": "remaining-E2EServiceRollbackProcessTest-creationCleanupDeletesOnlyTheRecordedServiceAndKeepsTheOriginalRequestError",
@@ -1359,16 +1355,12 @@
     {
       "id": "remaining-E2EServiceRollbackProcessTest-disabledUpdateCleanupDoesNotClaimThatItRolledBack",
       "module": "so-bpmn-infrastructure-flows",
-      "test": "org.onap.so.bpmn.infrastructure.process.E2EServiceRollbackProcessTest#disabledUpdateCleanupDoesNotClaimThatItRolledBack",
-      "processId": "DoUpdateE2EServiceInstanceRollback",
-      "entryActivity": "preProcessRequest_ScriptTask"
+      "test": "org.onap.so.bpmn.infrastructure.process.E2EServiceRollbackProcessTest#disabledUpdateCleanupDoesNotClaimThatItRolledBack"
     },
     {
       "id": "remaining-E2EServiceRollbackProcessTest-inventoryOnlyUpdateRestoresTheOriginalModelBeforeDeclaringRollbackComplete",
       "module": "so-bpmn-infrastructure-flows",
-      "test": "org.onap.so.bpmn.infrastructure.process.E2EServiceRollbackProcessTest#inventoryOnlyUpdateRestoresTheOriginalModelBeforeDeclaringRollbackComplete",
-      "processId": "DoUpdateE2EServiceInstanceRollback",
-      "entryActivity": "preProcessRequest_ScriptTask"
+      "test": "org.onap.so.bpmn.infrastructure.process.E2EServiceRollbackProcessTest#inventoryOnlyUpdateRestoresTheOriginalModelBeforeDeclaringRollbackComplete"
     },
     {
       "id": "remaining-OofRequestProcessTest-acceptedRequestWaitsForTheMatchingCallbackAndPreservesTypedPayloads",

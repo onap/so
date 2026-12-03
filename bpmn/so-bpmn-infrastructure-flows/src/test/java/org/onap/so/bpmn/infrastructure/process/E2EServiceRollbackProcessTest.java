@@ -34,7 +34,9 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.net.URL;
 import java.util.UUID;
 import org.camunda.bpm.engine.history.HistoricVariableInstance;
@@ -42,8 +44,9 @@ import org.camunda.bpm.engine.repository.ProcessDefinition;
 import org.camunda.bpm.engine.runtime.ProcessInstance;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.Before;
+import org.junit.After;
 import org.junit.Assume;
+import org.junit.Before;
 import org.junit.Test;
 import org.onap.aaiclient.client.aai.AAIVersion;
 import org.onap.so.BaseBPMNTest;
@@ -57,10 +60,11 @@ public class E2EServiceRollbackProcessTest extends BaseBPMNTest {
             + "service-subscription/subscription-1/service-instances/service-instance/service-1";
     private static final String INVENTORY = "/aai/v[0-9]+" + BUSINESS;
 
+    private String legacyDeploymentId;
+
     @Before
     public void prepareContracts() throws Exception {
         assertProductionResource(CREATE);
-        assertProductionResource(UPDATE);
         wireMockServer.resetAll();
         variables.clear();
         variables.put("msoRequestId", "request-1");
@@ -193,11 +197,32 @@ public class E2EServiceRollbackProcessTest extends BaseBPMNTest {
         variables.put("rollbackData", data);
     }
 
+    @After
+    public void removeLegacyDeployment() {
+        if (legacyDeploymentId != null) {
+            repositoryService.deleteDeployment(legacyDeploymentId, true);
+        }
+    }
+
     private ProcessInstance start(String key) {
-        ProcessInstance process =
-                runtimeService.startProcessInstanceByKey(key, UUID.randomUUID().toString(), variables);
+        String businessKey = UUID.randomUUID().toString();
+        ProcessInstance process = UPDATE.equals(key)
+                ? runtimeService.startProcessInstanceById(deployLegacyRollback(), businessKey, variables)
+                : runtimeService.startProcessInstanceByKey(key, businessKey, variables);
         assertEquals(0, runtimeService.createProcessInstanceQuery().processInstanceId(process.getId()).count());
         return process;
+    }
+
+    private String deployLegacyRollback() {
+        try (InputStream legacy = getClass().getResourceAsStream("/legacy/" + UPDATE + ".xml")) {
+            assertNotNull(legacy);
+            legacyDeploymentId =
+                    repositoryService.createDeployment().addInputStream(UPDATE + ".bpmn", legacy).deploy().getId();
+            return repositoryService.createProcessDefinitionQuery().deploymentId(legacyDeploymentId)
+                    .processDefinitionKey(UPDATE).singleResult().getId();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     private void assertDeletion() {
