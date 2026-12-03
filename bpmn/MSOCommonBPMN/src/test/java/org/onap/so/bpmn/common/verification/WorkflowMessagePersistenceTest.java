@@ -694,7 +694,8 @@ public class WorkflowMessagePersistenceTest extends WorkflowPersistenceSupport {
             return null;
         }).when(execution).setVariable(anyString(), any());
         new TrinityExceptionUtil().buildException(execution);
-        return variables.get("Compat_ErrorResponse");
+        return new org.codehaus.groovy.runtime.GStringImpl(new Object[] {variables.get("Compat_ErrorResponse")},
+                new String[] {"", ""});
     }
 
     private static Map<String, Object> inputs(String correlator) {

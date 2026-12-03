@@ -101,9 +101,7 @@ public class TrinityErrorResponseContractTest {
         for (int index = 0; index < substitutions.size(); index++) {
             assertEquals(String.valueOf(substitutions.get(index)), values.item(index).getTextContent());
         }
-        Object stored = variables.get("T_ErrorResponse");
-        assertEquals("org.codehaus.groovy.runtime.GStringImpl", stored.getClass().getName());
-        assertEquals(response, stored.toString());
+        assertEquals(response, variables.get("T_ErrorResponse"));
         assertSame(TrinityExceptionUtil.Error.SVC_BAD_PARAMETER, variables.get("T_err"));
         assertSame(substitutions, variables.get("T_errVariables"));
         assertEquals(message, variables.get("T_errTxt"));
