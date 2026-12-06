@@ -57,7 +57,6 @@ public abstract class GraphInventoryRestClient extends RestClientSSL {
         builder.register(new AddCacheHeaders(props.getCacheProperties()));
         builder.register(new FlushCache(props.getCacheProperties()));
         CacheControlFeature cacheControlFeature = new CacheControlFeature();
-        cacheControlFeature.setCacheResponseInputStream(true);
         cacheControlFeature.setExpiryPolicyFactory(new CacheFactory(props.getCacheProperties()));
         builder.property("org.onap.aaiclient.client.CacheControlFeature.name",
                 props.getCacheProperties().getCacheName());

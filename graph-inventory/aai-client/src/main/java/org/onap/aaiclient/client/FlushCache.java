@@ -10,7 +10,6 @@ import jakarta.ws.rs.HttpMethod;
 import jakarta.ws.rs.client.ClientRequestContext;
 import jakarta.ws.rs.client.ClientResponseContext;
 import jakarta.ws.rs.client.ClientResponseFilter;
-import org.apache.cxf.jaxrs.client.cache.Key;
 import org.onap.so.client.CacheProperties;
 
 public class FlushCache implements ClientResponseFilter {
@@ -32,8 +31,7 @@ public class FlushCache implements ClientResponseFilter {
 
                 CacheManager cacheManager = Caching.getCachingProvider().getCacheManager(
                         Caching.getCachingProvider().getDefaultURI(), Thread.currentThread().getContextClassLoader());
-                cacheManager.getCache(props.getCacheName()).remove(
-                        new Key(requestContext.getUri(), requestContext.getAcceptableMediaTypes().get(0).toString()));
+                cacheManager.getCache(props.getCacheName()).remove(CacheControlFeature.keyOf(requestContext));
             }
         }
     }

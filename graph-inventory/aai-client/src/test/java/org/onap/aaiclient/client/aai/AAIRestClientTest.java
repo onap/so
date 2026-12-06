@@ -22,6 +22,7 @@
 package org.onap.aaiclient.client.aai;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.delete;
 import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
@@ -33,6 +34,7 @@ import static com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching;
 import static com.github.tomakehurst.wiremock.client.WireMock.verify;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
 import static org.hamcrest.CoreMatchers.containsString;
+import static org.junit.Assert.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
@@ -45,6 +47,7 @@ import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.util.Optional;
 import jakarta.ws.rs.client.ClientRequestContext;
 import jakarta.ws.rs.client.ClientRequestFilter;
 import jakarta.ws.rs.core.MultivaluedHashMap;
@@ -119,41 +122,7 @@ public class AAIRestClientTest {
         wireMockRule.stubFor(get(urlPathMatching("/cached"))
                 .willReturn(aResponse().withStatus(200).withHeader("Content-Type", "text/plain").withBody("value")));
 
-        AAIProperties props = new AAIProperties() {
-
-            @Override
-            public URL getEndpoint() throws MalformedURLException {
-                return new URL(String.format("http://localhost:%s", wireMockRule.port()));
-            }
-
-            @Override
-            public String getSystemName() {
-                // TODO Auto-generated method stub
-                return null;
-            }
-
-            @Override
-            public boolean isCachingEnabled() {
-                return true;
-            }
-
-            @Override
-            public AAIVersion getDefaultVersion() {
-                return AAIVersion.LATEST;
-            }
-
-            @Override
-            public String getAuth() {
-                return null;
-            }
-
-            @Override
-            public String getKey() {
-                return null;
-            }
-
-        };
-        RestClient client = new AAIRestClient(props, new URI("/cached"), new MultivaluedHashMap<>());
+        RestClient client = new AAIRestClient(cachingProperties(), new URI("/cached"), new MultivaluedHashMap<>());
 
         Response response = client.get();
 
@@ -172,7 +141,103 @@ public class AAIRestClientTest {
         wireMockRule.stubFor(get(urlPathMatching("/cached/1"))
                 .willReturn(aResponse().withStatus(200).withHeader("Content-Type", "application/json").withBody("{}")));
 
-        AAIProperties props = new AAIProperties() {
+        RestClient client = new AAIRestClient(cachingProperties(), new URI("/cached/1"), new MultivaluedHashMap<>());
+
+
+        Response response = client.get();
+
+        response.readEntity(String.class);
+        client.put("wow");
+
+        response = client.get();
+        response.readEntity(String.class);
+        verify(2, getRequestedFor(urlEqualTo("/cached/1")));
+
+    }
+
+    @Test
+    public void cachedBodyAndHeadersAreServedOnEveryHit() throws URISyntaxException {
+        wireMockRule.stubFor(get(urlPathEqualTo("/cached/body")).willReturn(aResponse().withStatus(200)
+                .withHeader("Content-Type", "application/json").withBody("{\"hello\":\"world\"}")));
+        RestClient client = new AAIRestClient(cachingProperties(), new URI("/cached/body"), new MultivaluedHashMap<>());
+
+        for (int i = 0; i < 3; i++) {
+            Response response = client.get();
+            assertEquals(200, response.getStatus());
+            assertEquals("application/json", response.getHeaderString("Content-Type"));
+            assertEquals("{\"hello\":\"world\"}", response.readEntity(String.class));
+        }
+        verify(1, getRequestedFor(urlEqualTo("/cached/body")));
+    }
+
+    @Test
+    public void unreadResponseIsNotCached() throws URISyntaxException {
+        wireMockRule.stubFor(get(urlPathEqualTo("/cached/unread"))
+                .willReturn(aResponse().withStatus(200).withHeader("Content-Type", "application/json").withBody("{}")));
+        RestClient client =
+                new AAIRestClient(cachingProperties(), new URI("/cached/unread"), new MultivaluedHashMap<>());
+
+        client.get();
+        client.get().readEntity(String.class);
+        verify(2, getRequestedFor(urlEqualTo("/cached/unread")));
+    }
+
+    @Test
+    public void noStoreResponseIsNotCached() throws URISyntaxException {
+        wireMockRule.stubFor(get(urlPathEqualTo("/cached/no-store"))
+                .willReturn(aResponse().withStatus(200).withHeader("Content-Type", "application/json")
+                        .withHeader("Cache-Control", "no-store").withBody("{}")));
+        RestClient client =
+                new AAIRestClient(cachingProperties(), new URI("/cached/no-store"), new MultivaluedHashMap<>());
+
+        client.get().readEntity(String.class);
+        client.get().readEntity(String.class);
+        verify(2, getRequestedFor(urlEqualTo("/cached/no-store")));
+    }
+
+    @Test
+    public void deleteEvictsCachedGet() throws URISyntaxException {
+        wireMockRule.stubFor(get(urlPathEqualTo("/cached/2"))
+                .willReturn(aResponse().withStatus(200).withHeader("Content-Type", "application/json").withBody("{}")));
+        wireMockRule.stubFor(delete(urlPathEqualTo("/cached/2")).willReturn(aResponse().withStatus(204)));
+        RestClient client = new AAIRestClient(cachingProperties(), new URI("/cached/2"), new MultivaluedHashMap<>());
+
+        client.get().readEntity(String.class);
+        client.delete();
+        client.get().readEntity(String.class);
+        verify(2, getRequestedFor(urlEqualTo("/cached/2")));
+    }
+
+    @Test
+    public void notFoundResponseIsNotCached() throws URISyntaxException {
+        wireMockRule.stubFor(get(urlPathEqualTo("/cached/missing")).willReturn(aResponse().withStatus(404)
+                .withHeader("Content-Type", "application/json").withBody("{\"requestError\":{}}")));
+        RestClient client =
+                new AAIRestClient(cachingProperties(), new URI("/cached/missing"), new MultivaluedHashMap<>());
+
+        assertEquals(Optional.empty(), client.get(String.class));
+        assertEquals(Optional.empty(), client.get(String.class));
+        verify(2, getRequestedFor(urlEqualTo("/cached/missing")));
+    }
+
+    @Test
+    public void entryIsRefetchedOnceMaxAgeHasPassedEvenWhenReadInBetween()
+            throws URISyntaxException, InterruptedException {
+        wireMockRule.stubFor(get(urlPathEqualTo("/cached/aged"))
+                .willReturn(aResponse().withStatus(200).withHeader("Content-Type", "application/json")
+                        .withHeader("Cache-Control", "public, max-age=1").withBody("{}")));
+        RestClient client = new AAIRestClient(cachingProperties(), new URI("/cached/aged"), new MultivaluedHashMap<>());
+
+        client.get().readEntity(String.class);
+        client.get().readEntity(String.class);
+        verify(1, getRequestedFor(urlEqualTo("/cached/aged")));
+        Thread.sleep(1100);
+        client.get().readEntity(String.class);
+        verify(2, getRequestedFor(urlEqualTo("/cached/aged")));
+    }
+
+    private AAIProperties cachingProperties() {
+        return new AAIProperties() {
 
             @Override
             public URL getEndpoint() throws MalformedURLException {
@@ -181,7 +246,6 @@ public class AAIRestClientTest {
 
             @Override
             public String getSystemName() {
-                // TODO Auto-generated method stub
                 return null;
             }
 
@@ -206,19 +270,6 @@ public class AAIRestClientTest {
             }
 
         };
-
-        RestClient client = new AAIRestClient(props, new URI("/cached/1"), new MultivaluedHashMap<>());
-
-
-        Response response = client.get();
-
-        response.readEntity(String.class);
-        client.put("wow");
-
-        response = client.get();
-        response.readEntity(String.class);
-        verify(2, getRequestedFor(urlEqualTo("/cached/1")));
-
     }
 
     @Test
