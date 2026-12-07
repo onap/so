@@ -1,0 +1,2 @@
+200 text/xml
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><ns2:updateResourceOperationStatusResponse xmlns:ns2="http://org.onap.so/requestsdb"/></soap:Body></soap:Envelope>

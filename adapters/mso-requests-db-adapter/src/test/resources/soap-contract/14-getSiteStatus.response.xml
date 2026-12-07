@@ -1,0 +1,2 @@
+200 text/xml
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><ns2:getSiteStatusResponse xmlns:ns2="http://org.onap.so/requestsdb"><return>false</return></ns2:getSiteStatusResponse></soap:Body></soap:Envelope>

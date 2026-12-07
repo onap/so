@@ -1,0 +1,17 @@
+<soapenv:Envelope xmlns:ns="http://org.onap.so/requestsdb"
+                  xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <ns:updateServiceOperationStatus>
+         <serviceId>contract-svc</serviceId>
+         <operationId>contract-op</operationId>
+         <serviceName>contract-name</serviceName>
+         <operationType>DELETE</operationType>
+         <userId>contract-user</userId>
+         <result>processing</result>
+         <operationContent>Prepare service delete: &lt;a&gt; &amp; "b"</operationContent>
+         <progress>10</progress>
+         <reason/>
+      </ns:updateServiceOperationStatus>
+   </soapenv:Body>
+</soapenv:Envelope>

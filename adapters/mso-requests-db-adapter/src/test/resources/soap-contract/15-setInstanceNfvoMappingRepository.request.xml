@@ -1,0 +1,13 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ns="http://org.onap.so/requestsdb">
+  <soapenv:Header/>
+  <soapenv:Body>
+    <ns:setInstanceNfvoMappingRepository>
+      <instanceId>contract-instance</instanceId>
+      <nfvoName>contract-nfvo</nfvoName>
+      <endpoint>http://nfvo.example:8080</endpoint>
+      <username>user</username>
+      <password>pass</password>
+      <apiRoot>/so/api</apiRoot>
+    </ns:setInstanceNfvoMappingRepository>
+  </soapenv:Body>
+</soapenv:Envelope>

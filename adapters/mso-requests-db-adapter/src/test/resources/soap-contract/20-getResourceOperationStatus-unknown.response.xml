@@ -1,0 +1,2 @@
+500 text/xml
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><soap:Fault><faultcode>soap:Server</faultcode><faultstring>Operation not found:contract-op</faultstring><detail><ns2:MsoRequestsDbException xmlns:ns2="http://org.onap.so/requestsdb"><message>Operation not found:contract-op</message></ns2:MsoRequestsDbException></detail></soap:Fault></soap:Body></soap:Envelope>

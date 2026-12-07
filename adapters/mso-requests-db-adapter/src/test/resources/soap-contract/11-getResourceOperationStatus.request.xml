@@ -1,0 +1,6 @@
+ <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ns="http://org.onap.so/requestsdb"><soapenv:Header/><soapenv:Body>
+     <ns:getResourceOperationStatus>
+                <operationId>contract-op</operationId>
+                <resourceTemplateUUID>res-1</resourceTemplateUUID>
+                <serviceId>contract-svc</serviceId>
+     </ns:getResourceOperationStatus></soapenv:Body></soapenv:Envelope>

@@ -1,0 +1,2 @@
+500 text/xml
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><soap:Fault><faultcode>soap:Server</faultcode><faultstring>Error retrieving MSO Infra Requests DB for Request ID contract-unknown-request</faultstring><detail><ns2:MsoRequestsDbException xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ns2="http://org.onap.so/requestsdb" xsi:nil="true"/></detail></soap:Fault></soap:Body></soap:Envelope>

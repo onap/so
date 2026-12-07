@@ -1,0 +1,2 @@
+200 text/xml
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><ns2:getInstanceNfvoMappingResponse xmlns:ns2="http://org.onap.so/requestsdb"><return><apiRoot>/so/api</apiRoot><endpoint>http://nfvo.example:8080</endpoint><instanceId>contract-instance</instanceId><nfvoName>contract-nfvo</nfvoName><password>pass</password><username>user</username></return></ns2:getInstanceNfvoMappingResponse></soap:Body></soap:Envelope>

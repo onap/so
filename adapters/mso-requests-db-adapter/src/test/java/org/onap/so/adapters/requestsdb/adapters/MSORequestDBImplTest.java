@@ -25,7 +25,6 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 import java.util.ArrayList;
 import java.util.List;
-import org.apache.cxf.jaxws.JaxWsProxyFactoryBean;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
@@ -44,13 +43,10 @@ import org.onap.so.db.request.data.repository.ResourceOperationStatusRepository;
 import org.onap.so.db.request.data.repository.InstanceNfvoMappingRepository;
 import org.onap.so.requestsdb.RequestsDbConstant;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.web.server.LocalServerPort;
 
 public class MSORequestDBImplTest extends RequestsAdapterBase {
 
-    @LocalServerPort
-    private int port;
-
+    @Autowired
     private MsoRequestsDbAdapter dbAdapter;
 
     @Autowired
@@ -71,13 +67,6 @@ public class MSORequestDBImplTest extends RequestsAdapterBase {
 
     @Before
     public void before() throws MsoRequestsDbException {
-        JaxWsProxyFactoryBean jaxWsProxyFactory = new JaxWsProxyFactoryBean();
-        jaxWsProxyFactory.setServiceClass(MsoRequestsDbAdapter.class);
-        jaxWsProxyFactory.setAddress("http://localhost:" + port + "/services/RequestsDbAdapter");
-        jaxWsProxyFactory.setUsername("bpel");
-        jaxWsProxyFactory.setPassword("mso-db-1507!");
-        dbAdapter = (MsoRequestsDbAdapter) jaxWsProxyFactory.create();
-
         InfraActiveRequests testRequest = this.buildTestRequest();
 
         dbAdapter.updateInfraRequest(testRequest.getRequestId(), testRequest.getLastModifiedBy(),

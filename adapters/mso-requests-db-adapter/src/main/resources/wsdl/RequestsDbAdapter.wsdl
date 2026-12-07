@@ -1,0 +1,616 @@
+<?xml version='1.0' encoding='UTF-8'?><wsdl:definitions xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:tns="http://org.onap.so/requestsdb" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:ns1="http://schemas.xmlsoap.org/soap/http" name="RequestsDbAdapter" targetNamespace="http://org.onap.so/requestsdb">
+  <wsdl:types>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:tns="http://org.onap.so/requestsdb" attributeFormDefault="unqualified" elementFormDefault="unqualified" targetNamespace="http://org.onap.so/requestsdb" version="1.0">
+  <xs:element name="getInfraRequest" type="tns:getInfraRequest"/>
+  <xs:element name="getInfraRequestResponse" type="tns:getInfraRequestResponse"/>
+  <xs:element name="getInstanceNfvoMapping" type="tns:getInstanceNfvoMapping"/>
+  <xs:element name="getInstanceNfvoMappingResponse" type="tns:getInstanceNfvoMappingResponse"/>
+  <xs:element name="getResourceOperationStatus" type="tns:getResourceOperationStatus"/>
+  <xs:element name="getResourceOperationStatusResponse" type="tns:getResourceOperationStatusResponse"/>
+  <xs:element name="getServiceOperationStatus" type="tns:getServiceOperationStatus"/>
+  <xs:element name="getServiceOperationStatusResponse" type="tns:getServiceOperationStatusResponse"/>
+  <xs:element name="getSiteStatus" type="tns:getSiteStatus"/>
+  <xs:element name="getSiteStatusResponse" type="tns:getSiteStatusResponse"/>
+  <xs:element name="initResourceOperationStatus" type="tns:initResourceOperationStatus"/>
+  <xs:element name="initResourceOperationStatusResponse" type="tns:initResourceOperationStatusResponse"/>
+  <xs:element name="initServiceOperationStatus" type="tns:initServiceOperationStatus"/>
+  <xs:element name="initServiceOperationStatusResponse" type="tns:initServiceOperationStatusResponse"/>
+  <xs:element name="setInstanceNfvoMappingRepository" type="tns:setInstanceNfvoMappingRepository"/>
+  <xs:element name="setInstanceNfvoMappingRepositoryResponse" type="tns:setInstanceNfvoMappingRepositoryResponse"/>
+  <xs:element name="updateInfraRequest" type="tns:updateInfraRequest"/>
+  <xs:element name="updateInfraRequestResponse" type="tns:updateInfraRequestResponse"/>
+  <xs:element name="updateResourceOperationStatus" type="tns:updateResourceOperationStatus"/>
+  <xs:element name="updateResourceOperationStatusResponse" type="tns:updateResourceOperationStatusResponse"/>
+  <xs:element name="updateServiceOperationStatus" type="tns:updateServiceOperationStatus"/>
+  <xs:element name="updateServiceOperationStatusResponse" type="tns:updateServiceOperationStatusResponse"/>
+  <xs:complexType name="getResourceOperationStatus">
+    <xs:sequence>
+      <xs:element name="serviceId" type="xs:string"/>
+      <xs:element name="operationId" type="xs:string"/>
+      <xs:element name="resourceTemplateUUID" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getResourceOperationStatusResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="return" type="tns:resourceOperationStatus"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="resourceOperationStatus">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="errorCode" type="xs:string"/>
+      <xs:element minOccurs="0" name="jobId" type="xs:string"/>
+      <xs:element minOccurs="0" name="operType" type="xs:string"/>
+      <xs:element minOccurs="0" name="operationId" type="xs:string"/>
+      <xs:element minOccurs="0" name="progress" type="xs:string"/>
+      <xs:element minOccurs="0" name="resourceInstanceID" type="xs:string"/>
+      <xs:element minOccurs="0" name="resourceTemplateUUID" type="xs:string"/>
+      <xs:element minOccurs="0" name="serviceId" type="xs:string"/>
+      <xs:element minOccurs="0" name="status" type="xs:string"/>
+      <xs:element minOccurs="0" name="statusDescription" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="msoRequestsDbExceptionBean">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="message" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="setInstanceNfvoMappingRepository">
+    <xs:sequence>
+      <xs:element name="instanceId" type="xs:string"/>
+      <xs:element name="nfvoName" type="xs:string"/>
+      <xs:element name="endpoint" type="xs:string"/>
+      <xs:element name="username" type="xs:string"/>
+      <xs:element name="password" type="xs:string"/>
+      <xs:element minOccurs="0" name="apiRoot" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="setInstanceNfvoMappingRepositoryResponse">
+    <xs:sequence/>
+  </xs:complexType>
+  <xs:complexType name="updateServiceOperationStatus">
+    <xs:sequence>
+      <xs:element name="serviceId" type="xs:string"/>
+      <xs:element minOccurs="0" name="operationId" type="xs:string"/>
+      <xs:element minOccurs="0" name="operationType" type="xs:string"/>
+      <xs:element minOccurs="0" name="userId" type="xs:string"/>
+      <xs:element minOccurs="0" name="result" type="xs:string"/>
+      <xs:element minOccurs="0" name="operationContent" type="xs:string"/>
+      <xs:element minOccurs="0" name="progress" type="xs:string"/>
+      <xs:element minOccurs="0" name="reason" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="updateServiceOperationStatusResponse">
+    <xs:sequence/>
+  </xs:complexType>
+  <xs:complexType name="getServiceOperationStatus">
+    <xs:sequence>
+      <xs:element name="serviceId" type="xs:string"/>
+      <xs:element minOccurs="0" name="operationId" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getServiceOperationStatusResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="return" type="tns:operationStatus"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="operationStatus">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="operation" type="xs:string"/>
+      <xs:element minOccurs="0" name="operationContent" type="xs:string"/>
+      <xs:element minOccurs="0" name="operationId" type="xs:string"/>
+      <xs:element minOccurs="0" name="progress" type="xs:string"/>
+      <xs:element minOccurs="0" name="reason" type="xs:string"/>
+      <xs:element minOccurs="0" name="result" type="xs:string"/>
+      <xs:element minOccurs="0" name="serviceId" type="xs:string"/>
+      <xs:element minOccurs="0" name="serviceName" type="xs:string"/>
+      <xs:element minOccurs="0" name="userId" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getInfraRequest">
+    <xs:sequence>
+      <xs:element name="requestId" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getInfraRequestResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="return" type="tns:infraActiveRequests"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="infraActiveRequests">
+    <xs:complexContent>
+      <xs:extension base="tns:infraRequests">
+        <xs:sequence/>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType abstract="true" name="infraRequests">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="callBackUrl" type="xs:string"/>
+      <xs:element maxOccurs="unbounded" minOccurs="0" name="cloudApiRequests" nillable="true" type="tns:cloudApiRequests"/>
+      <xs:element minOccurs="0" name="cloudRegion" type="xs:string"/>
+      <xs:element minOccurs="0" name="configurationId" type="xs:string"/>
+      <xs:element minOccurs="0" name="configurationName" type="xs:string"/>
+      <xs:element minOccurs="0" name="correlator" type="xs:string"/>
+      <xs:element minOccurs="0" name="endTime" type="xs:long"/>
+      <xs:element minOccurs="0" name="extSystemErrorSource" type="xs:string"/>
+      <xs:element minOccurs="0" name="flowStatus" type="xs:string"/>
+      <xs:element minOccurs="0" name="instanceGroupId" type="xs:string"/>
+      <xs:element minOccurs="0" name="instanceGroupName" type="xs:string"/>
+      <xs:element minOccurs="0" name="lastModifiedBy" type="xs:string"/>
+      <xs:element minOccurs="0" name="networkId" type="xs:string"/>
+      <xs:element minOccurs="0" name="networkName" type="xs:string"/>
+      <xs:element minOccurs="0" name="networkType" type="xs:string"/>
+      <xs:element minOccurs="0" name="operationName" type="xs:string"/>
+      <xs:element minOccurs="0" name="operationalEnvId" type="xs:string"/>
+      <xs:element minOccurs="0" name="operationalEnvName" type="xs:string"/>
+      <xs:element minOccurs="0" name="originalRequestId" type="xs:string"/>
+      <xs:element minOccurs="0" name="pnfName" type="xs:string"/>
+      <xs:element minOccurs="0" name="productFamilyName" type="xs:string"/>
+      <xs:element minOccurs="0" name="progress" type="xs:long"/>
+      <xs:element minOccurs="0" name="requestAction" type="xs:string"/>
+      <xs:element minOccurs="0" name="requestBody" type="xs:string"/>
+      <xs:element minOccurs="0" name="requestId" type="xs:string"/>
+      <xs:element minOccurs="0" name="requestScope" type="xs:string"/>
+      <xs:element minOccurs="0" name="requestStatus" type="xs:string"/>
+      <xs:element minOccurs="0" name="requestUrl" type="xs:string"/>
+      <xs:element minOccurs="0" name="requestorId" type="xs:string"/>
+      <xs:element minOccurs="0" name="resourceStatusMessage" type="xs:string"/>
+      <xs:element minOccurs="0" name="responseBody" type="xs:string"/>
+      <xs:element minOccurs="0" name="retryStatusMessage" type="xs:string"/>
+      <xs:element minOccurs="0" name="rollbackExtSystemErrorSource" type="xs:string"/>
+      <xs:element minOccurs="0" name="rollbackStatusMessage" type="xs:string"/>
+      <xs:element minOccurs="0" name="serviceInstanceId" type="xs:string"/>
+      <xs:element minOccurs="0" name="serviceInstanceName" type="xs:string"/>
+      <xs:element minOccurs="0" name="serviceType" type="xs:string"/>
+      <xs:element minOccurs="0" name="source" type="xs:string"/>
+      <xs:element minOccurs="0" name="startTime" type="xs:long"/>
+      <xs:element minOccurs="0" name="statusMessage" type="xs:string"/>
+      <xs:element minOccurs="0" name="tenantId" type="xs:string"/>
+      <xs:element minOccurs="0" name="tenantName" type="xs:string"/>
+      <xs:element minOccurs="0" name="vfModuleId" type="xs:string"/>
+      <xs:element minOccurs="0" name="vfModuleModelName" type="xs:string"/>
+      <xs:element minOccurs="0" name="vfModuleName" type="xs:string"/>
+      <xs:element minOccurs="0" name="vnfId" type="xs:string"/>
+      <xs:element minOccurs="0" name="vnfName" type="xs:string"/>
+      <xs:element minOccurs="0" name="vnfOutputs" type="xs:string"/>
+      <xs:element minOccurs="0" name="vnfParams" type="xs:string"/>
+      <xs:element minOccurs="0" name="vnfType" type="xs:string"/>
+      <xs:element minOccurs="0" name="volumeGroupId" type="xs:string"/>
+      <xs:element minOccurs="0" name="volumeGroupName" type="xs:string"/>
+      <xs:element minOccurs="0" name="workflowName" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="cloudApiRequests">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="cloudIdentifier" type="xs:string"/>
+      <xs:element minOccurs="0" name="id" type="xs:int"/>
+      <xs:element minOccurs="0" name="requestBody" type="xs:string"/>
+      <xs:element minOccurs="0" name="requestId" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getInstanceNfvoMapping">
+    <xs:sequence>
+      <xs:element name="instanceId" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getInstanceNfvoMappingResponse">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="return" type="tns:instanceNfvoMapping"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="instanceNfvoMapping">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="apiRoot" type="xs:string"/>
+      <xs:element minOccurs="0" name="endpoint" type="xs:string"/>
+      <xs:element minOccurs="0" name="instanceId" type="xs:string"/>
+      <xs:element minOccurs="0" name="jobId" type="xs:string"/>
+      <xs:element minOccurs="0" name="nfvoName" type="xs:string"/>
+      <xs:element minOccurs="0" name="password" type="xs:string"/>
+      <xs:element minOccurs="0" name="username" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getSiteStatus">
+    <xs:sequence>
+      <xs:element name="siteName" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="getSiteStatusResponse">
+    <xs:sequence>
+      <xs:element name="return" type="xs:boolean"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="updateResourceOperationStatus">
+    <xs:sequence>
+      <xs:element name="serviceId" type="xs:string"/>
+      <xs:element name="operationId" type="xs:string"/>
+      <xs:element name="resourceTemplateUUID" type="xs:string"/>
+      <xs:element minOccurs="0" name="operType" type="xs:string"/>
+      <xs:element minOccurs="0" name="resourceInstanceID" type="xs:string"/>
+      <xs:element minOccurs="0" name="jobId" type="xs:string"/>
+      <xs:element minOccurs="0" name="status" type="xs:string"/>
+      <xs:element minOccurs="0" name="progress" type="xs:string"/>
+      <xs:element minOccurs="0" name="errorCode" type="xs:string"/>
+      <xs:element minOccurs="0" name="statusDescription" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="updateResourceOperationStatusResponse">
+    <xs:sequence/>
+  </xs:complexType>
+  <xs:complexType name="initResourceOperationStatus">
+    <xs:sequence>
+      <xs:element name="serviceId" type="xs:string"/>
+      <xs:element name="operationId" type="xs:string"/>
+      <xs:element name="operationType" type="xs:string"/>
+      <xs:element name="resourceTemplateUUIDs" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="initResourceOperationStatusResponse">
+    <xs:sequence/>
+  </xs:complexType>
+  <xs:complexType name="initServiceOperationStatus">
+    <xs:sequence>
+      <xs:element name="serviceId" type="xs:string"/>
+      <xs:element minOccurs="0" name="operationId" type="xs:string"/>
+      <xs:element minOccurs="0" name="operationType" type="xs:string"/>
+      <xs:element minOccurs="0" name="userId" type="xs:string"/>
+      <xs:element minOccurs="0" name="result" type="xs:string"/>
+      <xs:element minOccurs="0" name="operationContent" type="xs:string"/>
+      <xs:element minOccurs="0" name="progress" type="xs:string"/>
+      <xs:element minOccurs="0" name="reason" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="initServiceOperationStatusResponse">
+    <xs:sequence/>
+  </xs:complexType>
+  <xs:complexType name="updateInfraRequest">
+    <xs:sequence>
+      <xs:element name="requestId" type="xs:string"/>
+      <xs:element name="lastModifiedBy" type="xs:string"/>
+      <xs:element minOccurs="0" name="statusMessage" type="xs:string"/>
+      <xs:element minOccurs="0" name="responseBody" type="xs:string"/>
+      <xs:element minOccurs="0" name="requestStatus" type="tns:request-status-type"/>
+      <xs:element minOccurs="0" name="progress" type="xs:string"/>
+      <xs:element minOccurs="0" name="vnfOutputs" type="xs:string"/>
+      <xs:element minOccurs="0" name="serviceInstanceId" type="xs:string"/>
+      <xs:element minOccurs="0" name="networkId" type="xs:string"/>
+      <xs:element minOccurs="0" name="vnfId" type="xs:string"/>
+      <xs:element minOccurs="0" name="vfModuleId" type="xs:string"/>
+      <xs:element minOccurs="0" name="volumeGroupId" type="xs:string"/>
+      <xs:element minOccurs="0" name="serviceInstanceName" type="xs:string"/>
+      <xs:element minOccurs="0" name="configurationId" type="xs:string"/>
+      <xs:element minOccurs="0" name="configurationName" type="xs:string"/>
+      <xs:element minOccurs="0" name="vfModuleName" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="updateInfraRequestResponse">
+    <xs:sequence/>
+  </xs:complexType>
+  <xs:simpleType name="request-status-type">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="COMPLETE"/>
+      <xs:enumeration value="FAILED"/>
+      <xs:enumeration value="IN_PROGRESS"/>
+      <xs:enumeration value="PENDING_MANUAL_TASK"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:element name="MsoRequestsDbException" nillable="true" type="tns:msoRequestsDbExceptionBean"/>
+</xs:schema>
+  </wsdl:types>
+  <wsdl:message name="getResourceOperationStatus">
+    <wsdl:part element="tns:getResourceOperationStatus" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="setInstanceNfvoMappingRepository">
+    <wsdl:part element="tns:setInstanceNfvoMappingRepository" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="updateServiceOperationStatus">
+    <wsdl:part element="tns:updateServiceOperationStatus" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="updateServiceOperationStatusResponse">
+    <wsdl:part element="tns:updateServiceOperationStatusResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getServiceOperationStatus">
+    <wsdl:part element="tns:getServiceOperationStatus" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getInstanceNfvoMapping">
+    <wsdl:part element="tns:getInstanceNfvoMapping" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getSiteStatus">
+    <wsdl:part element="tns:getSiteStatus" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getInstanceNfvoMappingResponse">
+    <wsdl:part element="tns:getInstanceNfvoMappingResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="updateResourceOperationStatus">
+    <wsdl:part element="tns:updateResourceOperationStatus" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getSiteStatusResponse">
+    <wsdl:part element="tns:getSiteStatusResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="initServiceOperationStatus">
+    <wsdl:part element="tns:initServiceOperationStatus" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="updateInfraRequest">
+    <wsdl:part element="tns:updateInfraRequest" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="updateInfraRequestResponse">
+    <wsdl:part element="tns:updateInfraRequestResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="MsoRequestsDbException">
+    <wsdl:part element="tns:MsoRequestsDbException" name="MsoRequestsDbException">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getServiceOperationStatusResponse">
+    <wsdl:part element="tns:getServiceOperationStatusResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="initServiceOperationStatusResponse">
+    <wsdl:part element="tns:initServiceOperationStatusResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="updateResourceOperationStatusResponse">
+    <wsdl:part element="tns:updateResourceOperationStatusResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getInfraRequest">
+    <wsdl:part element="tns:getInfraRequest" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getInfraRequestResponse">
+    <wsdl:part element="tns:getInfraRequestResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="getResourceOperationStatusResponse">
+    <wsdl:part element="tns:getResourceOperationStatusResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="setInstanceNfvoMappingRepositoryResponse">
+    <wsdl:part element="tns:setInstanceNfvoMappingRepositoryResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="initResourceOperationStatus">
+    <wsdl:part element="tns:initResourceOperationStatus" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="initResourceOperationStatusResponse">
+    <wsdl:part element="tns:initResourceOperationStatusResponse" name="parameters">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:portType name="RequestsDbAdapter">
+    <wsdl:operation name="getResourceOperationStatus">
+      <wsdl:input message="tns:getResourceOperationStatus" name="getResourceOperationStatus">
+    </wsdl:input>
+      <wsdl:output message="tns:getResourceOperationStatusResponse" name="getResourceOperationStatusResponse">
+    </wsdl:output>
+      <wsdl:fault message="tns:MsoRequestsDbException" name="MsoRequestsDbException">
+    </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="setInstanceNfvoMappingRepository">
+      <wsdl:input message="tns:setInstanceNfvoMappingRepository" name="setInstanceNfvoMappingRepository">
+    </wsdl:input>
+      <wsdl:output message="tns:setInstanceNfvoMappingRepositoryResponse" name="setInstanceNfvoMappingRepositoryResponse">
+    </wsdl:output>
+      <wsdl:fault message="tns:MsoRequestsDbException" name="MsoRequestsDbException">
+    </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="updateServiceOperationStatus">
+      <wsdl:input message="tns:updateServiceOperationStatus" name="updateServiceOperationStatus">
+    </wsdl:input>
+      <wsdl:output message="tns:updateServiceOperationStatusResponse" name="updateServiceOperationStatusResponse">
+    </wsdl:output>
+      <wsdl:fault message="tns:MsoRequestsDbException" name="MsoRequestsDbException">
+    </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="getServiceOperationStatus">
+      <wsdl:input message="tns:getServiceOperationStatus" name="getServiceOperationStatus">
+    </wsdl:input>
+      <wsdl:output message="tns:getServiceOperationStatusResponse" name="getServiceOperationStatusResponse">
+    </wsdl:output>
+      <wsdl:fault message="tns:MsoRequestsDbException" name="MsoRequestsDbException">
+    </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="getInfraRequest">
+      <wsdl:input message="tns:getInfraRequest" name="getInfraRequest">
+    </wsdl:input>
+      <wsdl:output message="tns:getInfraRequestResponse" name="getInfraRequestResponse">
+    </wsdl:output>
+      <wsdl:fault message="tns:MsoRequestsDbException" name="MsoRequestsDbException">
+    </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="getInstanceNfvoMapping">
+      <wsdl:input message="tns:getInstanceNfvoMapping" name="getInstanceNfvoMapping">
+    </wsdl:input>
+      <wsdl:output message="tns:getInstanceNfvoMappingResponse" name="getInstanceNfvoMappingResponse">
+    </wsdl:output>
+      <wsdl:fault message="tns:MsoRequestsDbException" name="MsoRequestsDbException">
+    </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="getSiteStatus">
+      <wsdl:input message="tns:getSiteStatus" name="getSiteStatus">
+    </wsdl:input>
+      <wsdl:output message="tns:getSiteStatusResponse" name="getSiteStatusResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="updateResourceOperationStatus">
+      <wsdl:input message="tns:updateResourceOperationStatus" name="updateResourceOperationStatus">
+    </wsdl:input>
+      <wsdl:output message="tns:updateResourceOperationStatusResponse" name="updateResourceOperationStatusResponse">
+    </wsdl:output>
+      <wsdl:fault message="tns:MsoRequestsDbException" name="MsoRequestsDbException">
+    </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="initResourceOperationStatus">
+      <wsdl:input message="tns:initResourceOperationStatus" name="initResourceOperationStatus">
+    </wsdl:input>
+      <wsdl:output message="tns:initResourceOperationStatusResponse" name="initResourceOperationStatusResponse">
+    </wsdl:output>
+      <wsdl:fault message="tns:MsoRequestsDbException" name="MsoRequestsDbException">
+    </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="initServiceOperationStatus">
+      <wsdl:input message="tns:initServiceOperationStatus" name="initServiceOperationStatus">
+    </wsdl:input>
+      <wsdl:output message="tns:initServiceOperationStatusResponse" name="initServiceOperationStatusResponse">
+    </wsdl:output>
+      <wsdl:fault message="tns:MsoRequestsDbException" name="MsoRequestsDbException">
+    </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="updateInfraRequest">
+      <wsdl:input message="tns:updateInfraRequest" name="updateInfraRequest">
+    </wsdl:input>
+      <wsdl:output message="tns:updateInfraRequestResponse" name="updateInfraRequestResponse">
+    </wsdl:output>
+      <wsdl:fault message="tns:MsoRequestsDbException" name="MsoRequestsDbException">
+    </wsdl:fault>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="RequestsDbAdapterSoapBinding" type="tns:RequestsDbAdapter">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="getResourceOperationStatus">
+      <soap:operation soapAction="" style="document"/>
+      <wsdl:input name="getResourceOperationStatus">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="getResourceOperationStatusResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="MsoRequestsDbException">
+        <soap:fault name="MsoRequestsDbException" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="setInstanceNfvoMappingRepository">
+      <soap:operation soapAction="" style="document"/>
+      <wsdl:input name="setInstanceNfvoMappingRepository">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="setInstanceNfvoMappingRepositoryResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="MsoRequestsDbException">
+        <soap:fault name="MsoRequestsDbException" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="updateServiceOperationStatus">
+      <soap:operation soapAction="" style="document"/>
+      <wsdl:input name="updateServiceOperationStatus">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="updateServiceOperationStatusResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="MsoRequestsDbException">
+        <soap:fault name="MsoRequestsDbException" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="getServiceOperationStatus">
+      <soap:operation soapAction="" style="document"/>
+      <wsdl:input name="getServiceOperationStatus">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="getServiceOperationStatusResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="MsoRequestsDbException">
+        <soap:fault name="MsoRequestsDbException" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="getInfraRequest">
+      <soap:operation soapAction="" style="document"/>
+      <wsdl:input name="getInfraRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="getInfraRequestResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="MsoRequestsDbException">
+        <soap:fault name="MsoRequestsDbException" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="getInstanceNfvoMapping">
+      <soap:operation soapAction="" style="document"/>
+      <wsdl:input name="getInstanceNfvoMapping">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="getInstanceNfvoMappingResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="MsoRequestsDbException">
+        <soap:fault name="MsoRequestsDbException" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="getSiteStatus">
+      <soap:operation soapAction="" style="document"/>
+      <wsdl:input name="getSiteStatus">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="getSiteStatusResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="updateResourceOperationStatus">
+      <soap:operation soapAction="" style="document"/>
+      <wsdl:input name="updateResourceOperationStatus">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="updateResourceOperationStatusResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="MsoRequestsDbException">
+        <soap:fault name="MsoRequestsDbException" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="initResourceOperationStatus">
+      <soap:operation soapAction="" style="document"/>
+      <wsdl:input name="initResourceOperationStatus">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="initResourceOperationStatusResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="MsoRequestsDbException">
+        <soap:fault name="MsoRequestsDbException" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="initServiceOperationStatus">
+      <soap:operation soapAction="" style="document"/>
+      <wsdl:input name="initServiceOperationStatus">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="initServiceOperationStatusResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="MsoRequestsDbException">
+        <soap:fault name="MsoRequestsDbException" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="updateInfraRequest">
+      <soap:operation soapAction="" style="document"/>
+      <wsdl:input name="updateInfraRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="updateInfraRequestResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+      <wsdl:fault name="MsoRequestsDbException">
+        <soap:fault name="MsoRequestsDbException" use="literal"/>
+      </wsdl:fault>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="RequestsDbAdapter">
+    <wsdl:port binding="tns:RequestsDbAdapterSoapBinding" name="MsoRequestsDbAdapterImplPort">
+      <soap:address location="REQUESTS_DB_ADAPTER_ADDRESS"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>
