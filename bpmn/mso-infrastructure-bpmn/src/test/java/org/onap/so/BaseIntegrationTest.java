@@ -23,6 +23,9 @@ package org.onap.so;
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.net.ServerSocket;
 import java.util.regex.Pattern;
 import org.junit.After;
 import org.junit.runner.RunWith;
@@ -34,6 +37,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.cloud.contract.wiremock.AutoConfigureWireMock;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.junit4.SpringRunner;
 import com.github.tomakehurst.wiremock.WireMockServer;
 
@@ -51,6 +56,19 @@ public abstract class BaseIntegrationTest extends WorkflowTest {
 
     @Autowired
     protected WireMockServer wireMockServer;
+
+    // application.yaml gives Liquibase its own URL, so the database port must be known before the context starts.
+    @DynamicPropertySource
+    static void configureDatabasePort(DynamicPropertyRegistry registry) {
+        int port;
+        try (ServerSocket socket = new ServerSocket(0)) {
+            port = socket.getLocalPort();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        registry.add("mariaDB4j.port", () -> port);
+        registry.add("spring.liquibase.url", () -> "jdbc:mariadb://localhost:" + port + "/camundabpmn");
+    }
 
     protected void stubAaiVolumeGroup(String region, String volumeGroupId, String responseFile, int status) {
         wireMockServer.stubFor(

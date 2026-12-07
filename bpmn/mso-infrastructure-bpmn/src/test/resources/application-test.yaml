@@ -154,14 +154,12 @@ sniro:
     headers.latestVersion: 2
 spring:
   datasource:
-    url: jdbc:mariadb://localhost:3307/camundabpmn
     username: root
     password: password
     driver-class-name: org.mariadb.jdbc.Driver
     initialize: true
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.xml
-    url: jdbc:mariadb://localhost:3307/camundabpmn
     user: root
     password: password
   jpa:
@@ -180,7 +178,7 @@ spring:
       role: BPEL-Client
 mariaDB4j:
   dataDir:
-  port: 3307
+  port: 0
   databaseName: camundabpmn
 camunda:
   bpm:

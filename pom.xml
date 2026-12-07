@@ -599,6 +599,11 @@
             <parallel>classes</parallel>
             <useUnlimitedThreads>false</useUnlimitedThreads>
             <threadCount>${surefire.threadCount}</threadCount>
+            <environmentVariables>
+              <!-- MariaDB4j runs mariadb-install-db without a tmpdir, and every mariadbd deletes the #sql*
+                   files it finds in its tmpdir on startup, so installs sharing /tmp break each other. -->
+              <TMPDIR>${project.build.directory}</TMPDIR>
+            </environmentVariables>
           </configuration>
         </plugin>
         <plugin>

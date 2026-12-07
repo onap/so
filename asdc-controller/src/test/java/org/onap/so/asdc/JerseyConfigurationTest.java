@@ -54,9 +54,10 @@ public class JerseyConfigurationTest {
     }
 
     private int postStatusData(final String profile) throws Exception {
+        // Builder properties are defaults that application.yaml's server.port overrides; a command-line arg is not.
         try (ConfigurableApplicationContext context =
                 new SpringApplicationBuilder(JerseyTestConfig.class).web(WebApplicationType.SERVLET).profiles(profile)
-                        .properties("server.port=0").initializers(JerseyConfigurationTest::registerMocks).run()) {
+                        .initializers(JerseyConfigurationTest::registerMocks).run("--server.port=0")) {
             final String port = context.getEnvironment().getProperty("local.server.port");
             final HttpRequest request =
                     HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/test/statusData/v1"))

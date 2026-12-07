@@ -65,7 +65,6 @@ mso:
     queue-capacity: 500
 spring:
   datasource:
-    jdbc-url: jdbc:mariadb://localhost:3307/catalogdb
     username: root
     password: password
     driver-class-name: org.mariadb.jdbc.Driver
@@ -84,7 +83,9 @@ spring:
 
 mariaDB4j:
   dataDir:
-  port: 3307
+  port: 0
+  # Each JVM deletes its base dir on exit, so concurrent JVMs must not share one.
+  baseDir: ${java.io.tmpdir}/MariaDB4j/base-${PID}
   databaseName: catalogdb
 
 

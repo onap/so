@@ -36,6 +36,7 @@ import java.nio.file.FileVisitResult;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.SimpleFileVisitor;
+import org.apache.commons.lang3.SystemUtils;
 
 public class SpringOwnedMariaDbService extends MariaDB4jSpringService {
     private Path ownedDirectory;
@@ -52,6 +53,10 @@ public class SpringOwnedMariaDbService extends MariaDB4jSpringService {
             DBConfigurationBuilder configuration = getConfiguration();
             configuration.setDataDir(ownedDirectory.resolve("data").toString());
             configuration.setTmpDir(ownedDirectory.resolve("tmp").toString());
+            // cleanupOnExit is disabled below, so a base dir under java.io.tmpdir would never be removed.
+            if (configuration.getBaseDir().startsWith(SystemUtils.JAVA_IO_TMPDIR)) {
+                configuration.setBaseDir(parent.resolve("base").toString());
+            }
             if (configuration.isWindows()) {
                 configuration.addArg("--gssapi=OFF");
             }

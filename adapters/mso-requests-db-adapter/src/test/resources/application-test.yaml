@@ -18,7 +18,6 @@ mso:
       period: 0
 spring:
   datasource:
-    jdbcUrl: jdbc:mariadb://localhost:3307/requestdb
     username: root
     password: password
     driver-class-name: org.mariadb.jdbc.Driver
@@ -28,7 +27,6 @@ spring:
       mode: never
   liquibase:
     change-log: classpath:db/changelog/db.changelog-test.xml
-    url: jdbc:mariadb://localhost:3307/requestdb
     user: root
     password: password
   jpa:
@@ -59,7 +57,9 @@ spring:
       role: ACTUATOR
 mariaDB4j:
   dataDir:
-  port: 3307
+  port: 0
+  # Each JVM deletes its base dir on exit, so concurrent JVMs must not share one.
+  baseDir: ${java.io.tmpdir}/MariaDB4j/base-${PID}
   databaseName: requestdb
 
 management:
