@@ -1,0 +1,2 @@
+500 text/xml
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><soap:Fault><faultcode>soap:Server</faultcode><faultstring>Cannot invoke "org.onap.so.adapters.sdnc.RequestHeader.getRequestId()" because the return value of "org.onap.so.adapters.sdnc.SDNCAdapterRequest.getRequestHeader()" is null</faultstring></soap:Fault></soap:Body></soap:Envelope>

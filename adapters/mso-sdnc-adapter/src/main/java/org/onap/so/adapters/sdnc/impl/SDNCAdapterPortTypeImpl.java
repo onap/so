@@ -23,7 +23,6 @@
 package org.onap.so.adapters.sdnc.impl;
 
 import jakarta.annotation.PostConstruct;
-import jakarta.jws.WebService;
 import jakarta.servlet.http.HttpServletResponse;
 import org.onap.so.logger.LoggingAnchor;
 import org.onap.so.adapters.sdnc.SDNCAdapterPortType;
@@ -37,8 +36,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 // BPEL SDNCAdapter SOAP Web Service implementation
-@WebService(serviceName = "SDNCAdapterService", endpointInterface = "org.onap.so.adapters.sdnc.SDNCAdapterPortType",
-        targetNamespace = "http://org.onap/workflow/sdnc/adapter/wsdl/v1")
 @Component
 public class SDNCAdapterPortTypeImpl implements SDNCAdapterPortType {
 

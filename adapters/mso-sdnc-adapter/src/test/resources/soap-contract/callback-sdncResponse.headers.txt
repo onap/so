@@ -1,0 +1,4 @@
+Accept: */*
+Authorization: Basic YnBlbDpicGVsLXBhc3N3b3Jk
+Content-Type: text/xml; charset=UTF-8
+SOAPAction: ""

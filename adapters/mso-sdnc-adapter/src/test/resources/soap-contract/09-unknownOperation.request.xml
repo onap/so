@@ -1,0 +1,4 @@
+
+			<SOAP-ENV:Envelope xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/">
+			<SOAP-ENV:Body>
+<ns:Bogus xmlns:ns="http://org.onap/workflow/sdnc/adapter/schema/v1"/></SOAP-ENV:Body></SOAP-ENV:Envelope>
