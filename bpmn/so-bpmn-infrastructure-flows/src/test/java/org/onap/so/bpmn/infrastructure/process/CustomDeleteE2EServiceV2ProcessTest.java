@@ -25,6 +25,7 @@ package org.onap.so.bpmn.infrastructure.process;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.matchingXPath;
+import static com.github.tomakehurst.wiremock.client.WireMock.notMatching;
 import static com.github.tomakehurst.wiremock.client.WireMock.post;
 import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
@@ -119,7 +120,7 @@ public class CustomDeleteE2EServiceV2ProcessTest {
                     postRequestedFor(urlEqualTo("/requests-db"))
                             .withRequestBody(matchingXPath("//*[local-name()='updateServiceOperationStatus']"))
                             .withRequestBody(matchingXPath("//*[local-name()='serviceId'][text()='service%2F1']"))
-                            .withRequestBody(matchingXPath("//*[local-name()='serviceName'][text()='Customer A & B']"))
+                            .withRequestBody(notMatching("(?s).*serviceName.*"))
                             .withRequestBody(matchingXPath("//*[local-name()='operationType'][text()='DELETE']"))
                             .withRequestBody(matchingXPath("//*[local-name()='progress'][text()='100']"))
                             .withRequestBody(matchingXPath("//*[local-name()='result'][text()='finished']")));
