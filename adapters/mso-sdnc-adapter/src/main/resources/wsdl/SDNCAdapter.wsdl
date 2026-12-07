@@ -1,0 +1,87 @@
+<?xml version='1.0' encoding='UTF-8'?><wsdl:definitions xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:tns="http://org.onap/workflow/sdnc/adapter/wsdl/v1" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:ns2="http://schemas.xmlsoap.org/soap/http" xmlns:ns1="http://org.onap/workflow/sdnc/adapter/schema/v1" name="SDNCAdapterService" targetNamespace="http://org.onap/workflow/sdnc/adapter/wsdl/v1">
+  <wsdl:types>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:tns="http://org.onap/workflow/sdnc/adapter/schema/v1" elementFormDefault="qualified" targetNamespace="http://org.onap/workflow/sdnc/adapter/schema/v1" version="1.0">
+
+  <xs:element name="RequestHeader">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="RequestId" type="xs:string"/>
+        <xs:element minOccurs="0" name="SvcInstanceId" type="xs:string"/>
+        <xs:element name="SvcAction" type="xs:string"/>
+        <xs:element name="SvcOperation" type="xs:string"/>
+        <xs:element name="CallbackUrl" type="xs:string"/>
+        <xs:element minOccurs="0" name="MsoAction" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="SDNCAdapterRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="tns:RequestHeader"/>
+        <xs:element name="RequestData" type="xs:anyType"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="SDNCAdapterResponse">
+    <xs:complexType>
+      <xs:sequence/>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>
+  </wsdl:types>
+  <wsdl:message name="SDNCAdapterResponse">
+    <wsdl:part element="ns1:SDNCAdapterResponse" name="SDNCAdapterResponse">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="healthCheck">
+  </wsdl:message>
+  <wsdl:message name="healthCheckResponse">
+  </wsdl:message>
+  <wsdl:message name="SDNCAdapter">
+    <wsdl:part element="ns1:SDNCAdapterRequest" name="SDNCAdapterRequest">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:portType name="SDNCAdapterPortType">
+    <wsdl:operation name="SDNCAdapter">
+      <wsdl:input message="tns:SDNCAdapter" name="SDNCAdapter">
+    </wsdl:input>
+      <wsdl:output message="tns:SDNCAdapterResponse" name="SDNCAdapterResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="healthCheck">
+      <wsdl:input message="tns:healthCheck" name="healthCheck">
+    </wsdl:input>
+      <wsdl:output message="tns:healthCheckResponse" name="healthCheckResponse">
+    </wsdl:output>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="SDNCAdapterServiceSoapBinding" type="tns:SDNCAdapterPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="SDNCAdapter">
+      <soap:operation soapAction="" style="document"/>
+      <wsdl:input name="SDNCAdapter">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="SDNCAdapterResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="healthCheck">
+      <soap:operation soapAction="" style="document"/>
+      <wsdl:input name="healthCheck">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="healthCheckResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="SDNCAdapterService">
+    <wsdl:port binding="tns:SDNCAdapterServiceSoapBinding" name="SDNCAdapterPortTypeImplPort">
+      <soap:address location="SDNC_ADAPTER_ADDRESS"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

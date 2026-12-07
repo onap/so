@@ -33,6 +33,8 @@ import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBElement;
 import jakarta.xml.bind.JAXBException;
 import jakarta.xml.bind.Marshaller;
+import jakarta.xml.bind.UnmarshalException;
+import jakarta.xml.bind.Unmarshaller;
 
 /**
  * Reads and writes SOAP 1.1 envelopes for the hand-built SOAP messages SO exchanges over plain HTTP.
@@ -40,6 +42,7 @@ import jakarta.xml.bind.Marshaller;
 public final class SoapEnvelopes {
 
     public static final String SOAP11_NS = "http://schemas.xmlsoap.org/soap/envelope/";
+    public static final String SOAP12_NS = "http://www.w3.org/2003/05/soap-envelope";
 
     private static final XMLInputFactory INPUT = newSecureInputFactory();
     private static final ConcurrentMap<Class<?>, JAXBContext> CONTEXTS = new ConcurrentHashMap<>();
@@ -67,7 +70,19 @@ public final class SoapEnvelopes {
      * Returns a reader positioned on the first element inside the envelope's {@code Body}.
      */
     public static XMLStreamReader openBody(InputStream in) throws XMLStreamException {
+        XMLStreamReader reader = openBodyOrNull(in);
+        if (reader == null) {
+            throw new XMLStreamException("SOAP envelope has no Body payload");
+        }
+        return reader;
+    }
+
+    /**
+     * Like {@link #openBody}, but returns {@code null} when the {@code Body} is empty.
+     */
+    public static XMLStreamReader openBodyOrNull(InputStream in) throws XMLStreamException {
         XMLStreamReader reader = INPUT.createXMLStreamReader(in);
+        boolean root = true;
         boolean inBody = false;
         while (reader.hasNext()) {
             int event = reader.next();
@@ -75,10 +90,16 @@ public final class SoapEnvelopes {
                 throw new XMLStreamException("DOCTYPE is not allowed in a SOAP message");
             }
             if (event == XMLStreamConstants.START_ELEMENT) {
+                if (root && SOAP12_NS.equals(reader.getNamespaceURI())) {
+                    throw new SoapVersionMismatchException();
+                }
+                root = false;
                 if (inBody) {
                     return reader;
                 }
                 inBody = SOAP11_NS.equals(reader.getNamespaceURI()) && "Body".equals(reader.getLocalName());
+            } else if (event == XMLStreamConstants.END_ELEMENT && inBody) {
+                return null;
             }
         }
         throw new XMLStreamException("SOAP envelope has no Body payload");
@@ -86,6 +107,27 @@ public final class SoapEnvelopes {
 
     public static <T> T unmarshal(XMLStreamReader at, Class<T> type) throws JAXBException {
         return context(type).createUnmarshaller().unmarshal(at, type).getValue();
+    }
+
+    /**
+     * Like {@link #unmarshal}, but fails on elements {@code type} does not declare, as JAX-WS endpoints do. The
+     * exception message is JAXB's description of the first such element.
+     */
+    public static <T> T unmarshalStrictly(XMLStreamReader at, Class<T> type) throws JAXBException {
+        Unmarshaller unmarshaller = context(type).createUnmarshaller();
+        StringBuilder problem = new StringBuilder();
+        unmarshaller.setEventHandler(event -> {
+            problem.append(event.getMessage());
+            return false;
+        });
+        try {
+            return unmarshaller.unmarshal(at, type).getValue();
+        } catch (UnmarshalException e) {
+            if (problem.length() == 0) {
+                throw e;
+            }
+            throw new UnmarshalException(problem.toString(), e);
+        }
     }
 
     public static String envelope(String bodyXml) {

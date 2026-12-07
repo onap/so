@@ -1,0 +1,9 @@
+<received><RequestHeader xmlns="http://org.onap/workflow/sdnc/adapter/schema/v1"><RequestId>contract-request-1</RequestId><SvcInstanceId>instance-1</SvcInstanceId><SvcAction>assign</SvcAction><SvcOperation>vnf-topology-operation</SvcOperation><CallbackUrl>http://localhost:28080/mso/SDNCAdapterCallbackService</CallbackUrl><MsoAction>generic-resource</MsoAction></RequestHeader><sdncadaptersc:RequestData xmlns:sdncadaptersc="http://org.onap/workflow/sdnc/adapter/schema/v1" xmlns:aetgt="http://org.onap/workflow/sdnc/adapter/schema/v1"><request-information><request-id>contract-request-1</request-id><request-action>CreateVnfInstance</request-action><source>MSO</source>
+</request-information><service-information><service-id>service-1</service-id><subscription-service-type>vMOG</subscription-service-type><service-instance-id>instance-1</service-instance-id><global-customer-id>customer &amp; 1</global-customer-id>
+</service-information><vnf-request-information><vnf-id>vnf-1</vnf-id><vnf-name>vnf one</vnf-name>
+</vnf-request-information>
+			</sdncadaptersc:RequestData><sdncRequest><input xmlns="org:onap:sdnc:northbound:generic-resource"><sdnc-request-header><svc-request-id>contract-request-1</svc-request-id><svc-action>assign</svc-action><svc-notification-url>http://localhost:8080/adapters/rest/SDNCNotify</svc-notification-url></sdnc-request-header><request-information ><request-id>contract-request-1</request-id><request-action>CreateVnfInstance</request-action><source>MSO</source>
+</request-information><service-information ><service-id>service-1</service-id><subscription-service-type>vMOG</subscription-service-type><service-instance-id>instance-1</service-instance-id><global-customer-id>customer &amp; 1</global-customer-id>
+</service-information><vnf-request-information ><vnf-id>vnf-1</vnf-id><vnf-name>vnf one</vnf-name>
+</vnf-request-information>
+			</input></sdncRequest></received>

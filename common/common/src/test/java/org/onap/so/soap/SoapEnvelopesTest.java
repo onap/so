@@ -24,10 +24,12 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import java.io.ByteArrayInputStream;
 import javax.xml.namespace.QName;
 import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamReader;
+import jakarta.xml.bind.UnmarshalException;
 import jakarta.xml.bind.annotation.XmlRootElement;
 import org.junit.Test;
 
@@ -71,5 +73,34 @@ public class SoapEnvelopesTest {
         String env = SoapEnvelopes.envelope(SoapEnvelopes.marshal(t, Thing.class, new QName("urn:t", "Thing")));
         Thing back = SoapEnvelopes.unmarshal(open(env), Thing.class);
         assertEquals("n", back.name);
+    }
+
+    @Test
+    public void emptyBodyIsReportedAsNoPayload() throws Exception {
+        String envelope = "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\">"
+                + "<soapenv:Body>\n</soapenv:Body></soapenv:Envelope>";
+
+        assertNull(SoapEnvelopes.openBodyOrNull(new ByteArrayInputStream(envelope.getBytes(UTF_8))));
+        assertThatThrownBy(() -> open(envelope)).isInstanceOf(XMLStreamException.class)
+                .hasMessageContaining("no Body payload");
+    }
+
+    @Test
+    public void soap12EnvelopeIsAVersionMismatch() {
+        String envelope = "<env:Envelope xmlns:env=\"http://www.w3.org/2003/05/soap-envelope\">"
+                + "<env:Body><payload/></env:Body></env:Envelope>";
+
+        assertThatThrownBy(() -> open(envelope)).isInstanceOf(SoapVersionMismatchException.class)
+                .hasMessage("A SOAP 1.2 message is not valid when sent to a SOAP 1.1 only endpoint.");
+    }
+
+    @Test
+    public void strictUnmarshalRejectsUnknownElements() throws Exception {
+        String envelope = SoapEnvelopes.envelope("<t:Thing xmlns:t=\"urn:t\"><name>n</name><extra/></t:Thing>");
+
+        assertThatThrownBy(() -> SoapEnvelopes.unmarshalStrictly(open(envelope), Thing.class))
+                .isInstanceOf(UnmarshalException.class)
+                .hasMessageStartingWith("unexpected element (uri:\"\", local:\"extra\"). Expected elements are ");
+        assertEquals("n", SoapEnvelopes.unmarshal(open(envelope), Thing.class).name);
     }
 }

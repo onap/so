@@ -1,0 +1,29 @@
+
+			<SOAP-ENV:Envelope xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/">
+			<SOAP-ENV:Body>
+			<aetgt:SDNCAdapterRequest xmlns:aetgt="http://org.onap/workflow/sdnc/adapter/schema/v1" xmlns:sdncadaptersc="http://org.onap/workflow/sdnc/adapter/schema/v1">
+			<sdncadapter:RequestHeader xmlns:sdncadapter="http://org.onap/workflow/sdnc/adapter/schema/v1">
+			<sdncadapter:RequestId>contract-request-1</sdncadapter:RequestId>
+			<sdncadapter:SvcInstanceId>instance-1</sdncadapter:SvcInstanceId>
+			<sdncadapter:SvcAction>assign</sdncadapter:SvcAction>
+			<sdncadapter:SvcOperation>vnf-topology-operation</sdncadapter:SvcOperation>
+			<sdncadapter:CallbackUrl>http://localhost:28080/mso/SDNCAdapterCallbackService</sdncadapter:CallbackUrl>
+			<sdncadapter:MsoAction>generic-resource</sdncadapter:MsoAction>
+			</sdncadapter:RequestHeader>
+			<sdncadaptersc:RequestData>
+				<request-information>
+<request-id>contract-request-1</request-id>
+<request-action>CreateVnfInstance</request-action>
+<source>MSO</source>
+</request-information>
+<service-information>
+<service-id>service-1</service-id>
+<subscription-service-type>vMOG</subscription-service-type>
+<service-instance-id>instance-1</service-instance-id>
+<global-customer-id>customer &amp; 1</global-customer-id>
+</service-information>
+<vnf-request-information>
+<vnf-id>vnf-1</vnf-id>
+<vnf-name>vnf one</vnf-name>
+</vnf-request-information>
+			</sdncadaptersc:RequestData></aetgt:SDNCAdapterRequest></SOAP-ENV:Body></SOAP-ENV:Envelope>

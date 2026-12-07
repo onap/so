@@ -28,19 +28,15 @@ import java.io.BufferedReader;
 import java.io.DataOutputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
-import java.net.MalformedURLException;
 import java.net.URL;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.nio.charset.StandardCharsets;
+import javax.xml.namespace.QName;
 import javax.xml.XMLConstants;
 import jakarta.xml.bind.DatatypeConverter;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
-import jakarta.xml.ws.BindingProvider;
-import jakarta.xml.ws.handler.MessageContext;
 import javax.xml.xpath.XPath;
 import javax.xml.xpath.XPathConstants;
 import javax.xml.xpath.XPathFactory;
@@ -49,9 +45,8 @@ import org.onap.logging.filter.base.ErrorCode;
 import org.onap.so.adapters.sdnc.SDNCAdapterRequest;
 import org.onap.so.adapters.sdnc.client.CallbackHeader;
 import org.onap.so.adapters.sdnc.client.SDNCAdapterCallbackRequest;
-import org.onap.so.adapters.sdnc.client.SDNCCallbackAdapterPortType;
-import org.onap.so.adapters.sdnc.client.SDNCCallbackAdapterService;
 import org.onap.so.logger.MessageEnum;
+import org.onap.so.soap.SoapEnvelopes;
 import org.onap.so.utils.BasicAuth;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -77,6 +72,10 @@ public class SDNCRestClient {
 
     private static final String EXCEPTION_MSG = "Exception while evaluate xpath";
     private static final String CAMUNDA = "Camunda";
+    private static final QName CALLBACK_REQUEST =
+            new QName("http://org.onap/workflow/sdnc/adapter/schema/v1", "SDNCAdapterCallbackRequest");
+    private static final int CALLBACK_CONNECT_TIMEOUT_MS = 30_000;
+    private static final int CALLBACK_READ_TIMEOUT_MS = 60_000;
 
     @Async
     public void executeRequest(SDNCAdapterRequest bpelRequest) {
@@ -287,47 +286,41 @@ public class SDNCRestClient {
             }
             logger.info("{} :\n {} {}", MessageEnum.RA_CALLBACK_BPEL.name(), cbReq.toString(), CAMUNDA);
 
-            URL wsdlUrl = null;
+            String envelope = SoapEnvelopes
+                    .envelope(SoapEnvelopes.marshal(cbReq, SDNCAdapterCallbackRequest.class, CALLBACK_REQUEST));
+            HttpURLConnection connection = (HttpURLConnection) new URL(bpelUrl).openConnection();
             try {
-                wsdlUrl = new URL(bpelUrl);
-            } catch (MalformedURLException e1) {
-                logger.error(LoggingAnchor.FOUR, MessageEnum.RA_INIT_CALLBACK_WSDL_ERR.toString(), CAMUNDA,
-                        ErrorCode.DataError.getValue(), "Exception initializing Callback wsdl", e1);
-
-            }
-
-            SDNCCallbackAdapterService cbSvc = new SDNCCallbackAdapterService();
-
-            SDNCCallbackAdapterPortType cbPort = cbSvc.getSDNCCallbackAdapterSoapHttpPort();
-
-            BindingProvider bp = (BindingProvider) cbPort;
-
-            if (null != wsdlUrl) {
-                bp.getRequestContext().put(BindingProvider.ENDPOINT_ADDRESS_PROPERTY, wsdlUrl.toExternalForm());
-            } else {
-                logger.debug("wsdlUrl is NULL:");
-            }
-
-            // authentication
-            try {
-                Map<String, Object> reqCtx = bp.getRequestContext();
-                Map<String, List<String>> headers = new HashMap<>();
+                connection.setConnectTimeout(CALLBACK_CONNECT_TIMEOUT_MS);
+                connection.setReadTimeout(CALLBACK_READ_TIMEOUT_MS);
+                connection.setRequestMethod("POST");
+                connection.setDoOutput(true);
+                connection.setRequestProperty("Content-Type", "text/xml; charset=UTF-8");
+                connection.setRequestProperty("SOAPAction", "\"\"");
+                connection.setRequestProperty("Accept", "*/*");
                 String basicAuth = BasicAuth.header(env.getProperty(BasicAuth.SO_USERNAME_PROPERTY),
                         env.getProperty(BasicAuth.SO_PASSWORD_PROPERTY));
                 if (basicAuth == null) {
-                    throw new IllegalStateException(BasicAuth.SO_USERNAME_PROPERTY + " is not configured");
+                    logger.error(LoggingAnchor.FOUR, MessageEnum.RA_SET_CALLBACK_AUTH_EXC.toString(), CAMUNDA,
+                            ErrorCode.BusinessProcessError.getValue(),
+                            "Exception - Unable to set authorization in callback request",
+                            new IllegalStateException(BasicAuth.SO_USERNAME_PROPERTY + " is not configured"));
+                } else {
+                    connection.setRequestProperty("Authorization", basicAuth);
                 }
-                reqCtx.put(MessageContext.HTTP_REQUEST_HEADERS, headers);
-                headers.put("Authorization", Collections.singletonList(basicAuth));
-            } catch (Exception e2) {
-                logger.error(LoggingAnchor.FOUR, MessageEnum.RA_SET_CALLBACK_AUTH_EXC.toString(), CAMUNDA,
-                        ErrorCode.BusinessProcessError.getValue(),
-                        "Exception - Unable to set authorization in callback request", e2);
 
+                logger.debug("Invoking Bpel Callback. BpelCallbackUrl: {}", bpelUrl);
+                try (OutputStream out = connection.getOutputStream()) {
+                    out.write(envelope.getBytes(StandardCharsets.UTF_8));
+                }
+                int status = connection.getResponseCode();
+                if (status >= 300) {
+                    logger.error("Error {} - {} - BPEL callback returned HTTP {}",
+                            ErrorCode.BusinessProcessError.getValue(), MessageEnum.RA_CALLBACK_BPEL_EXC.toString(),
+                            status);
+                }
+            } finally {
+                connection.disconnect();
             }
-
-            logger.debug("Invoking Bpel Callback. BpelCallbackUrl: {}", bpelUrl);
-            cbPort.sdncAdapterCallback(cbReq);
 
         } catch (Exception e) {
             error = "Error sending BpelCallback request" + e.getMessage();
