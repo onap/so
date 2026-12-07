@@ -77,7 +77,7 @@ public abstract class WorkflowPersistenceSupport {
             mariaService = new SpringOwnedMariaDbService();
             DBConfigurationBuilder config = mariaService.getConfiguration();
             config.setPort(0);
-            config.setBaseDir(directory.resolve("mariadb-base").toString());
+            config.setBaseDir(directory.resolve("mariadb-base-" + ProcessHandle.current().pid()).toString());
             config.addArg("--lower_case_table_names=1");
             mariaService.start();
             maria = mariaService.getDB();

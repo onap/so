@@ -25,10 +25,10 @@
         <appender-ref ref="test" />
     </logger>
 
-    <logger name="liquibase" level="DEBUG" additivity="false">
+    <logger name="liquibase" level="INFO" additivity="false">
         <appender-ref ref="STDOUT" />
     </logger>
-    <logger name="org.hibernate" level="DEBUG" additivity="false">
+    <logger name="org.hibernate" level="INFO" additivity="false">
         <appender-ref ref="STDOUT" />
     </logger>
 

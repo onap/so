@@ -102,6 +102,10 @@ public class GroovyProcessTestIsolationTest {
                 () -> verify(source, bindings(pom(true, true, false, false)), Set.of()));
         assertTrue(failure.getMessage(), failure.getMessage().contains("reuseForks"));
         verify(source, bindings(pom(true, true, false, true)), Set.of());
+        String inProcess = pom(true, true, false, true).replace("<forkCount>1</forkCount>", "<forkCount>0</forkCount>");
+        assertThrows(AssertionError.class, () -> verify(source, bindings(inProcess), Set.of()));
+        verify(source, bindings(pom(true, true, false, true).replace("<forkCount>1</forkCount>",
+                "<forkCount>${surefire.isolatedForkCount}</forkCount>")), Set.of());
     }
 
     @Test
@@ -184,7 +188,8 @@ public class GroovyProcessTestIsolationTest {
         assertEquals("Verification must select exactly one execution for " + source.name, 1, all.size());
         for (Execution execution : all) {
             assertEquals(source.name + " phase", "test", execution.phase);
-            assertEquals(source.name + " forkCount", "1", execution.forks);
+            assertTrue(source.name + " forkCount must fork",
+                    !execution.forks.isEmpty() && !"0".equals(execution.forks));
             assertEquals(source.name + " reuseForks", "false", execution.reuse);
             assertEquals(source.name + " failIfNoTests", "true", execution.failIfNoTests);
         }

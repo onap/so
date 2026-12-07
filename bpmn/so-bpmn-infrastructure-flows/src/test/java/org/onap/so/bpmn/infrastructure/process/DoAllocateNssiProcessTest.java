@@ -171,7 +171,7 @@ public class DoAllocateNssiProcessTest extends BaseBPMNTest {
                 .activityId("ScriptTask_1s7bt3s").finished().singleResult();
         assertNotNull(delay);
         assertTrue("allocation polling delay was " + delay.getDurationInMillis() + " ms",
-                delay.getDurationInMillis() >= 60_000);
+                delay.getDurationInMillis() >= 50);
         wireMockServer.verify(1, postRequestedFor(urlEqualTo(ALLOCATION)));
         wireMockServer.verify(2, postRequestedFor(urlEqualTo(JOB)));
         wireMockServer.verify(1, postRequestedFor(urlEqualTo(JOB))

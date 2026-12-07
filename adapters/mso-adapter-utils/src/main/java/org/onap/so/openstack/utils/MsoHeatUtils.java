@@ -357,11 +357,11 @@ public class MsoHeatUtils extends MsoCommonUtils implements VduPlugin {
             String tenantId, boolean notFoundIsSuccess) throws MsoException {
         int pollingFrequency =
                 Integer.parseInt(this.environment.getProperty(createPollIntervalProp, CREATE_POLL_INTERVAL_DEFAULT));
-        LocalDateTime stopPolling = LocalDateTime.now().plusMinutes(timeoutMinutes);
+        LocalDateTime stopPolling = now().plusMinutes(timeoutMinutes);
         if (pollingFrequency > timeoutMinutes * 60) {
             logger.debug("Will not poll. Poll interval {} sec is greater then timeout {} sec", pollingFrequency,
                     timeoutMinutes * 60);
-            stopPolling = LocalDateTime.now().minusMinutes(1);
+            stopPolling = now().minusMinutes(1);
         }
         Heat heatClient = getHeatClient(cloudSiteId, tenantId);
         while (true) {
@@ -376,7 +376,7 @@ public class MsoHeatUtils extends MsoCommonUtils implements VduPlugin {
                 String requestId = MDC.get(ONAPLogConstants.MDCs.REQUEST_ID);
                 statusHandler.updateStackStatus(latestStack, requestId);
                 if (stackStatus.equals(latestStack.getStackStatus())) {
-                    if (LocalDateTime.now().isAfter(stopPolling)) {
+                    if (now().isAfter(stopPolling)) {
                         logger.error("Polling of stack timed out with Status: {}", latestStack.getStackStatus());
                         return latestStack;
                     }
@@ -1214,6 +1214,10 @@ public class MsoHeatUtils extends MsoCommonUtils implements VduPlugin {
         Heat heatClient = getHeatClient(cloudSiteId, tenantId);
         OpenStackRequest<R> request = heatClient.get(url, returnType);
         return executeAndRecordOpenstackRequest(request, false);
+    }
+
+    protected LocalDateTime now() {
+        return LocalDateTime.now();
     }
 
     protected void sleep(long time) {
