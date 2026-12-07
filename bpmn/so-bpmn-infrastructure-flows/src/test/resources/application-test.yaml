@@ -119,6 +119,11 @@ mso:
       endpoint: http://localhost:${wiremock.server.port}/mso/WorkflowMesssage
     notification:
       name: GenericNotificationService
+    nssi:
+      allocation:
+        poll:
+          delay:
+            ms: 50
     sdncadapter:
       #DoCreateServiceInstance.groovy: preProcessRequest
       callback: http://localhost:${wiremock.server.port}/mso/SDNCAdapterCallbackService

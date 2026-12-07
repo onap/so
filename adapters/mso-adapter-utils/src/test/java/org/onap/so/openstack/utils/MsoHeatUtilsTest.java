@@ -25,17 +25,22 @@ package org.onap.so.openstack.utils;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isA;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.times;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 import org.junit.Before;
+import java.time.Duration;
+import java.time.LocalDateTime;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.ExpectedException;
@@ -112,6 +117,8 @@ public class MsoHeatUtilsTest extends MsoHeatUtils {
     @Mock
     private CatalogDbClient catalogDbClient;
 
+    private LocalDateTime currentTime = LocalDateTime.of(2020, 1, 1, 0, 0);
+
     private String cloudSiteId = "cloudSiteId";
     private String tenantId = "tenantId";
 
@@ -122,6 +129,11 @@ public class MsoHeatUtilsTest extends MsoHeatUtils {
     @Before
     public void setup() {
         doReturn("15").when(env).getProperty("org.onap.so.adapters.po.pollInterval", "15");
+        lenient().doAnswer(invocation -> currentTime).when(heatUtils).now();
+        lenient().doAnswer(invocation -> {
+            currentTime = currentTime.plus(Duration.ofMillis(invocation.getArgument(0)));
+            return null;
+        }).when(heatUtils).sleep(anyLong());
         String requestId = UUID.randomUUID().toString();
         MDC.put(ONAPLogConstants.MDCs.REQUEST_ID, requestId);
     }
@@ -178,8 +190,9 @@ public class MsoHeatUtilsTest extends MsoHeatUtils {
         doReturn(stack).when(heatUtils).queryHeatStack(isA(Heat.class), eq("stackName/id"));
         doReturn(heatClient).when(heatUtils).getHeatClient(cloudSiteId, tenantId);
         Stack actual = heatUtils.pollStackForStatus(1, stack, "CREATE_IN_PROGRESS", cloudSiteId, tenantId, false);
-        Mockito.verify(stackStatusHandler, times(5)).updateStackStatus(stack, requestId);
-        Mockito.verify(heatUtils, times(5)).queryHeatStack(isA(Heat.class), eq("stackName/id"));
+        Mockito.verify(stackStatusHandler, times(6)).updateStackStatus(stack, requestId);
+        Mockito.verify(heatUtils, times(6)).queryHeatStack(isA(Heat.class), eq("stackName/id"));
+        assertEquals(LocalDateTime.of(2020, 1, 1, 0, 1, 15), currentTime);
         assertEquals(true, actual != null);
     }
 

@@ -84,6 +84,7 @@
     <aai-schema.version>1.14.0</aai-schema.version>
     <surefire.forkCount>1</surefire.forkCount>
     <surefire.threadCount>1</surefire.threadCount>
+    <surefire.isolatedForkCount>1C</surefire.isolatedForkCount>
   </properties>
   <distributionManagement>
     <repository>
@@ -235,7 +236,6 @@
         <configuration>
           <debug>true</debug>
           <compilerArgument>-Xlint</compilerArgument>
-          <verbose>true</verbose>
           <showDeprecation>true</showDeprecation>
           <showWarnings>true</showWarnings>
           <compilerArgs>
@@ -591,7 +591,7 @@
               --add-opens java.base/sun.reflect.generics.reflectiveObjects=ALL-UNNAMED
             </argLine>
             <systemPropertyVariables>
-              <so.log.level>DEBUG</so.log.level>
+              <so.log.level>INFO</so.log.level>
             </systemPropertyVariables>
             <rerunFailingTestsCount>2</rerunFailingTestsCount>
             <forkCount>${surefire.forkCount}</forkCount>
@@ -608,7 +608,7 @@
           <configuration>
             <skip>true</skip>
             <systemPropertyVariables>
-              <so.log.level>DEBUG</so.log.level>
+              <so.log.level>INFO</so.log.level>
             </systemPropertyVariables>
             <rerunFailingTestsCount>2</rerunFailingTestsCount>
           </configuration>
@@ -1078,6 +1078,7 @@
       <id>groovy-migration-verification</id>
       <properties>
         <groovy.migration.verification>true</groovy.migration.verification>
+        <surefire.isolatedForkCount>1</surefire.isolatedForkCount>
         <groovy.migration.test.argLine>@{argLine}
           --add-opens java.base/java.lang=ALL-UNNAMED
           --add-opens java.base/java.lang.reflect=ALL-UNNAMED

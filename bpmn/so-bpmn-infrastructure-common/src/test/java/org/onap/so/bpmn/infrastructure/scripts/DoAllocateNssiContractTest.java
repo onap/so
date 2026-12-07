@@ -57,6 +57,8 @@ import org.onap.so.beans.nsmf.SliceTaskInfo;
 import org.onap.so.beans.nsmf.SliceTaskParamsAdapter;
 import org.onap.so.beans.nsmf.SliceProfileAdapter;
 import org.onap.so.beans.nsmf.oof.SubnetType;
+import org.onap.so.bpmn.core.UrnPropertiesReader;
+import org.springframework.mock.env.MockEnvironment;
 
 public class DoAllocateNssiContractTest {
     private static final String ALLOCATION = "/api/rest/provMns/v1/NSS/SliceProfiles";
@@ -332,6 +334,27 @@ public class DoAllocateNssiContractTest {
             } else {
                 Thread.interrupted();
             }
+        }
+    }
+
+    @Test
+    public void theAllocationPollDelayDefaultsToOneMinute() {
+        new UrnPropertiesReader().setEnvironment(new MockEnvironment());
+        try {
+            assertEquals(60_000L, DoAllocateNSSI.pollDelayMillis());
+        } finally {
+            new UrnPropertiesReader().setEnvironment(null);
+        }
+    }
+
+    @Test
+    public void theAllocationPollDelayFollowsTheConfiguredValue() {
+        new UrnPropertiesReader()
+                .setEnvironment(new MockEnvironment().withProperty(DoAllocateNSSI.POLL_DELAY_PROPERTY, " 250 "));
+        try {
+            assertEquals(250L, DoAllocateNSSI.pollDelayMillis());
+        } finally {
+            new UrnPropertiesReader().setEnvironment(null);
         }
     }
 

@@ -43,6 +43,7 @@ import org.onap.so.bpmn.common.scripts.WorkflowVariables;
 import org.onap.so.bpmn.common.scripts.AbstractServiceTaskProcessor;
 import org.onap.so.bpmn.common.scripts.ExceptionUtil;
 import org.onap.so.bpmn.common.scripts.NssmfAdapterUtils;
+import org.onap.so.bpmn.core.UrnPropertiesReader;
 import org.onap.so.bpmn.core.json.JsonUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -52,6 +53,8 @@ public class DoAllocateNSSI extends AbstractServiceTaskProcessor {
     private static final ObjectMapper MAPPER = new ObjectMapper();
     private static final String NSSMF_ALLOCATE_URL = "/api/rest/provMns/v1/NSS/SliceProfiles";
     private static final String NSSMF_QUERY_JOB_STATUS_URL = "/api/rest/provMns/v1/NSS/jobs/%s";
+    static final String POLL_DELAY_PROPERTY = "mso.workflow.nssi.allocation.poll.delay.ms";
+    private static final long DEFAULT_POLL_DELAY_MS = 60_000;
 
     private ExceptionUtil exceptionUtil = new ExceptionUtil();
     private JsonUtils jsonUtil = new JsonUtils();
@@ -177,7 +180,7 @@ public class DoAllocateNSSI extends AbstractServiceTaskProcessor {
 
     public void timeDelay(DelegateExecution execution) {
         try {
-            Thread.sleep(60_000);
+            Thread.sleep(pollDelayMillis());
             Object storedCycle = execution.getVariable("currentCycle");
             int previousCycle = storedCycle instanceof CharSequence ? Integer.parseInt(storedCycle.toString().trim())
                     : ((Number) storedCycle).intValue();
@@ -218,6 +221,11 @@ public class DoAllocateNSSI extends AbstractServiceTaskProcessor {
         public void execute(DelegateExecution execution) throws JsonProcessingException {
             new DoAllocateNSSI().prepareUpdateOrchestrationTask(execution);
         }
+    }
+
+    static long pollDelayMillis() {
+        String configured = UrnPropertiesReader.getVariable(POLL_DELAY_PROPERTY);
+        return StringUtils.isBlank(configured) ? DEFAULT_POLL_DELAY_MS : Long.parseLong(configured.trim());
     }
 
     public static class TimeDelay implements JavaDelegate {
