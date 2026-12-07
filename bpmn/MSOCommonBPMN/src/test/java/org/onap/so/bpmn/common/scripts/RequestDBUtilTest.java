@@ -29,6 +29,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
 import org.camunda.bpm.engine.delegate.BpmnError;
@@ -41,6 +43,7 @@ import org.onap.so.db.request.beans.OperationStatus;
 import org.onap.so.db.request.beans.ResourceOperationStatus;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
+import org.w3c.dom.Node;
 
 public class RequestDBUtilTest {
     private static final String ENDPOINT_KEY = "mso.adapters.openecomp.db.endpoint";
@@ -97,7 +100,8 @@ public class RequestDBUtilTest {
         assertField(operation, "serviceId", "service%2F%E3%81%82%20%26");
         assertField(operation, "operationId", "operation/7 &");
         assertField(operation, "resourceTemplateUUIDs", "template<&>");
-        assertField(operation, "operType", "create");
+        assertField(operation, "operationType", "create");
+        assertChildren(operation, "serviceId", "operationId", "operationType", "resourceTemplateUUIDs");
     }
 
     @Test
@@ -163,6 +167,16 @@ public class RequestDBUtilTest {
         assertEquals("http://schemas.xmlsoap.org/soap/envelope/", document.getDocumentElement().getNamespaceURI());
         assertEquals(1, document.getElementsByTagNameNS(REQUESTS_DB_NAMESPACE, method).getLength());
         return (Element) document.getElementsByTagNameNS(REQUESTS_DB_NAMESPACE, method).item(0);
+    }
+
+    private static void assertChildren(Element operation, String... expected) {
+        List<String> children = new ArrayList<>();
+        for (Node child = operation.getFirstChild(); child != null; child = child.getNextSibling()) {
+            if (child.getNodeType() == Node.ELEMENT_NODE) {
+                children.add(child.getLocalName());
+            }
+        }
+        assertEquals(List.of(expected), children);
     }
 
     private static void assertField(Element operation, String field, String expected) {

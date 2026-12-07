@@ -307,7 +307,7 @@ public class ServiceIntentProcessTest extends BaseBPMNTest {
                 .getLength());
         assertEquals(serviceId, text(document, "serviceId"));
         assertEquals(job, text(document, "operationId"));
-        assertEquals(operation, text(document, "operType"));
+        assertEquals(operation, text(document, "operationType"));
         assertEquals("model-2", text(document, "resourceTemplateUUIDs"));
     }
 

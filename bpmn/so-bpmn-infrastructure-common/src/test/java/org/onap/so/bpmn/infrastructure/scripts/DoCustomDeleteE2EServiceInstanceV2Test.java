@@ -22,12 +22,20 @@
 
 package org.onap.so.bpmn.infrastructure.scripts;
 
-import java.util.Optional;
+import static org.junit.Assert.assertEquals;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.times;
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import javax.xml.parsers.DocumentBuilderFactory;
 import static org.mockito.Mockito.when;
 import jakarta.ws.rs.core.UriBuilder;
 import org.junit.Before;
 import org.junit.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.mockito.Spy;
 import org.onap.aai.domain.yang.AllottedResource;
@@ -36,6 +44,8 @@ import org.onap.aaiclient.client.aai.entities.uri.AAIUriFactory;
 import org.onap.aaiclient.client.generated.fluentbuilders.AAIFluentTypeBuilder.Types;
 import org.onap.so.bpmn.common.scripts.MsoGroovyTest;
 import org.onap.so.bpmn.mock.FileUtil;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
 
 public class DoCustomDeleteE2EServiceInstanceV2Test extends MsoGroovyTest {
 
@@ -64,5 +74,32 @@ public class DoCustomDeleteE2EServiceInstanceV2Test extends MsoGroovyTest {
         when(client.get(AllottedResource.class, uri)).thenReturn(Optional.of(ar));
         doCustomDeleteE2EServiceInstanceV2.prepareServiceDeleteResource(mockExecution);
         Mockito.verify(client, times(1)).get(AllottedResource.class, uri);
+    }
+
+    @Test
+    public void updateServiceOperationStatusSendsOnlyTheAdapterParameters() throws Exception {
+        when(mockExecution.getVariable("serviceInstanceId")).thenReturn("service-1");
+        when(mockExecution.getVariable("operationId")).thenReturn("operation-1");
+        when(mockExecution.getVariable("serviceInstanceName")).thenReturn("service name");
+        when(mockExecution.getVariable("progress")).thenReturn("100");
+
+        doCustomDeleteE2EServiceInstanceV2.preUpdateServiceOperationStatus(mockExecution);
+
+        ArgumentCaptor<String> payload = ArgumentCaptor.forClass(String.class);
+        Mockito.verify(mockExecution).setVariable(eq("CVFMI_updateServiceOperStatusRequest"), payload.capture());
+        DocumentBuilderFactory xml = DocumentBuilderFactory.newInstance();
+        xml.setNamespaceAware(true);
+        xml.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+        Element operation = (Element) xml.newDocumentBuilder()
+                .parse(new ByteArrayInputStream(payload.getValue().getBytes(StandardCharsets.UTF_8)))
+                .getElementsByTagNameNS("http://org.onap.so/requestsdb", "updateServiceOperationStatus").item(0);
+        List<String> children = new ArrayList<>();
+        for (Node child = operation.getFirstChild(); child != null; child = child.getNextSibling()) {
+            if (child.getNodeType() == Node.ELEMENT_NODE) {
+                children.add(child.getLocalName());
+            }
+        }
+        assertEquals(List.of("serviceId", "operationId", "operationType", "userId", "result", "operationContent",
+                "progress", "reason"), children);
     }
 }

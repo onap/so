@@ -461,7 +461,6 @@ public class DoCustomDeleteE2EServiceInstanceV2 extends AbstractServiceTaskProce
         try {
             String serviceId = (String) execution.getVariable("serviceInstanceId");
             String operationId = (String) execution.getVariable("operationId");
-            String serviceName = (String) execution.getVariable("serviceInstanceName");
             String operationType = "DELETE";
             String userId = "";
             String progress = (String) execution.getVariable("progress");
@@ -478,7 +477,6 @@ public class DoCustomDeleteE2EServiceInstanceV2 extends AbstractServiceTaskProce
                                                 <ns:updateServiceOperationStatus xmlns:ns="http://org.onap.so/requestsdb">
                                                 <serviceId>%s</serviceId>
                                                 <operationId>%s</operationId>
-                                                <serviceName>%s</serviceName>
                                                 <operationType>%s</operationType>
                                                 <userId>%s</userId>
                                                 <result>%s</result>
@@ -488,7 +486,7 @@ public class DoCustomDeleteE2EServiceInstanceV2 extends AbstractServiceTaskProce
                                             </ns:updateServiceOperationStatus>
                                         </soapenv:Body>
                                     </soapenv:Envelope>
-                    """.formatted(MsoUtils.xmlEscape(serviceId), MsoUtils.xmlEscape(operationId), MsoUtils.xmlEscape(serviceName), MsoUtils.xmlEscape(operationType), MsoUtils.xmlEscape(userId), MsoUtils.xmlEscape(result), MsoUtils.xmlEscape(operationContent), MsoUtils.xmlEscape(progress), MsoUtils.xmlEscape(reason)).stripTrailing();
+                    """.formatted(MsoUtils.xmlEscape(serviceId), MsoUtils.xmlEscape(operationId), MsoUtils.xmlEscape(operationType), MsoUtils.xmlEscape(userId), MsoUtils.xmlEscape(result), MsoUtils.xmlEscape(operationContent), MsoUtils.xmlEscape(progress), MsoUtils.xmlEscape(reason)).stripTrailing();
             execution.setVariable("CVFMI_updateServiceOperStatusRequest", utils.formatXml(payload));
         } catch (Exception error) {
             logger.error(LoggingAnchor.FIVE, MessageEnum.BPMN_GENERAL_EXCEPTION_ARG.toString(),

@@ -55,7 +55,7 @@ public class RequestDBUtil {
             + "                                    <operationId>%s</operationId>                       \n";
     private static final String INIT_RESOURCE_FIELDS = "                                    <serviceId>%s</serviceId>\n"
             + "                                    <operationId>%s</operationId>\n"
-            + "                                    <operType>%s</operType>\n"
+            + "                                    <operationType>%s</operationType>\n"
             + "                                    <resourceTemplateUUIDs>%s</resourceTemplateUUIDs>\n";
     private static final String UPDATE_RESOURCE_FIELDS =
             "                                    <serviceId>%s</serviceId>\n"
