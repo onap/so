@@ -1,0 +1,2 @@
+200 text/xml
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><ns2:getServiceOperationStatusResponse xmlns:ns2="http://org.onap.so/requestsdb"><return><operation>DELETE</operation><operationContent></operationContent><operationId>contract-op</operationId><progress>20</progress><reason></reason><result>processing</result><serviceId>contract-svc</serviceId><userId>contract-user</userId></return></ns2:getServiceOperationStatusResponse></soap:Body></soap:Envelope>

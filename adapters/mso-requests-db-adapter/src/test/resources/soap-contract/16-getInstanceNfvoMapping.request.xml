@@ -1,0 +1,8 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ns="http://org.onap.so/requestsdb">
+  <soapenv:Header/>
+  <soapenv:Body>
+    <ns:getInstanceNfvoMapping>
+      <instanceId>contract-instance</instanceId>
+    </ns:getInstanceNfvoMapping>
+  </soapenv:Body>
+</soapenv:Envelope>

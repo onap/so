@@ -1,0 +1,2 @@
+500 text/xml
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><soap:Fault><faultcode>soap:Client</faultcode><faultstring>Unmarshalling Error: unexpected element (uri:"", local:"serviceName"). Expected elements are &lt;{}result>,&lt;{}reason>,&lt;{}operationContent>,&lt;{}operationId>,&lt;{}progress>,&lt;{}operationType>,&lt;{}serviceId>,&lt;{}userId> </faultstring></soap:Fault></soap:Body></soap:Envelope>

@@ -1,0 +1,7 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ns="http://org.onap.so/requestsdb">
+  <soapenv:Body>
+    <ns:deleteEverything>
+      <requestId>x</requestId>
+    </ns:deleteEverything>
+  </soapenv:Body>
+</soapenv:Envelope>

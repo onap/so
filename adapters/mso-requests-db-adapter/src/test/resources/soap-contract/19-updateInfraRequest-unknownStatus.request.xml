@@ -1,0 +1,13 @@
+
+
+				<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:req="http://org.onap.so/requestsdb">
+						   <soapenv:Header/>
+						   <soapenv:Body>
+						      <req:updateInfraRequest>
+						         <requestId>00093944-bf16-4373-ab9a-3adfe730ff2d</requestId>
+						         <lastModifiedBy>ManualHandling</lastModifiedBy>
+						         <requestStatus>BOGUS</requestStatus>
+						      </req:updateInfraRequest>
+						   </soapenv:Body>
+						</soapenv:Envelope>
+				

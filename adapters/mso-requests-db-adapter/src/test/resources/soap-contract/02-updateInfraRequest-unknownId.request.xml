@@ -1,0 +1,13 @@
+
+
+				<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:req="http://org.onap.so/requestsdb">
+						   <soapenv:Header/>
+						   <soapenv:Body>
+						      <req:updateInfraRequest>
+						         <requestId>contract-unknown-request</requestId>
+						         <lastModifiedBy>ManualHandling</lastModifiedBy>
+						         <requestStatus>FAILED</requestStatus>
+						      </req:updateInfraRequest>
+						   </soapenv:Body>
+						</soapenv:Envelope>
+				

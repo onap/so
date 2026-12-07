@@ -1,0 +1,24 @@
+200 text/xml
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><ns2:getInfraRequestResponse xmlns:ns2="http://org.onap.so/requestsdb"><return><cloudRegion>mtn9</cloudRegion><endTime>1493741014000</endTime><lastModifiedBy>RDBTEST</lastModifiedBy><progress>100</progress><requestAction>createInstance</requestAction><requestBody>&lt;?xml version="1.0" encoding="UTF-8" standalone="yes"?&gt;
+&lt;vnf-request xmlns="http://org.onap.so/mso/infra/vnf-request/v1"&gt;
+    &lt;request-info&gt;
+        &lt;request-id&gt;001619d2-a297-4a4b-a9f5-e2823c88458f&lt;/request-id&gt;
+        &lt;action&gt;CREATE_VF_MODULE&lt;/action&gt;
+        &lt;source&gt;PORTAL&lt;/source&gt;
+    &lt;/request-info&gt;
+    &lt;vnf-inputs&gt;
+        &lt;vnf-name&gt;test-vscp&lt;/vnf-name&gt;
+        &lt;vf-module-name&gt;moduleName&lt;/vf-module-name&gt;
+        &lt;vnf-type&gt;elena_test21&lt;/vnf-type&gt;
+        &lt;vf-module-model-name&gt;moduleModelName&lt;/vf-module-model-name&gt;
+        &lt;asdc-service-model-version&gt;1.0&lt;/asdc-service-model-version&gt;
+        &lt;service-id&gt;a9a77d5a-123e-4ca2-9eb9-0b015d2ee0fb&lt;/service-id&gt;
+        &lt;aic-cloud-region&gt;mtn9&lt;/aic-cloud-region&gt;
+        &lt;tenant-id&gt;381b9ff6c75e4625b7a4182f90fc68d3&lt;/tenant-id&gt;
+        &lt;persona-model-id&gt;&lt;/persona-model-id&gt;
+        &lt;persona-model-version&gt;&lt;/persona-model-version&gt;
+        &lt;is-base-vf-module&gt;false&lt;/is-base-vf-module&gt;
+    &lt;/vnf-inputs&gt;
+    &lt;vnf-params xmlns:tns="http://org.onap.so/mso/infra/vnf-request/v1"/&gt;
+&lt;/vnf-request&gt;
+</requestBody><requestId>001619d2-a297-4a4b-a9f5-e2823c88458f</requestId><requestScope>vfModule</requestScope><requestStatus>COMPLETE</requestStatus><requestUrl>http://localhost:8080/onap/so/infra/serviceInstantiation/v7/serviceInstances</requestUrl><responseBody>NONE</responseBody><source>PORTAL</source><startTime>1467382302000</startTime><statusMessage>COMPLETED</statusMessage><tenantId>381b9ff6c75e4625b7a4182f90fc68d3</tenantId><vfModuleModelName>moduleModelName</vfModuleModelName><vfModuleName>MODULENAME1</vfModuleName><vnfName>test-vscp</vnfName><vnfType>elena_test21</vnfType></return></ns2:getInfraRequestResponse></soap:Body></soap:Envelope>

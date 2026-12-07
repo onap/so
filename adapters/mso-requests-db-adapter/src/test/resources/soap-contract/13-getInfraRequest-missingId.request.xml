@@ -1,0 +1,7 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ns="http://org.onap.so/requestsdb">
+  <soapenv:Header/>
+  <soapenv:Body>
+    <ns:getInfraRequest>
+    </ns:getInfraRequest>
+  </soapenv:Body>
+</soapenv:Envelope>
