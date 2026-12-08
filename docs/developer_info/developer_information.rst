@@ -26,7 +26,6 @@ SO Developer Information
    Docker-Config_Understanding.rst
    mso_adapter_restinterface.rst
    Mso_Openstack_Adapter.rst
-   Cxf_Logging.rst
    instantiate/index.rst
    E2E_Network_Slicing_Understanding.rst
    ETSI_CSIT_NFVO_VNFM.rst

@@ -204,7 +204,6 @@
 	<logger name="liquibase" level="${LOG_LEVEL:-DEBUG}"/>
 	<logger name="org.apache.wire" level="${LOG_LEVEL:-DEBUG}" />
 	<logger name="org.onap" level="${LOG_LEVEL:-DEBUG}" />
-	<logger name="org.apache.cxf.interceptor" level="${LOG_LEVEL:-DEBUG}" />
 	<logger name="com.woorea.openstack.connector" level="${LOG_LEVEL:-DEBUG}" />
 
     <!-- Jersey Openstack Connector Logs Go Here for Openstack4J -->

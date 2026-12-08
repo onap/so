@@ -140,13 +140,10 @@
  140     <logger level="WARN" name="org.apache.commons" />
  141     <logger level="WARN" name="org.apache.coyote" />
  142     <logger level="WARN" name="org.apache.jasper" />
- 143     <!-- Camel Related Loggers (including restlet/servlet/jaxrs/cxf logging. 
+ 143     <!-- Camel Related Loggers (including restlet/servlet/jaxrs logging. 
  144                 May aid in troubleshooting) -->
  145     <logger level="WARN" name="org.apache.camel" />
- 146     <logger level="WARN" name="org.apache.cxf" />
  147     <logger level="WARN" name="org.apache.camel.processor.interceptor" />
- 148     <logger level="WARN" name="org.apache.cxf.jaxrs.interceptor" />
- 149     <logger level="WARN" name="org.apache.cxf.service" />
  150     <logger level="WARN" name="org.restlet" />
  151     <logger level="WARN" name="org.apache.camel.component.restlet" />
  152     <!-- logback internals logging -->

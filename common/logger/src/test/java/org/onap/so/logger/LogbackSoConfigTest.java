@@ -77,7 +77,7 @@ class LogbackSoConfigTest {
     void onapDebugIsOffByDefault() throws Exception {
         LoggerContext context = configure();
         context.getLogger("org.onap.so.X").debug("hidden");
-        context.getLogger("org.apache.cxf.interceptor.LoggingOutInterceptor").debug("hidden");
+        context.getLogger("org.apache.wire").debug("hidden");
         context.stop();
         assertThat(out.toString(StandardCharsets.UTF_8)).isEmpty();
     }
