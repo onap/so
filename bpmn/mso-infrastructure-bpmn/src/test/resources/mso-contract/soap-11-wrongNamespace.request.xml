@@ -1,0 +1,1 @@
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><SDNCAdapterCallbackRequest xmlns="http://org.onap/workflow/sdnc/adapter/schema/v2"><CallbackHeader><RequestId>contract-soap-11-wrongNamespace</RequestId><ResponseCode>200</ResponseCode><ResponseMessage>OK</ResponseMessage></CallbackHeader></SDNCAdapterCallbackRequest></soap:Body></soap:Envelope>

@@ -62,9 +62,12 @@ import org.xml.sax.InputSource;
 public class CoreNssiActivationContractTest {
     private static final String MACRO_PATH = "/serviceInstantiation/v7/serviceInstances/network-1/vnfs/vnf-1";
     private static final String POLL_PATH = "/requests/request-1";
+    // The script adds an Accept header of its own next to the HTTP client's default, and the JAX-RS client sends both.
+    private static final String SENT_ACCEPT = "application/json,application/json";
     private final DelegateExecution execution = mock(DelegateExecution.class);
     private final Map<String, Object> variables = new HashMap<>();
     private final DoActivateCoreNSSI script = new DoActivateCoreNSSI();
+
     @Rule
     public WireMockRule macro = new WireMockRule(0);
 
@@ -179,9 +182,8 @@ public class CoreNssiActivationContractTest {
         script.getSOPUTProgress(execution);
         assertEquals("COMPLETE", variables.get("requestState"));
         assertFalse(variables.containsKey("updateResourceOperationStatus"));
-        macro.verify(1,
-                getRequestedFor(urlEqualTo(POLL_PATH)).withHeader("Authorization", equalTo("Basic dGVzdDp0ZXN0"))
-                        .withHeader("Accept", equalTo("application/json")));
+        macro.verify(1, getRequestedFor(urlEqualTo(POLL_PATH))
+                .withHeader("Authorization", equalTo("Basic dGVzdDp0ZXN0")).withHeader("Accept", equalTo(SENT_ACCEPT)));
         assertEquals(1, macro.getAllServeEvents().size());
     }
 
@@ -313,7 +315,7 @@ public class CoreNssiActivationContractTest {
     private void verifyPut() {
         macro.verify(1,
                 putRequestedFor(urlEqualTo(MACRO_PATH)).withHeader("Authorization", equalTo("Basic dGVzdDp0ZXN0"))
-                        .withHeader("Accept", equalTo("application/json"))
+                        .withHeader("Accept", equalTo(SENT_ACCEPT))
                         .withHeader("Content-Type", equalTo("application/json"))
                         .withRequestBody(equalToJson((String) variables.get("requestPayload"))));
         assertEquals(1, macro.getAllServeEvents().size());

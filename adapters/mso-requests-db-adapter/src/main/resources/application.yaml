@@ -18,6 +18,9 @@ mso:
 spring:
   application:
     name: so-request-db-adapter
+  jersey:
+    servlet:
+      load-on-startup: 1
   datasource:
     hikari:
       jdbc-url: jdbc:mariadb://${DB_HOST}:${DB_PORT}/requestdb

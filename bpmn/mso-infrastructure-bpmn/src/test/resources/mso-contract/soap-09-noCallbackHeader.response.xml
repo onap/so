@@ -1,0 +1,2 @@
+500 text/xml;charset=utf-8
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><soap:Fault><faultcode>soap:Server</faultcode><faultstring>Cannot invoke "org.onap.so.bpmn.common.adapter.sdnc.CallbackHeader.getRequestId()" because the return value of "org.onap.so.bpmn.common.adapter.sdnc.SDNCAdapterCallbackRequest.getCallbackHeader()" is null</faultstring></soap:Fault></soap:Body></soap:Envelope>

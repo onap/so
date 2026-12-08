@@ -1,0 +1,9 @@
+500 application/json
+X-ECOMP-RequestID: contract-rest-10-async-processorError
+X-InvocationID: invocation-rest-10-async-processorError
+X-ONAP-PartnerName: UNKNOWN
+X-ONAP-RequestID: contract-rest-10-async-processorError
+X-RequestID: contract-rest-10-async-processorError
+X-TransactionID: contract-rest-10-async-processorError
+
+{"response":"Error occurred while executing the process: contract","message":"Fail","processInstanceID":null,"variables":null,"messageCode":500}

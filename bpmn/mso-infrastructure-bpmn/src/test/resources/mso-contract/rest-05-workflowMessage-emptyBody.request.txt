@@ -1,0 +1,3 @@
+POST /mso/WorkflowMessage/SDNCAResponse/contract-rest-05-workflowMessage-emptyBody
+Content-Type: text/plain
+

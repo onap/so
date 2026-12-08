@@ -1,0 +1,8 @@
+500 -
+X-ECOMP-RequestID: contract-rest-16-workflow-malformedJson
+X-InvocationID: invocation-rest-16-workflow-malformedJson
+X-ONAP-PartnerName: UNKNOWN
+X-ONAP-RequestID: contract-rest-16-workflow-malformedJson
+X-RequestID: contract-rest-16-workflow-malformedJson
+X-TransactionID: contract-rest-16-workflow-malformedJson
+

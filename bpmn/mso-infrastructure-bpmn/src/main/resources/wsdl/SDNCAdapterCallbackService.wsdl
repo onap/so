@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='UTF-8'?><wsdl:definitions xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:tns="http://org.onap/workflow/sdnc/adapter/schema/v1" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:ns2="http://schemas.xmlsoap.org/soap/http" xmlns:ns1="http://org.onap/workflow/sdnc/adapter/callback/wsdl/v1" name="SDNCAdapterCallbackService" targetNamespace="http://org.onap/workflow/sdnc/adapter/schema/v1">
+  <wsdl:import location="CALLBACK_SERVICE_ADDRESS?wsdl=SDNCCallbackAdapterPortType.wsdl" namespace="http://org.onap/workflow/sdnc/adapter/callback/wsdl/v1">
+    </wsdl:import>
+  <wsdl:binding name="SDNCAdapterCallbackServiceSoapBinding" type="ns1:SDNCCallbackAdapterPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="SDNCAdapterCallback">
+      <soap:operation soapAction="" style="document"/>
+      <wsdl:input name="SDNCAdapterCallback">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="SDNCAdapterCallbackResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="SDNCAdapterCallbackService">
+    <wsdl:port binding="tns:SDNCAdapterCallbackServiceSoapBinding" name="SDNCAdapterCallbackServiceImplPort">
+      <soap:address location="CALLBACK_SERVICE_ADDRESS"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

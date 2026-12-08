@@ -1,0 +1,3 @@
+500 text/xml;charset=utf-8
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><soap:Fault><faultcode>soap:Client</faultcode><faultstring>Error reading XMLStreamReader: Unexpected character 't' (code 116) in prolog; expected '&lt;'
+ at [row,col {unknown-source}]: [1,1]</faultstring></soap:Fault></soap:Body></soap:Envelope>

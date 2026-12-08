@@ -1,0 +1,2 @@
+500 text/xml;charset=utf-8
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><soap:Fault><faultcode>soap:Client</faultcode><faultstring>Unmarshalling Error: unexpected element (uri:"http://org.onap/workflow/sdnc/adapter/schema/v1", local:"Unexpected"). Expected elements are &lt;{http://org.onap/workflow/sdnc/adapter/schema/v1}RequestId>,&lt;{http://org.onap/workflow/sdnc/adapter/schema/v1}ResponseCode>,&lt;{http://org.onap/workflow/sdnc/adapter/schema/v1}ResponseMessage> </faultstring></soap:Fault></soap:Body></soap:Envelope>

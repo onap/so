@@ -1,0 +1,20 @@
+{
+  "processKey" : "contractAsyncProcessorError",
+  "variableMapType" : "org.camunda.bpm.engine.variable.impl.VariableMapImpl",
+  "variableMap" : {
+    "variables" : {
+      "mso-request-id" : {
+        "value" : "contract-rest-10-async-processorError",
+        "type" : "String"
+      },
+      "testAsyncRequestMsg" : {
+        "value" : "<aetgt:CreateTenantRequest xmlns:aetgt=\"http://org.onap/so/workflow/schema/v1\"/>",
+        "type" : "String"
+      },
+      "mso-service-request-timeout" : {
+        "value" : "5",
+        "type" : "String"
+      }
+    }
+  }
+}

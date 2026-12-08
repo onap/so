@@ -1,0 +1,9 @@
+500 application/json
+X-ECOMP-RequestID: contract-rest-09-async-processFailed
+X-InvocationID: invocation-rest-09-async-processFailed
+X-ONAP-PartnerName: UNKNOWN
+X-ONAP-RequestID: contract-rest-09-async-processFailed
+X-RequestID: contract-rest-09-async-processFailed
+X-TransactionID: contract-rest-09-async-processFailed
+
+{"response":"<error>contract</error>","message":"Fail","processInstanceID":"contract-process-instance","variables":null,"messageCode":500}

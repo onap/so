@@ -22,12 +22,6 @@
 
 package org.onap.so.bpmn.common.workflow.service;
 
-import jakarta.jws.WebMethod;
-import jakarta.jws.WebParam;
-import jakarta.jws.WebResult;
-import jakarta.jws.WebService;
-import jakarta.ws.rs.core.Context;
-import jakarta.xml.ws.WebServiceContext;
 import org.onap.so.bpmn.common.adapter.sdnc.SDNCAdapterCallbackRequest;
 import org.onap.so.bpmn.common.adapter.sdnc.SDNCAdapterResponse;
 import org.onap.so.bpmn.common.adapter.sdnc.SDNCCallbackAdapterPortType;
@@ -39,25 +33,16 @@ import org.springframework.stereotype.Service;
 /**
  * Implementation of SDNCAdapterCallbackService.
  */
-@WebService(serviceName = "SDNCAdapterCallbackService",
-        targetNamespace = "http://org.onap/workflow/sdnc/adapter/schema/v1")
 @Service
 public class SDNCAdapterCallbackServiceImpl extends ProcessEngineAwareService implements SDNCCallbackAdapterPortType {
 
     private final static String logMarker = "[SDNC-CALLBACK]";
 
-    @Context
-    WebServiceContext wsContext;
-
     @Autowired
     CallbackHandlerService callback;
 
-    @WebMethod(operationName = "SDNCAdapterCallback")
-    @WebResult(name = "SDNCAdapterResponse", targetNamespace = "http://org.onap/workflow/sdnc/adapter/schema/v1",
-            partName = "SDNCAdapterCallbackResponse")
-    public SDNCAdapterResponse sdncAdapterCallback(@WebParam(name = "SDNCAdapterCallbackRequest",
-            targetNamespace = "http://org.onap/workflow/sdnc/adapter/schema/v1",
-            partName = "SDNCAdapterCallbackRequest") SDNCAdapterCallbackRequest sdncAdapterCallbackRequest) {
+    @Override
+    public SDNCAdapterResponse sdncAdapterCallback(SDNCAdapterCallbackRequest sdncAdapterCallbackRequest) {
 
         String method = "sdncAdapterCallback";
         Object message = sdncAdapterCallbackRequest;

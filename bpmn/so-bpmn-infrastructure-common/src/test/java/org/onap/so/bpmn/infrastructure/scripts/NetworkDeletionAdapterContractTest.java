@@ -199,8 +199,9 @@ public class NetworkDeletionAdapterContractTest {
         businessError(() -> script.sendRequestToVnfAdapter(execution), "sendRequestToVnfAdapter()");
         assertNull(variables.get(PREFIX + "networkReturnCode"));
         assertNull(variables.get(PREFIX + "deleteNetworkResponse"));
-        // RestProperties defaults to two transport retries, including DELETE.
-        adapter.verify(3, deleteRequestedFor(urlEqualTo("/networks/network-1")));
+        // The status line and headers arrive intact, so the client's transport retries never fire: the broken chunk
+        // only fails when the script reads the body.
+        adapter.verify(1, deleteRequestedFor(urlEqualTo("/networks/network-1")));
     }
 
     @Test

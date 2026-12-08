@@ -1,0 +1,8 @@
+415 -
+X-ECOMP-RequestID: contract-rest-17-workflow-wrongContentType
+X-InvocationID: invocation-rest-17-workflow-wrongContentType
+X-ONAP-PartnerName: UNKNOWN
+X-ONAP-RequestID: contract-rest-17-workflow-wrongContentType
+X-RequestID: contract-rest-17-workflow-wrongContentType
+X-TransactionID: contract-rest-17-workflow-wrongContentType
+

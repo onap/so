@@ -1,0 +1,7 @@
+<received method="sdncAdapterCallback" messageEventName="sdncAdapterCallbackRequest" messageVariable="sdncAdapterCallbackRequest" correlationVariable="SDNCA_requestId" correlationValue="contract-soap-14-minimalHeader" logMarker="[SDNC-CALLBACK]" injectedVariables="null"><messageType>org.onap.so.bpmn.common.adapter.sdnc.SDNCAdapterCallbackRequest</messageType><requestDataType>null</requestDataType>
+<SDNCAdapterCallbackRequest xmlns="http://org.onap/workflow/sdnc/adapter/schema/v1">
+    <CallbackHeader>
+        <RequestId>contract-soap-14-minimalHeader</RequestId>
+    </CallbackHeader>
+</SDNCAdapterCallbackRequest>
+</received>

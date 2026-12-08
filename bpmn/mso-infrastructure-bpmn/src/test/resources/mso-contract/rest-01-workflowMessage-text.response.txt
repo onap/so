@@ -1,0 +1,8 @@
+204 -
+X-ECOMP-RequestID: contract-rest-01-workflowMessage-text
+X-InvocationID: invocation-rest-01-workflowMessage-text
+X-ONAP-PartnerName: UNKNOWN
+X-ONAP-RequestID: contract-rest-01-workflowMessage-text
+X-RequestID: contract-rest-01-workflowMessage-text
+X-TransactionID: contract-rest-01-workflowMessage-text
+

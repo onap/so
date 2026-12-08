@@ -1,0 +1,4 @@
+POST /mso/workflow/services/contractSyncProcess
+Content-Type: application/json
+
+{"variables":{"mso-request-id":{"value":"contract-rest-14-workflow-responseMap","type":"String"},"mso-service-request-timeout":{"value":"5","type":"String"},"contractSyncProcessResponseMap":{"value":{"Response":"<ok/>","ResponseCode":"200","Status":"Success"},"type":"Object"}}}

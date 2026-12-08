@@ -1,0 +1,9 @@
+<received method="sdncAdapterCallback" messageEventName="sdncAdapterCallbackRequest" messageVariable="sdncAdapterCallbackRequest" correlationVariable="SDNCA_requestId" correlationValue="contract-soap-02-error-callbackError" logMarker="[SDNC-CALLBACK]" injectedVariables="null"><messageType>org.onap.so.bpmn.common.adapter.sdnc.SDNCAdapterCallbackRequest</messageType><requestDataType>null</requestDataType>
+<SDNCAdapterCallbackRequest xmlns="http://org.onap/workflow/sdnc/adapter/schema/v1">
+    <CallbackHeader>
+        <RequestId>contract-soap-02-error-callbackError</RequestId>
+        <ResponseCode>500</ResponseCode>
+        <ResponseMessage>Error processing request to SDNC. Connection refused &lt;&amp;&gt;</ResponseMessage>
+    </CallbackHeader>
+</SDNCAdapterCallbackRequest>
+</received>

@@ -1,0 +1,70 @@
+<?xml version='1.0' encoding='UTF-8'?><wsdl:definitions xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:tns="http://org.onap/workflow/sdnc/adapter/schema/v1" xmlns:ns1="http://org.onap/workflow/sdnc/adapter/callback/wsdl/v1" name="SDNCCallbackAdapterPortType" targetNamespace="http://org.onap/workflow/sdnc/adapter/callback/wsdl/v1">
+  <wsdl:types>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:tns="http://org.onap/workflow/sdnc/adapter/schema/v1" elementFormDefault="qualified" targetNamespace="http://org.onap/workflow/sdnc/adapter/schema/v1" version="1.0">
+
+  <xs:element name="CallbackHeader">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="RequestId" type="xs:string"/>
+        <xs:element name="ResponseCode" type="xs:string"/>
+        <xs:element name="ResponseMessage" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="RequestHeader">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="RequestId" type="xs:string"/>
+        <xs:element minOccurs="0" name="SvcInstanceId" type="xs:string"/>
+        <xs:element name="SvcAction" type="xs:string"/>
+        <xs:element name="SvcOperation" type="xs:string"/>
+        <xs:element name="CallbackUrl" type="xs:string"/>
+        <xs:element minOccurs="0" name="MsoAction" type="xs:string"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="SDNCAdapterCallbackRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="tns:CallbackHeader"/>
+        <xs:element minOccurs="0" name="RequestData" type="xs:anyType"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="SDNCAdapterRequest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="tns:RequestHeader"/>
+        <xs:element name="RequestData" type="xs:anyType"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:element name="SDNCAdapterResponse">
+    <xs:complexType>
+      <xs:sequence/>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>
+  </wsdl:types>
+  <wsdl:message name="SDNCAdapterCallback">
+    <wsdl:part element="tns:SDNCAdapterCallbackRequest" name="SDNCAdapterCallbackRequest">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="SDNCAdapterCallbackResponse">
+    <wsdl:part element="tns:SDNCAdapterResponse" name="SDNCAdapterCallbackResponse">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:portType name="SDNCCallbackAdapterPortType">
+    <wsdl:operation name="SDNCAdapterCallback">
+      <wsdl:input message="ns1:SDNCAdapterCallback" name="SDNCAdapterCallback">
+    </wsdl:input>
+      <wsdl:output message="ns1:SDNCAdapterCallbackResponse" name="SDNCAdapterCallbackResponse">
+    </wsdl:output>
+    </wsdl:operation>
+  </wsdl:portType>
+</wsdl:definitions>

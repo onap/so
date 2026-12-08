@@ -1,0 +1,4 @@
+POST /mso/WorkflowMessage/SDNCAResponse/contract-rest-02-workflowMessage-callbackError
+Content-Type: text/plain
+
+<output xmlns="org:onap:sdnc:northbound:generic-resource"><svc-request-id>contract-request-1</svc-request-id><note>a &amp; b</note></output>

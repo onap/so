@@ -1,0 +1,12 @@
+{
+  "method" : "receiveWorkflowMessage",
+  "message" : "<output xmlns=\"org:onap:sdnc:northbound:generic-resource\"><svc-request-id>contract-request-1</svc-request-id><note>a &amp; b</note></output>",
+  "messageEventName" : "WorkflowMessage",
+  "messageVariable" : "SDNCAResponse_MESSAGE",
+  "correlationVariable" : "SDNCAResponse_CORRELATOR",
+  "correlationValue" : "contract-rest-01-workflowMessage-text",
+  "logMarker" : "[WORKFLOW-MESSAGE]",
+  "injectedVariables" : {
+    "SDNCAResponse_CONTENT_TYPE" : "text/plain; charset=UTF-8"
+  }
+}

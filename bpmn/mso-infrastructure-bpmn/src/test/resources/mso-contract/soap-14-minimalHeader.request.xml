@@ -1,0 +1,1 @@
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><SDNCAdapterCallbackRequest xmlns="http://org.onap/workflow/sdnc/adapter/schema/v1"><CallbackHeader><RequestId>contract-soap-14-minimalHeader</RequestId></CallbackHeader></SDNCAdapterCallbackRequest></soap:Body></soap:Envelope>

@@ -1,0 +1,4 @@
+POST /mso/NoSuchResource/x
+Content-Type: text/plain
+
+x

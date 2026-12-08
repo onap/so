@@ -1,0 +1,4 @@
+POST /mso/WorkflowMessage/SDNCAResponse/contract-rest-01-workflowMessage-text
+Content-Type: text/plain; charset=UTF-8
+
+<output xmlns="org:onap:sdnc:northbound:generic-resource"><svc-request-id>contract-request-1</svc-request-id><note>a &amp; b</note></output>

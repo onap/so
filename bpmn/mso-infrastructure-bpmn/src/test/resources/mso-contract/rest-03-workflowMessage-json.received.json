@@ -1,0 +1,12 @@
+{
+  "method" : "receiveWorkflowMessage",
+  "message" : "{\"status\":\"ok\",\"note\":\"ä & b\"}",
+  "messageEventName" : "WorkflowMessage",
+  "messageVariable" : "SDNCAEvent_MESSAGE",
+  "correlationVariable" : "SDNCAEvent_CORRELATOR",
+  "correlationValue" : "contract-rest-03-workflowMessage-json",
+  "logMarker" : "[WORKFLOW-MESSAGE]",
+  "injectedVariables" : {
+    "SDNCAEvent_CONTENT_TYPE" : "application/json"
+  }
+}

@@ -1,0 +1,4 @@
+POST /mso/WorkflowMessage/SDNCAEvent/contract-rest-03-workflowMessage-json
+Content-Type: application/json
+
+{"status":"ok","note":"ä & b"}

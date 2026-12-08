@@ -55,12 +55,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.stereotype.Component;
-import io.swagger.v3.oas.annotations.OpenAPIDefinition;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.info.Info;
 
 @Path("/workflow")
-@OpenAPIDefinition(info = @Info(title = "/workflow", description = "Root of workflow services"))
 @Component
 public class WorkflowResource extends ProcessEngineAwareService {
 

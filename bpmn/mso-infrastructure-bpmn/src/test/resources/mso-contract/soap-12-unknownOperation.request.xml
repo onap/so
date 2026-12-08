@@ -1,0 +1,1 @@
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><ns:Bogus xmlns:ns="http://org.onap/workflow/sdnc/adapter/schema/v1"/></soap:Body></soap:Envelope>

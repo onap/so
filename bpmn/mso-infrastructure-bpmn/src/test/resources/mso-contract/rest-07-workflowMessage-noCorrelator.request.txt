@@ -1,0 +1,4 @@
+POST /mso/WorkflowMessage/SDNCAResponse
+Content-Type: text/plain
+
+x

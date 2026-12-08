@@ -1,0 +1,20 @@
+{
+  "status" : 200,
+  "contentType" : "application/json",
+  "info" : {
+    "title" : "SO Orchestration Application",
+    "description" : "This project is the SO Orchestration Engine",
+    "contact" : {
+      "name" : "The ONAP SO team"
+    },
+    "license" : {
+      "name" : "Apache 2.0 License",
+      "url" : "http://www.apache.org/licenses/LICENSE-2.0.html"
+    },
+    "version" : "1.0.0"
+  },
+  "servers" : [ {
+    "url" : "/mso"
+  } ],
+  "paths" : [ "/WorkflowMessage/{messageType}/{correlator}", "/async/services/{processKey}", "/workflow/services/{processKey}", "/workflow/services/{processKey}/{processInstanceId}" ]
+}

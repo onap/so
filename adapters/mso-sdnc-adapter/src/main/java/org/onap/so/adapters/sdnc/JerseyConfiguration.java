@@ -79,6 +79,7 @@ public class JerseyConfiguration extends ResourceConfig {
         ServletRegistrationBean<ServletContainer> registration =
                 new ServletRegistrationBean<>(new ServletContainer(rest), "/adapters/rest/*");
         registration.setName("sdncAdapterRest");
+        registration.setLoadOnStartup(1);
         return registration;
     }
 

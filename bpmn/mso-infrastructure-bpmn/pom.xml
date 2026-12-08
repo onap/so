@@ -288,6 +288,13 @@
       <groupId>org.onap.so</groupId>
       <artifactId>so-bpmn-building-blocks</artifactId>
       <version>${project.version}</version>
+      <exclusions>
+        <!-- Shadows swagger-annotations-jakarta, which swagger-core needs; /mso/openapi.json then fails. -->
+        <exclusion>
+          <groupId>io.swagger.core.v3</groupId>
+          <artifactId>swagger-annotations</artifactId>
+        </exclusion>
+      </exclusions>
     </dependency>
     <dependency>
       <groupId>org.onap.so</groupId>
@@ -324,18 +331,8 @@
       <artifactId>micrometer-registry-prometheus</artifactId>
     </dependency>
     <dependency>
-      <groupId>org.onap.so</groupId>
-      <artifactId>cxf-logging</artifactId>
-      <version>${project.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>com.sun.xml.messaging.saaj</groupId>
-      <artifactId>saaj-impl</artifactId>
-      <scope>runtime</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.apache.cxf</groupId>
-      <artifactId>cxf-rt-rs-service-description-openapi-v3</artifactId>
+      <groupId>io.swagger.core.v3</groupId>
+      <artifactId>swagger-jaxrs2-jakarta</artifactId>
     </dependency>
     <dependency>
       <groupId>org.camunda.bpm.extension.mockito</groupId>

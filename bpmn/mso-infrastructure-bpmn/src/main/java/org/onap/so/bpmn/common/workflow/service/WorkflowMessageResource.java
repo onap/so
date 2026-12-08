@@ -41,9 +41,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import io.swagger.v3.oas.annotations.OpenAPIDefinition;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.info.Info;
 
 /**
  * Generalized REST interface that injects a message event into a waiting BPMN process. Examples:
@@ -54,8 +52,6 @@ import io.swagger.v3.oas.annotations.info.Info;
  * </pre>
  */
 @Path("/")
-@OpenAPIDefinition(info = @Info(title = "/",
-        description = "Provides a generic service to inject messages into a waiting BPMN Proccess"))
 @Component
 public class WorkflowMessageResource {
     private static final Logger logger = LoggerFactory.getLogger(WorkflowMessageResource.class);

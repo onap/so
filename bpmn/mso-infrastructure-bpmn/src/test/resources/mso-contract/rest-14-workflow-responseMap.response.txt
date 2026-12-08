@@ -1,0 +1,9 @@
+200 application/json
+X-ECOMP-RequestID: contract-rest-14-workflow-responseMap
+X-InvocationID: invocation-rest-14-workflow-responseMap
+X-ONAP-PartnerName: UNKNOWN
+X-ONAP-RequestID: contract-rest-14-workflow-responseMap
+X-RequestID: contract-rest-14-workflow-responseMap
+X-TransactionID: contract-rest-14-workflow-responseMap
+
+{"response":"<ok/>","message":"Success","processInstanceID":"UUID","variables":null,"messageCode":200}

@@ -1,0 +1,15 @@
+<received method="sdncAdapterCallback" messageEventName="sdncAdapterCallbackRequest" messageVariable="sdncAdapterCallbackRequest" correlationVariable="SDNCA_requestId" correlationValue="contract-soap-04-requestDataElement" logMarker="[SDNC-CALLBACK]" injectedVariables="null"><messageType>org.onap.so.bpmn.common.adapter.sdnc.SDNCAdapterCallbackRequest</messageType><requestDataType>org.w3c.dom.Element</requestDataType>
+<SDNCAdapterCallbackRequest xmlns="http://org.onap/workflow/sdnc/adapter/schema/v1">
+    <CallbackHeader>
+        <RequestId>contract-soap-04-requestDataElement</RequestId>
+        <ResponseCode>200</ResponseCode>
+        <ResponseMessage>OK</ResponseMessage>
+    </CallbackHeader>
+    <RequestData>
+        <output xmlns="org:onap:sdnc:northbound:generic-resource">
+            <svc-request-id>contract-request-1</svc-request-id>
+            <note>a &amp; b</note>
+        </output>
+    </RequestData>
+</SDNCAdapterCallbackRequest>
+</received>

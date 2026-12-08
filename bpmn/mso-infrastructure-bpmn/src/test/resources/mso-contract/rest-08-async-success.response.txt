@@ -1,0 +1,9 @@
+202 application/json
+X-ECOMP-RequestID: contract-rest-08-async-success
+X-InvocationID: invocation-rest-08-async-success
+X-ONAP-PartnerName: UNKNOWN
+X-ONAP-RequestID: contract-rest-08-async-success
+X-RequestID: contract-rest-08-async-success
+X-TransactionID: contract-rest-08-async-success
+
+{"response":"Received the request, the process is getting executed","message":"Success","processInstanceID":"contract-process-instance","variables":null,"messageCode":200}

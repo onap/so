@@ -1,0 +1,8 @@
+500 -
+X-ECOMP-RequestID: contract-rest-11-async-malformedJson
+X-InvocationID: invocation-rest-11-async-malformedJson
+X-ONAP-PartnerName: UNKNOWN
+X-ONAP-RequestID: contract-rest-11-async-malformedJson
+X-RequestID: contract-rest-11-async-malformedJson
+X-TransactionID: contract-rest-11-async-malformedJson
+

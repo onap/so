@@ -1,0 +1,12 @@
+{
+  "method" : "receiveWorkflowMessage",
+  "message" : "",
+  "messageEventName" : "WorkflowMessage",
+  "messageVariable" : "SDNCAResponse_MESSAGE",
+  "correlationVariable" : "SDNCAResponse_CORRELATOR",
+  "correlationValue" : "contract-rest-05-workflowMessage-emptyBody",
+  "logMarker" : "[WORKFLOW-MESSAGE]",
+  "injectedVariables" : {
+    "SDNCAResponse_CONTENT_TYPE" : "text/plain"
+  }
+}

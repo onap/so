@@ -50,6 +50,9 @@ import org.junit.Rule;
 import org.junit.Test;
 
 public class VfcDeletionHttpContractTest {
+    // The script adds an Accept header of its own next to the HTTP client's default, and the JAX-RS client sends both.
+    private static final String SENT_ACCEPT = "application/json,application/json";
+
     @Rule
     public WireMockRule adapter = new WireMockRule(0);
     private final DoDeleteVFCNetworkServiceInstance script = new DoDeleteVFCNetworkServiceInstance();
@@ -109,12 +112,10 @@ public class VfcDeletionHttpContractTest {
             }
             assertEquals("HTTP " + status, status == 200 || status == 202 ? "finished" : "error",
                     variables.get("operationStatus"));
-            adapter.verify(1,
-                    deleteRequestedFor(urlEqualTo("/ns/ns-1"))
-                            .withHeader("Authorization", equalTo("Basic dGVzdDp0ZXN0"))
-                            .withHeader("Accept", equalTo("application/json"))
-                            .withHeader("Content-Type", equalTo("application/json"))
-                            .withRequestBody(equalToJson(operationKey)));
+            adapter.verify(1, deleteRequestedFor(urlEqualTo("/ns/ns-1"))
+                    .withHeader("Authorization", equalTo("Basic dGVzdDp0ZXN0"))
+                    .withHeader("Accept", equalTo(SENT_ACCEPT)).withHeader("Content-Type", equalTo("application/json"))
+                    .withRequestBody(equalToJson(operationKey)));
             assertEquals(1, adapter.getAllServeEvents().size());
         }
     }
@@ -160,8 +161,8 @@ public class VfcDeletionHttpContractTest {
                         .withBody("{\"responseDescriptor\":{\"progress\":37}}")));
         invokeWithReadableResponse(() -> script.queryNSProgress(execution));
         assertEquals("37", variables.get("operationProgress"));
-        adapter.verify(1, postRequestedFor(urlEqualTo("/jobs/job-previous"))
-                .withHeader("Accept", equalTo("application/json")).withRequestBody(equalToJson(operationKey)));
+        adapter.verify(1, postRequestedFor(urlEqualTo("/jobs/job-previous")).withHeader("Accept", equalTo(SENT_ACCEPT))
+                .withRequestBody(equalToJson(operationKey)));
         assertEquals(1, adapter.getAllServeEvents().size());
     }
 

@@ -1,0 +1,1 @@
+GET /mso/WorkflowMessage/SDNCAResponse/contract-rest-06-workflowMessage-get
