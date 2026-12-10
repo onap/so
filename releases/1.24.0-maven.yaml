@@ -1,0 +1,6 @@
+---
+distribution_type: 'maven'
+version: '1.24.0'
+project: 'so'
+log_dir: 'so-maven-stage-master/1453/'
+ref: 'e613760fdd56384f435b85fb393526e36d8597a6'
