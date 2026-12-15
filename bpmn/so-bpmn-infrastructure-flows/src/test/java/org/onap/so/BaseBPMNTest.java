@@ -18,8 +18,11 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import org.camunda.bpm.engine.HistoryService;
+import org.camunda.bpm.engine.ProcessEngine;
 import org.camunda.bpm.engine.RepositoryService;
 import org.camunda.bpm.engine.RuntimeService;
+import org.camunda.bpm.engine.impl.cfg.ProcessEngineConfigurationImpl;
+import org.camunda.bpm.engine.impl.jobexecutor.JobExecutor;
 import org.junit.After;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,6 +58,11 @@ public abstract class BaseBPMNTest {
 
     protected Map<String, Object> variables = new HashMap<>();
 
+    @Autowired
+    private ProcessEngine processEngine;
+
+    private JobExecutor pausedJobExecutor;
+
     @LocalServerPort
     protected int port;
 
@@ -70,11 +78,23 @@ public abstract class BaseBPMNTest {
                 .addFirst(new MapPropertySource(workflowPropertySource, new HashMap<>(properties)));
     }
 
+    protected void pauseJobExecutor() {
+        JobExecutor executor =
+                ((ProcessEngineConfigurationImpl) processEngine.getProcessEngineConfiguration()).getJobExecutor();
+        if (executor.isActive()) {
+            executor.shutdown();
+            pausedJobExecutor = executor;
+        }
+    }
+
     @After
     public void shutDown() {
         if (environment != null) {
             environment.getPropertySources().remove(workflowPropertySource);
         }
         wireMockServer.resetAll();
+        if (pausedJobExecutor != null) {
+            pausedJobExecutor.start();
+        }
     }
 }

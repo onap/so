@@ -25,6 +25,7 @@ package org.onap.so.bpmn.common.workflow.service;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.POST;
@@ -39,6 +40,7 @@ import org.onap.logging.ref.slf4j.ONAPLogConstants;
 import org.onap.so.bpmn.common.workflow.context.WorkflowContext;
 import org.onap.so.bpmn.common.workflow.context.WorkflowContextHolder;
 import org.onap.so.bpmn.common.workflow.context.WorkflowResponse;
+import org.onap.so.bpmn.core.json.JsonUtils;
 import org.openecomp.mso.bpmn.common.workflow.service.WorkflowProcessorException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -101,7 +103,29 @@ public class WorkflowAsyncResource extends ProcessEngineAwareService {
     public Response startProcessInstanceByKey(@PathParam("processKey") String processKey, VariableMapImpl variableMap) {
         Map<String, Object> inputVariables = getInputVariables(variableMap);
         try {
-            MDC.put(ONAPLogConstants.MDCs.REQUEST_ID, getRequestId(inputVariables));
+            String requestId = getRequestId(inputVariables);
+            MDC.put(ONAPLogConstants.MDCs.REQUEST_ID, requestId);
+            String body = Objects.toString(inputVariables.get("bpmnRequest"), "");
+            if ("DeleteServiceIntentInstance".equals(processKey)
+                    && "CLL".equals(JsonUtils.getJsonValue(body, "serviceType"))) {
+                if (!UUID.fromString(requestId).toString().equalsIgnoreCase(requestId)) {
+                    throw new IllegalArgumentException("Invalid CLL deletion request ID");
+                }
+                String serviceId = JsonUtils.getJsonValue(body, "serviceInstanceID");
+                if (serviceId == null || serviceId.isBlank()) {
+                    return Response.status(Response.Status.BAD_REQUEST).build();
+                }
+                Optional<String> processId = processor.startCllDeletion(inputVariables, serviceId);
+                if (processId.isEmpty()) {
+                    return Response.status(Response.Status.CONFLICT).build();
+                }
+                WorkflowResponse response = new WorkflowResponse();
+                response.setProcessInstanceID(processId.get());
+                response.setResponse(String.format("{\"jobId\":\"%s\",\"status\":\"processing\"}", requestId));
+                response.setMessage("Success");
+                response.setMessageCode(202);
+                return Response.accepted(response).build();
+            }
             processor.startProcess(processKey, variableMap);
             WorkflowResponse response = waitForResponse(inputVariables);
             if (response.getMessageCode() == 500) {

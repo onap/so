@@ -37,7 +37,9 @@ import org.onap.so.bpmn.common.scripts.AbstractServiceTaskProcessor;
 import org.onap.so.bpmn.common.scripts.ExceptionUtil;
 import org.onap.so.bpmn.common.scripts.RequestDBUtil;
 import org.onap.so.bpmn.core.json.JsonUtils;
+import org.onap.so.db.request.beans.OperationStatus;
 import org.onap.so.db.request.beans.ResourceOperationStatus;
+import org.onap.so.requestsdb.RequestsDbConstant;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import static org.apache.commons.lang3.StringUtils.isBlank;
@@ -73,8 +75,16 @@ public class DoCloudLeasedLineDelete extends AbstractServiceTaskProcessor {
         String modelInvariantUuid = stringVariable(execution, "modelInvariantUuid");
         String modelUuid = stringVariable(execution, "modelUuid");
         if (isEmpty(modelUuid)) {
-            modelUuid =
-                    serviceIntentUtils.getModelUuidFromServiceInstance(stringVariable(execution, "serviceInstanceID"));
+            try {
+                modelUuid = serviceIntentUtils.getModelUuidFromServiceInstance(cllId);
+            } catch (RuntimeException e) {
+                logger.error("Could not read the service model for CLL deletion {}", cllId, e);
+                exceptionUtil.buildAndThrowWorkflowException(execution, 7000, "Could not read the CLL service model");
+            }
+            if (isBlank(modelUuid)) {
+                exceptionUtil.buildAndThrowWorkflowException(execution, 7000, "Missing CLL service model");
+            }
+            execution.setVariable("modelUuid", modelUuid);
         }
         boolean isDebugLogEnabled = true;
         execution.setVariable("isDebugLogEnabled", isDebugLogEnabled);
@@ -159,10 +169,10 @@ public class DoCloudLeasedLineDelete extends AbstractServiceTaskProcessor {
 
     public void prepareUpdateJobStatus(DelegateExecution execution, String status, String progress,
             String statusDescription) {
-        String cllId = stringVariable(execution, "cllId");
+        String cllId = stringVariable(execution, "serviceInstanceID");
         String modelUuid = stringVariable(execution, "modelUuid");
         String jobId = stringVariable(execution, "jobId");
-        String nsiId = stringVariable(execution, "nsiId");
+        String nsiId = Objects.toString(execution.getVariable("nsiId"), cllId);
 
         ResourceOperationStatus roStatus = serviceIntentUtils.buildRoStatus(modelUuid, cllId, jobId, nsiId, "DELETE",
                 status, progress, statusDescription);
@@ -220,6 +230,29 @@ public class DoCloudLeasedLineDelete extends AbstractServiceTaskProcessor {
         public void execute(DelegateExecution execution) {
             new DoCloudLeasedLineDelete().prepareUpdateJobStatus(execution, "FINISHED", "100",
                     "Deleted CLL successfully");
+        }
+    }
+
+    public static final class PrepareFailedJobStatus implements JavaDelegate {
+        @Override
+        public void execute(DelegateExecution execution) {
+            OperationStatus status = new OperationStatus(stringVariable(execution, "serviceInstanceID"),
+                    stringVariable(execution, "jobId"));
+            status.setOperation("DELETE");
+            status.setResult(RequestsDbConstant.Status.ERROR);
+            status.setProgress("100");
+            status.setReason("CLL deletion failed");
+            new RequestDBUtil().prepareUpdateOperationStatus(execution, status);
+        }
+    }
+
+    public static final class ConfirmStatusWrite implements JavaDelegate {
+        @Override
+        public void execute(DelegateExecution execution) {
+            int status = (Integer) execution.getVariable("NSSMF_dbResponseCode");
+            if (status < 200 || status >= 300) {
+                throw new IllegalStateException("RequestDB returned HTTP " + status + " for the CLL deletion result");
+            }
         }
     }
 

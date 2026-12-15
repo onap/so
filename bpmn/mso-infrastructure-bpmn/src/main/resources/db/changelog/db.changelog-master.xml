@@ -173,4 +173,17 @@
                  stripComments="true"/>
     </changeSet>
 
+    <changeSet id="cll-deletion-dispatch" author="onap">
+        <createTable tableName="cll_deletion_service">
+            <column name="service_id" type="VARCHAR(255)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+        </createTable>
+        <createTable tableName="cll_deletion_dispatch">
+            <column name="request_id" type="VARCHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="process_instance_id" type="VARCHAR(64)"/>
+        </createTable>
+    </changeSet>
 </databaseChangeLog>

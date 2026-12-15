@@ -284,6 +284,19 @@ public class RequestsDbClient {
         restTemplate.postForLocation(uri, entity);
     }
 
+    public boolean claimRequest(InfraActiveRequests request) {
+        HttpEntity<InfraActiveRequests> entity = new HttpEntity<>(request, getHttpHeaders());
+        try {
+            restTemplate.postForLocation(getUri(infraActiveRequestURI + "/claim"), entity);
+            return true;
+        } catch (HttpClientErrorException e) {
+            if (e.getStatusCode().value() == 409) {
+                return false;
+            }
+            throw e;
+        }
+    }
+
     public <T> void save(T object) {
         HttpHeaders headers = getHttpHeaders();
         URI uri = getUri(endpoint + classURLMapper.getURI(object.getClass()));

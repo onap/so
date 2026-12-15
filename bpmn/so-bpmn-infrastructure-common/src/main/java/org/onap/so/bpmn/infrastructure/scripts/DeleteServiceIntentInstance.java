@@ -66,7 +66,10 @@ public class DeleteServiceIntentInstance extends AbstractServiceTaskProcessor {
                 execution.setVariable("serviceInstanceID", serviceInstanceID);
             }
 
-            String jobId = UUID.randomUUID().toString();
+            // A CLL caller must be able to find the operation even if the HTTP response is lost.
+            String jobId = "CLL".equals(execution.getVariable("serviceType"))
+                    ? Objects.requireNonNull(execution.getVariable("msoRequestId"), "Missing SO request ID").toString()
+                    : UUID.randomUUID().toString();
             execution.setVariable("jobId", jobId);
 
         } catch (BpmnError e) {
@@ -92,6 +95,8 @@ public class DeleteServiceIntentInstance extends AbstractServiceTaskProcessor {
         String jobId = Objects.toString(execution.getVariable("jobId"), null);
         String nsiId = siId;
         String modelUuid = serviceIntentUtils.getModelUuidFromServiceInstance(siId);
+        execution.setVariable("nsiId", nsiId);
+        execution.setVariable("modelUuid", modelUuid);
         logger.debug("Generated new job for Service Instance serviceId:" + nsiId + " jobId:" + jobId);
 
         ResourceOperationStatus initStatus = new ResourceOperationStatus();

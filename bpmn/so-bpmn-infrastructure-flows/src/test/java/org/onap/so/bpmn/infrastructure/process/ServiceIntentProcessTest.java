@@ -39,27 +39,28 @@ import java.io.InputStream;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
+import org.camunda.bpm.engine.ManagementService;
 import org.camunda.bpm.engine.history.HistoricVariableInstance;
 import org.camunda.bpm.engine.repository.ProcessDefinition;
+import org.camunda.bpm.engine.runtime.Job;
 import org.camunda.bpm.engine.runtime.ProcessInstance;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.After;
 import org.junit.Before;
-import org.junit.Assume;
 import org.junit.Test;
 import org.onap.so.BaseBPMNTest;
 import org.onap.aaiclient.client.aai.AAIVersion;
 import org.onap.so.bpmn.common.workflow.context.WorkflowContext;
 import org.onap.so.bpmn.common.workflow.context.WorkflowContextHolder;
 import org.onap.so.bpmn.core.WorkflowException;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.w3c.dom.Document;
 
 public class ServiceIntentProcessTest extends BaseBPMNTest {
@@ -72,8 +73,12 @@ public class ServiceIntentProcessTest extends BaseBPMNTest {
     private String resourcePath;
     private String nodesPath;
 
+    @Autowired
+    private ManagementService managementService;
+
     @Before
     public void prepareContracts() throws Exception {
+        pauseJobExecutor();
         for (String process : PROCESSES) {
             assertProductionResource(process);
         }
@@ -84,7 +89,7 @@ public class ServiceIntentProcessTest extends BaseBPMNTest {
         properties.put("mso.adapters.openecomp.db.endpoint", "http://localhost:" + wireMockPort + STATUS_PATH);
         properties.put("mso.workflow.sdncadapter.callback", "http://localhost:" + wireMockPort + "/intent-callback");
         setWorkflowProperties(properties);
-        requestId = "request-" + UUID.randomUUID();
+        requestId = UUID.randomUUID().toString();
         serviceId = "service-" + UUID.randomUUID();
         resourcePath = "/aai/v[0-9]+/business/customers/customer/customer-1/service-subscriptions/"
                 + "service-subscription/5G/service-instances/service-instance/" + serviceId;
@@ -153,6 +158,7 @@ public class ServiceIntentProcessTest extends BaseBPMNTest {
     public void deletionOfAnotherServiceTypeReturnsTheJobWithoutCallingTheCllSubprocess() throws Exception {
         ProcessInstance process = start(PROCESSES[2], request());
         assertAccepted(process, "Delete");
+        assertTrue(!requestId.equals(historic(process, "jobId")));
         assertActivity(process, "Activity_1fj0cge", 1);
         assertActivity(process, "Activity_1dykbz9", 1);
         assertActivity(process, "Activity_0c6o2o7", 1);
@@ -194,35 +200,44 @@ public class ServiceIntentProcessTest extends BaseBPMNTest {
     }
 
     @Test
-    public void cllDeletionFailureReturnsFromTheRealChildWithoutACompletionStatusWrite() {
+    public void cllDeletionFailureRecordsAnErrorForTheAcceptedRequest() throws Exception {
         wireMockServer.stubFor(delete(urlPathMatching(resourcePath)).willReturn(aResponse().withStatus(503)));
         ProcessInstance process = start(PROCESSES[2], cllRequest());
         assertChildFailure(process);
+        Document status = readFinalStatus(process, "updateServiceOperationStatus");
+        assertEquals("error", text(status, "result"));
         wireMockServer.verify(1, deleteRequestedFor(urlPathMatching(resourcePath)));
     }
 
     @Test
-    public void missingCllInventoryFailsBeforeDeletionAndDoesNotLoseTheAcceptedJobIdentifier() {
+    public void missingCllInventoryFailsBeforeDeletionAndRecordsAnError() throws Exception {
         wireMockServer.stubFor(get(urlPathMatching(resourcePath)).willReturn(aResponse().withStatus(404)));
         ProcessInstance process = start(PROCESSES[2], cllRequest());
         assertChildFailure(process);
+        Document status = readFinalStatus(process, "updateServiceOperationStatus");
+        assertEquals("error", text(status, "result"));
         wireMockServer.verify(0, deleteRequestedFor(urlPathMatching(resourcePath)));
     }
 
     @Test
     public void cllDeletionRetainsTheServiceAndModelForTheFinalStatusUpdate() throws Exception {
-        Assume.assumeTrue("SO-4446: the service-intent CLL call must retain final status identity",
-                Boolean.getBoolean("groovy.migration.verification"));
         wireMockServer.stubFor(delete(urlPathMatching(resourcePath)).willReturn(aResponse().withStatus(204)));
         ProcessInstance process = start(PROCESSES[2], cllRequest());
         wireMockServer.verify(1, deleteRequestedFor(urlPathMatching(resourcePath)));
         assertNull("CLL deletion must complete its status handoff without a workflow error",
                 historic(process, "WorkflowException"));
+        Document status = readFinalStatus(process, "updateResourceOperationStatus");
+        assertEquals("model-2", text(status, "resourceTemplateUUID"));
+        assertEquals(serviceId, text(status, "resourceInstanceID"));
+        assertEquals("FINISHED", text(status, "status"));
+    }
+
+    private Document readFinalStatus(ProcessInstance process, String operation) throws Exception {
         List<com.github.tomakehurst.wiremock.verification.LoggedRequest> writes =
                 wireMockServer.findAll(postRequestedFor(urlEqualTo(STATUS_PATH)));
-        assertEquals("Initialize and complete the same job", 2, writes.size());
+        assertEquals("Record one final result", 1, writes.size());
         String completion = writes.stream().map(value -> value.getBodyAsString())
-                .filter(value -> value.contains("updateResourceOperationStatus")).findFirst().orElse(null);
+                .filter(value -> value.contains(operation)).findFirst().orElse(null);
         assertNotNull("A successful deletion must write its final status", completion);
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
         factory.setNamespaceAware(true);
@@ -231,12 +246,12 @@ public class ServiceIntentProcessTest extends BaseBPMNTest {
         factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
         Document document = factory.newDocumentBuilder()
                 .parse(new ByteArrayInputStream(completion.getBytes(StandardCharsets.UTF_8)));
-        assertEquals("Final status must retain service and model identity", Arrays.asList(serviceId, "model-2"),
-                Arrays.asList(text(document, "serviceId"), text(document, "resourceTemplateUUID")));
-        assertEquals(historic(process, "jobId"), text(document, "operationId"));
-        assertEquals(serviceId, text(document, "resourceInstanceID"));
-        assertEquals("FINISHED", text(document, "status"));
+        assertEquals(serviceId, text(document, "serviceId"));
+        assertEquals("The caller can recover the operation from its SO request ID", requestId,
+                historic(process, "jobId"));
+        assertEquals(requestId, text(document, "operationId"));
         assertEquals("100", text(document, "progress"));
+        return document;
     }
 
     private JSONObject cllRequest() {
@@ -249,15 +264,7 @@ public class ServiceIntentProcessTest extends BaseBPMNTest {
         assertActivity(process, "Activity_0li16m1", 1);
         assertEquals(1, historyService.createHistoricProcessInstanceQuery().superProcessInstanceId(process.getId())
                 .processDefinitionKey("DoCloudLeasedLineDelete").finished().count());
-        String job = (String) historic(process, "jobId");
-        assertNotNull(UUID.fromString(job));
-        WorkflowContext context = WorkflowContextHolder.getInstance().getWorkflowContext(requestId);
-        assertNotNull(context);
-        assertEquals(202, context.getWorkflowResponse().getMessageCode());
-        assertEquals(job, new JSONObject(context.getWorkflowResponse().getResponse()).getString("jobId"));
-        wireMockServer.verify(1, postRequestedFor(urlEqualTo(STATUS_PATH)));
-        assertTrue(wireMockServer.findAll(postRequestedFor(urlEqualTo(STATUS_PATH))).get(0).getBodyAsString()
-                .contains("initResourceOperationStatus"));
+        assertEquals(requestId, historic(process, "jobId"));
     }
 
     private JSONObject request() {
@@ -269,9 +276,24 @@ public class ServiceIntentProcessTest extends BaseBPMNTest {
 
     private ProcessInstance start(String workflow, JSONObject input) {
         variables.put("bpmnRequest", input.toString());
+        boolean durableCllDeletion = "CLL".equals(input.optString("serviceType"));
+        variables.put("cllDispatchAccepted", durableCllDeletion);
         ProcessInstance process =
                 runtimeService.startProcessInstanceByKey(workflow, UUID.randomUUID().toString(), variables);
         instances.add(process.getId());
+        if (durableCllDeletion) {
+            assertTrue(wireMockServer.getAllServeEvents().isEmpty());
+            Job deletion = managementService.createJobQuery().processInstanceId(process.getId()).singleResult();
+            assertNotNull(deletion);
+            managementService.executeJob(deletion.getId());
+        }
+        ProcessInstance child =
+                runtimeService.createProcessInstanceQuery().superProcessInstanceId(process.getId()).singleResult();
+        if (child != null) {
+            Job statusWrite = managementService.createJobQuery().processInstanceId(child.getId()).singleResult();
+            assertNotNull(statusWrite);
+            managementService.executeJob(statusWrite.getId());
+        }
         assertEquals(0L, runtimeService.createProcessInstanceQuery().processInstanceId(process.getId()).count());
         return process;
     }

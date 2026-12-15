@@ -26,6 +26,9 @@ import org.onap.so.db.request.beans.InfraActiveRequests;
 import org.onap.so.db.request.data.controller.InstanceNameDuplicateCheckRequest;
 import org.onap.so.db.request.data.repository.InfraActiveRequestsRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -38,6 +41,19 @@ public class InfraActiveRequestsRepositoryCustomController {
 
     @Autowired
     InfraActiveRequestsRepository infraActiveRequestsRepository;
+
+    @PostMapping(value = "/infraActiveRequests/claim")
+    public ResponseEntity<Void> claimRequest(@RequestBody InfraActiveRequests request) {
+        try {
+            infraActiveRequestsRepository.insertRequest(request);
+            return ResponseEntity.status(HttpStatus.CREATED).build();
+        } catch (DataIntegrityViolationException e) {
+            if (!infraActiveRequestsRepository.existsById(request.getRequestId())) {
+                throw e;
+            }
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        }
+    }
 
     @PostMapping(value = "/infraActiveRequests/getCloudOrchestrationFiltersFromInfraActive")
     public List<InfraActiveRequests> getCloudOrchestrationFiltersFromInfraActive(

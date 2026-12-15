@@ -145,6 +145,24 @@ public class InfraActiveRequestsRepositoryCustomControllerTest extends RequestsA
 
 
     @Test
+    public void claimDoesNotOverwriteAnExistingRequest() {
+        String url = createURLWithPort("/infraActiveRequests/claim");
+        String originalService = infraActiveRequests.getServiceInstanceId();
+        infraActiveRequests.setRequestId(UUID.randomUUID().toString());
+        assertEquals(201, restTemplate.postForEntity(url, new HttpEntity<>(infraActiveRequests, headers), Void.class)
+                .getStatusCode().value());
+
+        infraActiveRequests.setServiceInstanceId(UUID.randomUUID().toString());
+        assertEquals(409, restTemplate.postForEntity(url, new HttpEntity<>(infraActiveRequests, headers), Void.class)
+                .getStatusCode().value());
+        InfraActiveRequests saved =
+                restTemplate.exchange(createURLWithPort("/infraActiveRequests/" + infraActiveRequests.getRequestId()),
+                        HttpMethod.GET, new HttpEntity<>(headers), InfraActiveRequests.class).getBody();
+        assertThat(saved).isNotNull();
+        assertEquals(originalService, saved.getServiceInstanceId());
+    }
+
+    @Test
     public void getCloudOrchestrationFiltersFromInfraActiveTest() {
 
         Map<String, String> requestMap = new HashMap<>();

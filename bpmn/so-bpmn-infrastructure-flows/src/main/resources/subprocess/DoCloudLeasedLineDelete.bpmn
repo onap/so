@@ -10,14 +10,48 @@
         <bpmn:errorEventDefinition id="ErrorEventDefinition_06xcioh" />
       </bpmn:startEvent>
       <bpmn:endEvent id="EndEvent_1jx3026">
-        <bpmn:incoming>SequenceFlow_08mlzwz</bpmn:incoming>
+        <bpmn:incoming>Flow_EndCllFailure</bpmn:incoming>
       </bpmn:endEvent>
       <bpmn:serviceTask id="ScriptTask_1swzdpw" name="Handle Unexpected Error" camunda:class="org.onap.so.bpmn.common.scripts.WorkflowExceptionDelegates$ProcessJavaException">
         <bpmn:incoming>SequenceFlow_1w67v6s</bpmn:incoming>
         <bpmn:outgoing>SequenceFlow_08mlzwz</bpmn:outgoing>
       </bpmn:serviceTask>
+      <bpmn:serviceTask id="PrepareCllFailure" name="Prepare failed operation status" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCloudLeasedLineDelete$PrepareFailedJobStatus">
+        <bpmn:incoming>SequenceFlow_08mlzwz</bpmn:incoming>
+        <bpmn:outgoing>Flow_PublishCllFailure</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:serviceTask id="PublishCllFailure" name="Update Resource Operation Status" camunda:asyncBefore="true">
+        <bpmn:extensionElements>
+          <camunda:failedJobRetryTimeCycle>R5/PT30S</camunda:failedJobRetryTimeCycle>
+          <camunda:connector>
+            <camunda:inputOutput>
+              <camunda:inputParameter name="url">${dbAdapterEndpoint}</camunda:inputParameter>
+              <camunda:inputParameter name="headers">
+                <camunda:map>
+                  <camunda:entry key="content-type">application/soap+xml</camunda:entry>
+                  <camunda:entry key="Authorization">Basic YnBlbDpwYXNzd29yZDEk</camunda:entry>
+                </camunda:map>
+              </camunda:inputParameter>
+              <camunda:inputParameter name="payload">${updateOperationStatus}</camunda:inputParameter>
+              <camunda:inputParameter name="method">POST</camunda:inputParameter>
+              <camunda:outputParameter name="NSSMF_dbResponseCode">${statusCode}</camunda:outputParameter>
+              <camunda:outputParameter name="NSSMF_dbResponse">${response}</camunda:outputParameter>
+            </camunda:inputOutput>
+            <camunda:connectorId>http-connector</camunda:connectorId>
+          </camunda:connector>
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_PublishCllFailure</bpmn:incoming>
+        <bpmn:outgoing>Flow_CheckCllFailure</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:serviceTask id="CheckCllFailure" name="Check RequestDB response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCloudLeasedLineDelete$ConfirmStatusWrite">
+        <bpmn:incoming>Flow_CheckCllFailure</bpmn:incoming>
+        <bpmn:outgoing>Flow_EndCllFailure</bpmn:outgoing>
+      </bpmn:serviceTask>
       <bpmn:sequenceFlow id="SequenceFlow_1w67v6s" sourceRef="StartEvent_1omdx56" targetRef="ScriptTask_1swzdpw" />
-      <bpmn:sequenceFlow id="SequenceFlow_08mlzwz" sourceRef="ScriptTask_1swzdpw" targetRef="EndEvent_1jx3026" />
+      <bpmn:sequenceFlow id="SequenceFlow_08mlzwz" sourceRef="ScriptTask_1swzdpw" targetRef="PrepareCllFailure" />
+      <bpmn:sequenceFlow id="Flow_PublishCllFailure" sourceRef="PrepareCllFailure" targetRef="PublishCllFailure" />
+      <bpmn:sequenceFlow id="Flow_CheckCllFailure" sourceRef="PublishCllFailure" targetRef="CheckCllFailure" />
+      <bpmn:sequenceFlow id="Flow_EndCllFailure" sourceRef="CheckCllFailure" targetRef="EndEvent_1jx3026" />
     </bpmn:subProcess>
     <bpmn:endEvent id="EndEvent_05h01gx" name="End">
       <bpmn:incoming>Flow_0ca4l8d</bpmn:incoming>
@@ -63,8 +97,9 @@
     </bpmn:serviceTask>
     <bpmn:sequenceFlow id="SequenceFlow_07e12rt" sourceRef="ScriptTask_1tc44ge" targetRef="Gateway_1spi9lo" />
     <bpmn:sequenceFlow id="SequenceFlow_1jygjln" sourceRef="Activity_013rjwc" targetRef="ScriptTask_1ssh2l9" />
-    <bpmn:serviceTask id="Activity_0rgeefb" name="Update Resource Operation Status">
+    <bpmn:serviceTask id="Activity_0rgeefb" name="Update Resource Operation Status" camunda:asyncBefore="true">
       <bpmn:extensionElements>
+        <camunda:failedJobRetryTimeCycle>R5/PT30S</camunda:failedJobRetryTimeCycle>
         <camunda:connector>
           <camunda:inputOutput>
             <camunda:inputParameter name="url">${dbAdapterEndpoint}</camunda:inputParameter>
@@ -83,9 +118,14 @@
         </camunda:connector>
       </bpmn:extensionElements>
       <bpmn:incoming>SequenceFlow_1qv8qw1</bpmn:incoming>
+      <bpmn:outgoing>Flow_CheckCllResult</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="CheckCllResult" name="Check RequestDB response" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DoCloudLeasedLineDelete$ConfirmStatusWrite">
+      <bpmn:incoming>Flow_CheckCllResult</bpmn:incoming>
       <bpmn:outgoing>Flow_0ca4l8d</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:sequenceFlow id="Flow_0ca4l8d" sourceRef="Activity_0rgeefb" targetRef="EndEvent_05h01gx" />
+    <bpmn:sequenceFlow id="Flow_CheckCllResult" sourceRef="Activity_0rgeefb" targetRef="CheckCllResult" />
+    <bpmn:sequenceFlow id="Flow_0ca4l8d" sourceRef="CheckCllResult" targetRef="EndEvent_05h01gx" />
     <bpmn:exclusiveGateway id="Gateway_1spi9lo" name="Enable SDNC?">
       <bpmn:incoming>SequenceFlow_07e12rt</bpmn:incoming>
       <bpmn:outgoing>Flow_0sj0mtu</bpmn:outgoing>
@@ -115,9 +155,16 @@
           <dc:Bounds x="529" y="103" width="19" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_0ca4l8d_di" bpmnElement="Flow_0ca4l8d">
+      <bpmndi:BPMNEdge id="Flow_CheckCllResult_di" bpmnElement="Flow_CheckCllResult">
         <di:waypoint x="1030" y="410" />
-        <di:waypoint x="1152" y="410" />
+        <di:waypoint x="1060" y="410" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="CheckCllResult_di" bpmnElement="CheckCllResult">
+        <dc:Bounds x="1060" y="370" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_0ca4l8d_di" bpmnElement="Flow_0ca4l8d">
+        <di:waypoint x="1160" y="410" />
+        <di:waypoint x="1192" y="410" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1jygjln_di" bpmnElement="SequenceFlow_1jygjln">
         <di:waypoint x="530" y="410" />
@@ -157,11 +204,32 @@
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="SubProcess_1yv9i68_di" bpmnElement="SubProcess_1yv9i68" isExpanded="true">
-        <dc:Bounds x="685" y="1080" width="781" height="196" />
+        <dc:Bounds x="685" y="1080" width="892" height="196" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="SequenceFlow_08mlzwz_di" bpmnElement="SequenceFlow_08mlzwz">
         <di:waypoint x="1079" y="1184" />
-        <di:waypoint x="1353" y="1184" />
+        <di:waypoint x="1109" y="1184" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="PrepareCllFailure_di" bpmnElement="PrepareCllFailure">
+        <dc:Bounds x="1109" y="1144" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_PublishCllFailure_di" bpmnElement="Flow_PublishCllFailure">
+        <di:waypoint x="1209" y="1184" />
+        <di:waypoint x="1239" y="1184" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="PublishCllFailure_di" bpmnElement="PublishCllFailure">
+        <dc:Bounds x="1239" y="1144" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_CheckCllFailure_di" bpmnElement="Flow_CheckCllFailure">
+        <di:waypoint x="1339" y="1184" />
+        <di:waypoint x="1369" y="1184" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="CheckCllFailure_di" bpmnElement="CheckCllFailure">
+        <dc:Bounds x="1369" y="1144" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_EndCllFailure_di" bpmnElement="Flow_EndCllFailure">
+        <di:waypoint x="1469" y="1184" />
+        <di:waypoint x="1499" y="1184" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="SequenceFlow_1w67v6s_di" bpmnElement="SequenceFlow_1w67v6s">
         <di:waypoint x="751" y="1184" />
@@ -171,13 +239,13 @@
         <dc:Bounds x="715" y="1166" width="36" height="36" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="EndEvent_1jx3026_di" bpmnElement="EndEvent_1jx3026">
-        <dc:Bounds x="1353" y="1166" width="36" height="36" />
+        <dc:Bounds x="1499" y="1166" width="36" height="36" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="ScriptTask_1swzdpw_di" bpmnElement="ScriptTask_1swzdpw">
         <dc:Bounds x="979" y="1144" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="EndEvent_05h01gx_di" bpmnElement="EndEvent_05h01gx">
-        <dc:Bounds x="1152" y="392" width="36" height="36" />
+        <dc:Bounds x="1192" y="392" width="36" height="36" />
         <bpmndi:BPMNLabel>
           <dc:Bounds x="1160" y="435" width="20" height="14" />
         </bpmndi:BPMNLabel>

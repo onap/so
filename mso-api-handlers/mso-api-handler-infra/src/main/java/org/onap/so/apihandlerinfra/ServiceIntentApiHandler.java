@@ -37,6 +37,7 @@ import org.onap.so.apihandler.common.ErrorNumbers;
 import org.onap.so.apihandler.common.RequestClientParameter;
 import org.onap.so.apihandler.common.ResponseBuilder;
 import org.onap.so.apihandler.common.ResponseHandler;
+import org.onap.so.apihandler.filters.RequestIdFilter;
 import org.onap.so.apihandlerinfra.exceptions.ApiException;
 import org.onap.so.apihandlerinfra.exceptions.BPMNFailureException;
 import org.onap.so.apihandlerinfra.exceptions.RequestDbFailureException;
@@ -105,6 +106,11 @@ public class ServiceIntentApiHandler {
     private static final String SAVE_TO_DB = "save instance to db";
 
     private static final String URI_PREFIX = "/serviceIntent/";
+
+    private static final String CLL_DELETION_WORKFLOW = "/mso/async/services/DeleteServiceIntentInstance";
+
+    @Autowired
+    private RequestIdFilter requestIdFilter;
 
     @Autowired
     private MsoRequest msoRequest;
@@ -185,6 +191,9 @@ public class ServiceIntentApiHandler {
     public Response deleteServiceIntentInstance(ServiceIntentDeletionRequest request,
             @PathParam("version") String version, @Context ContainerRequestContext requestContext) throws ApiException {
         String requestId = requestHandlerUtils.getRequestId(requestContext);
+        if (!"CLL".equals(request.getServiceType())) {
+            requestIdFilter.rejectDuplicateRequestId(requestId);
+        }
         HashMap<String, String> instanceIdMap = new HashMap<>();
         instanceIdMap.put("serviceInstanceId", request.getServiceInstanceID());
         return processServiceIntentRequest(request, Action.deleteInstance, version, requestId, instanceIdMap,
@@ -206,6 +215,7 @@ public class ServiceIntentApiHandler {
         String requestScope = ModelType.service.name();
         String apiVersion = version.substring(1);
         String serviceRequestJson = toString.apply(request);
+        boolean cllDeletion = action == Action.deleteInstance && "CLL".equals(request.getServiceType());
 
         String instanceName = null;
         String modelUuid = null;
@@ -233,18 +243,10 @@ public class ServiceIntentApiHandler {
             InfraActiveRequests currentActiveReq = createRequestObject(request, action, requestId, Status.IN_PROGRESS,
                     requestScope, serviceRequestJson);
 
-            requestHandlerUtils.checkForDuplicateRequests(action, instanceIdMap, requestScope, currentActiveReq,
-                    instanceName);
-            try {
-                requestsDbClient.save(currentActiveReq);
-            } catch (Exception e) {
-                logger.error("Exception occurred", e);
-                ErrorLoggerInfo errorLoggerInfo =
-                        new ErrorLoggerInfo.Builder(MessageEnum.APIH_DB_ACCESS_EXC, ErrorCode.DataError)
-                                .errorSource(Constants.MSO_PROP_APIHANDLER_INFRA).build();
-                throw new RequestDbFailureException.Builder(SAVE_TO_DB, e.toString(),
-                        HttpStatus.SC_INTERNAL_SERVER_ERROR, ErrorNumbers.SVC_DETAILED_SERVICE_ERROR).cause(e)
-                                .errorInfo(errorLoggerInfo).build();
+            if (!cllDeletion) {
+                requestHandlerUtils.checkForDuplicateRequests(action, instanceIdMap, requestScope, currentActiveReq,
+                        instanceName);
+                saveRequest(currentActiveReq);
             }
 
             RecipeLookupResult recipeLookupResult;
@@ -287,13 +289,72 @@ public class ServiceIntentApiHandler {
                         HttpStatus.SC_INTERNAL_SERVER_ERROR, ErrorNumbers.SVC_BAD_PARAMETER).errorInfo(errorLoggerInfo)
                                 .build();
             }
-            return postBPELRequest(currentActiveReq, parameter, recipeLookupResult.getOrchestrationURI(), requestScope);
+            String orchestrationUri = recipeLookupResult.getOrchestrationURI();
+            if (cllDeletion) {
+                if (!CLL_DELETION_WORKFLOW.equals(orchestrationUri)) {
+                    return msoRequest.buildServiceErrorResponse(HttpStatus.SC_INTERNAL_SERVER_ERROR,
+                            MsoException.ServiceException, "Invalid recipe for CLL deletion",
+                            ErrorNumbers.SVC_GENERAL_SERVICE_ERROR, null, version);
+                }
+                if (!claimCllDeletion(currentActiveReq, instanceIdMap)) {
+                    return msoRequest.buildServiceErrorResponse(HttpStatus.SC_CONFLICT, MsoException.ServiceException,
+                            "SO request ID already belongs to a different request", ErrorNumbers.SVC_BAD_PARAMETER,
+                            null, version);
+                }
+            }
+            return postBPELRequest(currentActiveReq, parameter, orchestrationUri, cllDeletion);
         } else {
             Response response = msoRequest.buildServiceErrorResponse(HttpStatus.SC_INTERNAL_SERVER_ERROR,
                     MsoException.ServiceException, "JsonProcessingException occurred - " + "serviceRequestJson is null",
                     ErrorNumbers.SVC_BAD_PARAMETER, null, version);
             return response;
         }
+    }
+
+    private void saveRequest(InfraActiveRequests request) throws RequestDbFailureException {
+        try {
+            requestsDbClient.save(request);
+        } catch (Exception e) {
+            throw requestSaveFailure(e);
+        }
+    }
+
+    private boolean claimCllDeletion(InfraActiveRequests request, HashMap<String, String> instanceIdMap)
+            throws ApiException {
+        String requestId = request.getRequestId();
+        InfraActiveRequests existing = requestsDbClient.getInfraActiveRequestbyRequestId(requestId);
+        if (existing == null) {
+            InfraActiveRequests other = requestHandlerUtils.duplicateCheck(Action.deleteInstance, instanceIdMap, null,
+                    ModelType.service.name(), null);
+            if (other != null && !requestId.equals(other.getRequestId())
+                    && requestHandlerUtils.camundaHistoryCheck(other, null)) {
+                requestHandlerUtils.buildErrorOnDuplicateRecord(null, Action.deleteInstance, instanceIdMap, null,
+                        ModelType.service.name(), other);
+            }
+            try {
+                if (requestsDbClient.claimRequest(request)) {
+                    return true;
+                }
+                existing = requestsDbClient.getInfraActiveRequestbyRequestId(requestId);
+            } catch (Exception e) {
+                throw requestSaveFailure(e);
+            }
+        }
+        try {
+            return existing != null && request.getRequestAction().equals(existing.getRequestAction())
+                    && existing.getRequestBody() != null
+                    && mapper.readTree(request.getRequestBody()).equals(mapper.readTree(existing.getRequestBody()));
+        } catch (JsonProcessingException e) {
+            return false;
+        }
+    }
+
+    private RequestDbFailureException requestSaveFailure(Exception e) {
+        ErrorLoggerInfo errorLoggerInfo =
+                new ErrorLoggerInfo.Builder(MessageEnum.APIH_DB_ACCESS_EXC, ErrorCode.DataError)
+                        .errorSource(Constants.MSO_PROP_APIHANDLER_INFRA).build();
+        return new RequestDbFailureException.Builder(SAVE_TO_DB, e.toString(), HttpStatus.SC_INTERNAL_SERVER_ERROR,
+                ErrorNumbers.SVC_DETAILED_SERVICE_ERROR).cause(e).errorInfo(errorLoggerInfo).build();
     }
 
     /**
@@ -401,9 +462,15 @@ public class ServiceIntentApiHandler {
     }
 
     private Response postBPELRequest(InfraActiveRequests currentActiveReq, RequestClientParameter parameter,
-            String orchestrationURI, String requestScope) throws ApiException {
-        ResponseEntity<String> response =
-                requestHandlerUtils.postRequest(currentActiveReq, parameter, orchestrationURI);
+            String orchestrationURI, boolean cllDeletion) throws ApiException {
+        ResponseEntity<String> response = cllDeletion ? camundaClient.post(parameter, orchestrationURI)
+                : requestHandlerUtils.postRequest(currentActiveReq, parameter, orchestrationURI);
+        if (cllDeletion && response.getStatusCode().value() == HttpStatus.SC_CONFLICT) {
+            return msoRequest.buildServiceErrorResponse(HttpStatus.SC_CONFLICT, MsoException.ServiceException,
+                    "A CLL deletion is already running for this service instance",
+                    ErrorNumbers.SVC_DETAILED_SERVICE_ERROR, null, parameter.getApiVersion());
+        }
+        InfraActiveRequests statusRequest = cllDeletion ? null : currentActiveReq;
         logger.debug("BPEL response : {}", response);
         int bpelStatus = responseHandler.setStatus(response.getStatusCode().value());
         String jsonResponse;
@@ -417,11 +484,11 @@ public class ServiceIntentApiHandler {
                 BPMNFailureException bpmnException =
                         new BPMNFailureException.Builder(String.valueOf(bpelStatus) + responseBody, bpelStatus,
                                 ErrorNumbers.SVC_DETAILED_SERVICE_ERROR).build();
-                requestHandlerUtils.updateStatus(currentActiveReq, Status.FAILED, bpmnException.getMessage());
+                requestHandlerUtils.updateStatus(statusRequest, Status.FAILED, bpmnException.getMessage());
                 throw bpmnException;
             }
         } catch (ApiException e) {
-            requestHandlerUtils.updateStatus(currentActiveReq, Status.FAILED, e.getMessage());
+            requestHandlerUtils.updateStatus(statusRequest, Status.FAILED, e.getMessage());
             throw e;
         }
         return builder.buildResponse(HttpStatus.SC_ACCEPTED, parameter.getRequestId(), jsonResponse,

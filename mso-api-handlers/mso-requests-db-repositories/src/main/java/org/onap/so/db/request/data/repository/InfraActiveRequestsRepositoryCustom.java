@@ -28,6 +28,8 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface InfraActiveRequestsRepositoryCustom {
 
+    void insertRequest(InfraActiveRequests request);
+
     public boolean healthCheck();
 
     public InfraActiveRequests getRequestFromInfraActive(String requestId);

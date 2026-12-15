@@ -35,6 +35,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
@@ -43,13 +44,16 @@ import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
+import org.camunda.bpm.engine.ManagementService;
 import org.camunda.bpm.engine.history.HistoricVariableInstance;
 import org.camunda.bpm.engine.repository.ProcessDefinition;
+import org.camunda.bpm.engine.runtime.Job;
 import org.camunda.bpm.engine.runtime.ProcessInstance;
 import org.json.JSONObject;
 import org.junit.Before;
 import org.junit.Test;
 import org.onap.so.BaseBPMNTest;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.w3c.dom.Document;
 
 
@@ -62,8 +66,12 @@ public class CloudLeasedLineDeleteProcessTest extends BaseBPMNTest {
     private String cllId;
     private String resourcePath;
 
+    @Autowired
+    private ManagementService managementService;
+
     @Before
     public void prepareProcessContracts() throws Exception {
+        pauseJobExecutor();
         assertProductionResource();
         wireMockServer.resetAll();
         variables.clear();
@@ -132,7 +140,7 @@ public class CloudLeasedLineDeleteProcessTest extends BaseBPMNTest {
         ProcessInstance process = start();
         assertDeleteCall();
         assertFailed(process);
-        assertEquals(2, wireMockServer.getAllServeEvents().size());
+        assertEquals(3, wireMockServer.getAllServeEvents().size());
     }
 
     @Test
@@ -142,7 +150,7 @@ public class CloudLeasedLineDeleteProcessTest extends BaseBPMNTest {
         wireMockServer.verify(1, getRequestedFor(urlPathMatching(resourcePath)));
         wireMockServer.verify(0, deleteRequestedFor(urlPathMatching(resourcePath)));
         assertFailed(process);
-        assertEquals(1, wireMockServer.getAllServeEvents().size());
+        assertEquals(2, wireMockServer.getAllServeEvents().size());
     }
 
     @Test
@@ -151,7 +159,29 @@ public class CloudLeasedLineDeleteProcessTest extends BaseBPMNTest {
         ProcessInstance process = start();
         assertFailed(process);
         assertActivity(process, "Activity_013rjwc", 0);
-        assertTrue(wireMockServer.getAllServeEvents().isEmpty());
+        assertEquals(1, wireMockServer.getAllServeEvents().size());
+    }
+
+    @Test
+    public void failedStatusWriteCanBeRetriedWithoutRepeatingDeletion() {
+        stubStatusUpdate(503);
+        ProcessInstance process =
+                runtimeService.startProcessInstanceByKey(PROCESS, UUID.randomUUID().toString(), variables);
+        try {
+            String jobId = statusWrite(process).getId();
+            assertDeleteCall();
+            assertThrows(IllegalStateException.class, () -> managementService.executeJob(jobId));
+            stubStatusUpdate(200);
+            managementService.executeJob(jobId);
+            assertEquals(0L, runtimeService.createProcessInstanceQuery().processInstanceId(process.getId()).count());
+            assertDeleteCall();
+            wireMockServer.verify(2,
+                    postRequestedFor(urlEqualTo(STATUS_PATH)).withRequestBody(containing("<status>FINISHED</status>")));
+        } finally {
+            if (runtimeService.createProcessInstanceQuery().processInstanceId(process.getId()).count() > 0) {
+                runtimeService.deleteProcessInstance(process.getId(), "Test cleanup");
+            }
+        }
     }
 
     private void assertFailed(ProcessInstance process) {
@@ -162,7 +192,8 @@ public class CloudLeasedLineDeleteProcessTest extends BaseBPMNTest {
         assertActivity(process, "ScriptTask_1ssh2l9", 0);
         assertActivity(process, "Activity_0rgeefb", 0);
         assertActivity(process, "EndEvent_05h01gx", 0);
-        wireMockServer.verify(0, postRequestedFor(urlEqualTo(STATUS_PATH)));
+        wireMockServer.verify(1,
+                postRequestedFor(urlEqualTo(STATUS_PATH)).withRequestBody(containing("<result>error</result>")));
     }
 
     private void assertDeleteCall() {
@@ -175,8 +206,13 @@ public class CloudLeasedLineDeleteProcessTest extends BaseBPMNTest {
     private ProcessInstance start() {
         ProcessInstance process =
                 runtimeService.startProcessInstanceByKey(PROCESS, UUID.randomUUID().toString(), variables);
+        managementService.executeJob(statusWrite(process).getId());
         assertEquals(0L, runtimeService.createProcessInstanceQuery().processInstanceId(process.getId()).count());
         return process;
+    }
+
+    private Job statusWrite(ProcessInstance process) {
+        return managementService.createJobQuery().processInstanceId(process.getId()).singleResult();
     }
 
     private void stubRead(int status) {

@@ -191,7 +191,7 @@ public class RequestHandlerUtils extends AbstractRestHandler {
     @Override
     public void updateStatus(InfraActiveRequests aq, Status status, String errorMessage)
             throws RequestDbFailureException {
-        if ((status == Status.FAILED) || (status == Status.COMPLETE)) {
+        if (aq != null && (status == Status.FAILED || status == Status.COMPLETE)) {
             aq.setStatusMessage(errorMessage);
             aq.setProgress(new Long(100));
             aq.setRequestStatus(status.toString());

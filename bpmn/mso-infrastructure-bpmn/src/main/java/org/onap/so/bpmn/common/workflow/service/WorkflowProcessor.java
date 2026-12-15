@@ -25,6 +25,7 @@ package org.onap.so.bpmn.common.workflow.service;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import org.camunda.bpm.engine.RuntimeService;
 import org.camunda.bpm.engine.runtime.ProcessInstance;
@@ -33,14 +34,55 @@ import org.onap.so.bpmn.common.workflow.context.WorkflowResponse;
 import org.openecomp.mso.bpmn.common.workflow.service.WorkflowProcessorException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class WorkflowProcessor extends ProcessEngineAwareService {
 
     private static final Logger logger = LoggerFactory.getLogger(WorkflowProcessor.class);
     protected static final String logMarker = "[WRKFLOW-RESOURCE]";
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @Transactional
+    public Optional<String> startCllDeletion(Map<String, Object> inputVariables, String serviceId) {
+        String requestId = getBusinessKey(inputVariables);
+        jdbcTemplate.update("INSERT INTO cll_deletion_service (service_id) VALUES (?)"
+                + " ON DUPLICATE KEY UPDATE service_id = service_id", serviceId);
+        try {
+            jdbcTemplate.update("INSERT INTO cll_deletion_dispatch (request_id) VALUES (?)", requestId);
+        } catch (DuplicateKeyException e) {
+            return Optional.of(jdbcTemplate.queryForObject(
+                    "SELECT process_instance_id FROM cll_deletion_dispatch WHERE request_id = ?", String.class,
+                    requestId));
+        }
+
+        RuntimeService runtime = getProcessEngineServices().getRuntimeService();
+        if (runtime.createProcessInstanceQuery().processDefinitionKey("DeleteServiceIntentInstance")
+                .variableValueEquals("serviceInstanceID", serviceId).count() > 0) {
+            jdbcTemplate.update("DELETE FROM cll_deletion_dispatch WHERE request_id = ?", requestId);
+            return Optional.empty();
+        }
+
+        // Camunda's async continuation and this dispatch record commit together.
+        inputVariables.put("cllDispatchAccepted", true);
+        inputVariables.put("isAsyncProcess", "true");
+        ProcessInstance process =
+                runtime.startProcessInstanceByKey("DeleteServiceIntentInstance", requestId, inputVariables);
+        if (process.isEnded()) {
+            throw new IllegalStateException("CLL deletion ended before it was scheduled for " + requestId);
+        }
+        String processId = process.getProcessInstanceId();
+        jdbcTemplate.update("UPDATE cll_deletion_dispatch SET process_instance_id = ? WHERE request_id = ?", processId,
+                requestId);
+        return Optional.of(processId);
+    }
 
     @Async
     public void startProcess(String processKey, VariableMapImpl variableMap) {

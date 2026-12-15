@@ -91,6 +91,12 @@ public class InfraActiveRequestsRepositoryImpl implements InfraActiveRequestsRep
             Arrays.asList(REQUEST_ID, SERVICE_INSTANCE_ID, SERVICE_INSTANCE_NAME, REQUEST_STATUS, VFMODULE_INSTANCE_ID,
                     VNF_INSTANCE_ID, NETWORK_INSTANCE_ID, VOLUME_GROUP_INSTANCE_ID);
 
+    @Override
+    @Transactional
+    public void insertRequest(InfraActiveRequests request) {
+        entityManager.persist(request);
+        entityManager.flush();
+    }
 
     /*
      * (non-Javadoc)

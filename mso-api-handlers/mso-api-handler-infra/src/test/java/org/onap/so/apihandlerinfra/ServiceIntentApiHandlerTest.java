@@ -30,6 +30,7 @@ import org.mockito.Mockito;
 import org.onap.logging.ref.slf4j.ONAPLogConstants;
 import org.onap.so.db.catalog.beans.Service;
 import org.onap.so.db.catalog.beans.ServiceRecipe;
+import org.onap.so.db.request.beans.InfraActiveRequests;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -41,9 +42,11 @@ import jakarta.ws.rs.core.Response;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.concurrent.atomic.AtomicReference;
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.post;
+import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlMatching;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static org.junit.Assert.assertEquals;
@@ -137,18 +140,45 @@ public class ServiceIntentApiHandlerTest extends BaseTest {
     }
 
     @Test
-    public void deleteServiceInstanceTest() throws IOException {
+    public void cllDeletionAcceptsReplayAndRejectsAChangedPayload() throws IOException {
         String uri = ROOT_URI + "v1/delete";
-        wireMockServer.stubFor(post(urlPathEqualTo("/mso/async/services/commonServiceIntentTest"))
-                .willReturn(aResponse().withHeader("Content-Type", "application/json")
+        String workflow = "/mso/async/services/DeleteServiceIntentInstance";
+        ServiceRecipe recipe = new ServiceRecipe();
+        recipe.setRecipeTimeout(180);
+        recipe.setOrchestrationUri(workflow);
+        wireMockServer.stubFor(get(urlPathEqualTo("/serviceRecipe/search/findFirstByServiceModelUUIDAndAction"))
+                .atPriority(1).willReturn(aResponse().withHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON)
+                        .withBody(MAPPER.writeValueAsString(recipe)).withStatus(HttpStatus.SC_OK)));
+        wireMockServer.stubFor(
+                post(urlPathEqualTo(workflow)).willReturn(aResponse().withHeader("Content-Type", "application/json")
                         .withBodyFile("Camunda/BPMN_response.json").withStatus(HttpStatus.SC_ACCEPTED)));
-        String expectedResponse =
-                "{\"jobId\":\"db245365e79c47ed88fcd60caa8f6549\",\"status\":\"\",\"statusDescription\":{}}";
-        ResponseEntity<String> response = sendRequest(inputStream("/delete-cll-payload.json"), uri, HttpMethod.DELETE);
+        AtomicReference<InfraActiveRequests> claimed = new AtomicReference<>();
+        Mockito.doAnswer(call -> claimed.get()).when(requestsDbClient).getInfraActiveRequestbyRequestId(Mockito.any());
+        Mockito.doAnswer(call -> claimed.compareAndSet(null, call.getArgument(0))).when(requestsDbClient)
+                .claimRequest(Mockito.any());
+
+        String payload = inputStream("/delete-cll-payload.json");
+        ResponseEntity<String> response = sendRequest(payload, uri, HttpMethod.DELETE);
 
         assertEquals(Response.Status.ACCEPTED.getStatusCode(), response.getStatusCode().value());
-        String actualResponse = response.getBody();
-        assertEquals(expectedResponse, actualResponse);
+        ResponseEntity<String> replay = sendRequest(payload, uri, HttpMethod.DELETE);
+        assertEquals(Response.Status.ACCEPTED.getStatusCode(), replay.getStatusCode().value());
+        assertEquals(response.getBody(), replay.getBody());
+        assertEquals(HttpStatus.SC_CONFLICT,
+                sendRequest(payload.replace("cll-101", "cll-102"), uri, HttpMethod.DELETE).getStatusCode().value());
+        Mockito.verify(requestsDbClient).claimRequest(Mockito.any());
+        wireMockServer.verify(2, postRequestedFor(urlPathEqualTo(workflow)));
     }
 
+    @Test
+    public void cllDeletionCanRetryWhenTheCatalogLookupFailsBeforeDispatch() throws IOException {
+        wireMockServer.stubFor(get(urlPathEqualTo("/serviceRecipe/search/findFirstByServiceModelUUIDAndAction"))
+                .atPriority(1).willReturn(aResponse().withStatus(HttpStatus.SC_NOT_FOUND)));
+
+        assertEquals(HttpStatus.SC_NOT_FOUND,
+                sendRequest(inputStream("/delete-cll-payload.json"), ROOT_URI + "v1/delete", HttpMethod.DELETE)
+                        .getStatusCode().value());
+        Mockito.verify(requestsDbClient, Mockito.never()).save(Mockito.any(InfraActiveRequests.class));
+        Mockito.verify(requestsDbClient, Mockito.never()).claimRequest(Mockito.any());
+    }
 }

@@ -57,17 +57,18 @@ public class RequestIdFilter implements ContainerRequestFilter {
         UriInfo uriInfo = context.getUriInfo();
         String requestURI = uriInfo.getPath();
 
-        if (!requestURI.contains("orchestrationRequests")) {
-            logger.info("Checking if requestId: {} already exists in requestDb InfraActiveRequests table", requestId);
-            InfraActiveRequests infraActiveRequests =
-                    infraActiveRequestsClient.getInfraActiveRequestbyRequestId(requestId);
+        boolean serviceIntentDeletion = "DELETE".equals(context.getMethod())
+                && requestURI.matches("/?onap/so/infra/serviceIntent/[vV]1/delete/?");
+        if (!requestURI.contains("orchestrationRequests") && !serviceIntentDeletion) {
+            rejectDuplicateRequestId(requestId);
+        }
+    }
 
-            if (infraActiveRequests != null) {
-                logger.error(
-                        "RequestId: {} already exists in RequestDB InfraActiveRequests table, throwing DuplicateRequestIdException",
-                        requestId);
-                throw new DuplicateRequestIdException(createRequestError(requestId, "InfraActiveRequests"));
-            }
+    public void rejectDuplicateRequestId(String requestId) {
+        InfraActiveRequests request = infraActiveRequestsClient.getInfraActiveRequestbyRequestId(requestId);
+        if (request != null) {
+            logger.error("RequestId {} already exists in the RequestDB InfraActiveRequests table", requestId);
+            throw new DuplicateRequestIdException(createRequestError(requestId, "InfraActiveRequests"));
         }
     }
 

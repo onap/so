@@ -35,10 +35,24 @@
       <bpmn:incoming>Flow_04jsg9s</bpmn:incoming>
       <bpmn:outgoing>Flow_1c1j5i1</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:sequenceFlow id="Flow_0pttfuf" sourceRef="Activity_0zyhkvj" targetRef="Activity_1fj0cge" />
+    <bpmn:sequenceFlow id="Flow_0pttfuf" sourceRef="Activity_0zyhkvj" targetRef="SelectDeletionStart" />
+    <bpmn:exclusiveGateway id="SelectDeletionStart" name="Durably accepted?" default="Flow_StartLegacyDeletion">
+      <bpmn:incoming>Flow_0pttfuf</bpmn:incoming>
+      <bpmn:outgoing>Flow_StartLegacyDeletion</bpmn:outgoing>
+      <bpmn:outgoing>Flow_StartAcceptedCllDeletion</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_StartLegacyDeletion" sourceRef="SelectDeletionStart" targetRef="Activity_1fj0cge" />
+    <bpmn:sequenceFlow id="Flow_StartAcceptedCllDeletion" sourceRef="SelectDeletionStart" targetRef="BeginAcceptedCllDeletion">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${execution.getVariable("cllDispatchAccepted") == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:intermediateThrowEvent id="BeginAcceptedCllDeletion" name="Start accepted CLL deletion" camunda:asyncBefore="true">
+      <bpmn:incoming>Flow_StartAcceptedCllDeletion</bpmn:incoming>
+      <bpmn:outgoing>Flow_BeginAcceptedCllDeletion</bpmn:outgoing>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:sequenceFlow id="Flow_BeginAcceptedCllDeletion" sourceRef="BeginAcceptedCllDeletion" targetRef="Activity_0li16m1" />
     <bpmn:sequenceFlow id="Flow_1c1j5i1" sourceRef="Activity_1dykbz9" targetRef="Activity_0c6o2o7" />
     <bpmn:serviceTask id="Activity_1fj0cge" name="Init Resource Operation Status" camunda:class="org.onap.so.bpmn.infrastructure.scripts.DeleteServiceIntentInstance$PrepareInitOperationStatus">
-      <bpmn:incoming>Flow_0pttfuf</bpmn:incoming>
+      <bpmn:incoming>Flow_StartLegacyDeletion</bpmn:incoming>
       <bpmn:outgoing>Flow_04jsg9s</bpmn:outgoing>
     </bpmn:serviceTask>
     <bpmn:sequenceFlow id="Flow_04jsg9s" sourceRef="Activity_1fj0cge" targetRef="Activity_1dykbz9" />
@@ -55,11 +69,14 @@
         <camunda:in source="serviceType" target="serviceType" />
         <camunda:in source="subscriptionServiceType" target="subscriptionServiceType" />
         <camunda:in source="jobId" target="jobId" />
+        <camunda:in source="nsiId" target="nsiId" />
+        <camunda:in source="modelUuid" target="modelUuid" />
         <camunda:in source="serviceIntentParams" target="serviceIntentParams" />
         <camunda:out source="WorkflowException" target="WorkflowException" />
         <camunda:in source="servicename" target="servicename" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_0zwyxxc</bpmn:incoming>
+      <bpmn:incoming>Flow_BeginAcceptedCllDeletion</bpmn:incoming>
       <bpmn:outgoing>Flow_1l74oic</bpmn:outgoing>
     </bpmn:callActivity>
     <bpmn:endEvent id="Event_1ecylff">
@@ -111,8 +128,28 @@
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0pttfuf_di" bpmnElement="Flow_0pttfuf">
         <di:waypoint x="330" y="250" />
+        <di:waypoint x="350" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_StartLegacyDeletion_di" bpmnElement="Flow_StartLegacyDeletion">
+        <di:waypoint x="400" y="250" />
         <di:waypoint x="420" y="250" />
       </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_StartAcceptedCllDeletion_di" bpmnElement="Flow_StartAcceptedCllDeletion">
+        <di:waypoint x="375" y="225" />
+        <di:waypoint x="375" y="60" />
+        <di:waypoint x="452" y="60" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_BeginAcceptedCllDeletion_di" bpmnElement="Flow_BeginAcceptedCllDeletion">
+        <di:waypoint x="488" y="60" />
+        <di:waypoint x="1140" y="60" />
+        <di:waypoint x="1140" y="80" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="SelectDeletionStart_di" bpmnElement="SelectDeletionStart" isMarkerVisible="true">
+        <dc:Bounds x="350" y="225" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BeginAcceptedCllDeletion_di" bpmnElement="BeginAcceptedCllDeletion">
+        <dc:Bounds x="452" y="42" width="36" height="36" />
+      </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_143ck2k_di" bpmnElement="Flow_143ck2k">
         <di:waypoint x="168" y="250" />
         <di:waypoint x="230" y="250" />
