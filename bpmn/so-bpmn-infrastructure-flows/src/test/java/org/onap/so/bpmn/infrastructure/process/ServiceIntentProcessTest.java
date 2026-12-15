@@ -53,7 +53,6 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.After;
 import org.junit.Before;
-import org.junit.Assume;
 import org.junit.Test;
 import org.onap.so.BaseBPMNTest;
 import org.onap.aaiclient.client.aai.AAIVersion;
@@ -84,7 +83,7 @@ public class ServiceIntentProcessTest extends BaseBPMNTest {
         properties.put("mso.adapters.openecomp.db.endpoint", "http://localhost:" + wireMockPort + STATUS_PATH);
         properties.put("mso.workflow.sdncadapter.callback", "http://localhost:" + wireMockPort + "/intent-callback");
         setWorkflowProperties(properties);
-        requestId = "request-" + UUID.randomUUID();
+        requestId = UUID.randomUUID().toString();
         serviceId = "service-" + UUID.randomUUID();
         resourcePath = "/aai/v[0-9]+/business/customers/customer/customer-1/service-subscriptions/"
                 + "service-subscription/5G/service-instances/service-instance/" + serviceId;
@@ -211,8 +210,6 @@ public class ServiceIntentProcessTest extends BaseBPMNTest {
 
     @Test
     public void cllDeletionRetainsTheServiceAndModelForTheFinalStatusUpdate() throws Exception {
-        Assume.assumeTrue("SO-4446: the service-intent CLL call must retain final status identity",
-                Boolean.getBoolean("groovy.migration.verification"));
         wireMockServer.stubFor(delete(urlPathMatching(resourcePath)).willReturn(aResponse().withStatus(204)));
         ProcessInstance process = start(PROCESSES[2], cllRequest());
         wireMockServer.verify(1, deleteRequestedFor(urlPathMatching(resourcePath)));
@@ -233,7 +230,9 @@ public class ServiceIntentProcessTest extends BaseBPMNTest {
                 .parse(new ByteArrayInputStream(completion.getBytes(StandardCharsets.UTF_8)));
         assertEquals("Final status must retain service and model identity", Arrays.asList(serviceId, "model-2"),
                 Arrays.asList(text(document, "serviceId"), text(document, "resourceTemplateUUID")));
-        assertEquals(historic(process, "jobId"), text(document, "operationId"));
+        assertEquals("The caller can recover the operation from its SO request ID", requestId,
+                historic(process, "jobId"));
+        assertEquals(requestId, text(document, "operationId"));
         assertEquals(serviceId, text(document, "resourceInstanceID"));
         assertEquals("FINISHED", text(document, "status"));
         assertEquals("100", text(document, "progress"));

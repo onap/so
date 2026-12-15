@@ -55,6 +55,8 @@
         <camunda:in source="serviceType" target="serviceType" />
         <camunda:in source="subscriptionServiceType" target="subscriptionServiceType" />
         <camunda:in source="jobId" target="jobId" />
+        <camunda:in source="nsiId" target="nsiId" />
+        <camunda:in source="modelUuid" target="modelUuid" />
         <camunda:in source="serviceIntentParams" target="serviceIntentParams" />
         <camunda:out source="WorkflowException" target="WorkflowException" />
         <camunda:in source="servicename" target="servicename" />
