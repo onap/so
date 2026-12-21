@@ -26,7 +26,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.Lob;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.persistence.Temporal;
@@ -74,8 +73,7 @@ public class ProcessingFlags {
     private String endpoint;
 
     @JsonProperty("description")
-    @Lob
-    @Column(name = "DESCRIPTION", columnDefinition = "LONGTEXT")
+    @Column(name = "DESCRIPTION", length = org.hibernate.Length.LONG32)
     private String description = null;
 
     @JsonProperty("creation_timestamp")

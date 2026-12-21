@@ -33,7 +33,7 @@ public interface PnfCustomizationRepository extends JpaRepository<PnfResourceCus
      * @param serviceModelUuid model UUID
      * @return List of PnfResourceCustomization
      */
-    @Query(value = "select b.* from pnf_resource_customization_to_service a join pnf_resource_customization b where a.RESOURCE_MODEL_CUSTOMIZATION_UUID = b.MODEL_CUSTOMIZATION_UUID and a.SERVICE_MODEL_UUID = ?1",
+    @Query(value = "select b.* from pnf_resource_customization_to_service a join pnf_resource_customization b on a.RESOURCE_MODEL_CUSTOMIZATION_UUID = b.MODEL_CUSTOMIZATION_UUID where a.SERVICE_MODEL_UUID = ?1",
             nativeQuery = true)
     List<PnfResourceCustomization> findPnfResourceCustomizationByModelUuid(
             @Param("SERVICE_MODEL_UUID") String serviceModelUuid);

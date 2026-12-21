@@ -28,9 +28,7 @@ import java.io.InputStream;
 import java.nio.file.Paths;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.Collection;
 import liquibase.change.custom.CustomTaskChange;
 import liquibase.database.Database;
@@ -156,40 +154,30 @@ public class CloudConfigMigration implements CustomTaskChange {
     private void migrateCloudIdentity(Collection<CloudIdentity> entities, Connection connection) throws SQLException {
         logger.debug("Starting migration for CloudConfig-->IdentityService");
         String insert =
-                "INSERT INTO `identity_services` (`ID`, `IDENTITY_URL`, `MSO_ID`, `MSO_PASS`, `ADMIN_TENANT`, `MEMBER_ROLE`, `TENANT_METADATA`, `IDENTITY_SERVER_TYPE`, `IDENTITY_AUTHENTICATION_TYPE`, `LAST_UPDATED_BY`, `PROJECT_DOMAIN_NAME`, `USER_DOMAIN_NAME`) "
-                        + "VALUES (?,?,?,?,?,?,?,?,?,?,?,?);";
+                "INSERT INTO identity_services (ID, IDENTITY_URL, MSO_ID, MSO_PASS, ADMIN_TENANT, MEMBER_ROLE, TENANT_METADATA, IDENTITY_SERVER_TYPE, IDENTITY_AUTHENTICATION_TYPE, LAST_UPDATED_BY, PROJECT_DOMAIN_NAME, USER_DOMAIN_NAME) "
+                        + "SELECT ?,?,?,?,?,?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM identity_services WHERE id = ?)";
 
-        try (Statement stmt = connection.createStatement();
-                PreparedStatement ps = connection.prepareStatement(insert)) {
+        try (PreparedStatement ps = connection.prepareStatement(insert)) {
             for (CloudIdentity cloudIdentity : entities) {
-                try (ResultSet rows = stmt.executeQuery(
-                        "Select count(1) from identity_services where id='" + cloudIdentity.getId() + "'")) {
-                    int count = 0;
-                    while (rows.next()) {
-                        count = rows.getInt(1);
-                    }
-                    if (count == 0) {
-                        ps.setString(1, cloudIdentity.getId());
-                        ps.setString(2, cloudIdentity.getIdentityUrl());
-                        ps.setString(3, cloudIdentity.getMsoId());
-                        ps.setString(4, cloudIdentity.getMsoPass());
-                        ps.setString(5, cloudIdentity.getAdminTenant());
-                        ps.setString(6, cloudIdentity.getMemberRole());
-                        ps.setBoolean(7, cloudIdentity.getTenantMetadata());
-                        ps.setString(8,
-                                cloudIdentity.getIdentityServerType() != null
-                                        ? cloudIdentity.getIdentityServerType().name()
-                                        : null);
-                        ps.setString(9,
-                                cloudIdentity.getIdentityAuthenticationType() != null
-                                        ? cloudIdentity.getIdentityAuthenticationType().name()
-                                        : null);
-                        ps.setString(10, MIGRATION);
-                        ps.setString(11, cloudIdentity.getProjectDomainName());
-                        ps.setString(12, cloudIdentity.getUserDomainName());
-                        ps.executeUpdate();
-                    }
-                }
+                ps.setString(1, cloudIdentity.getId());
+                ps.setString(2, cloudIdentity.getIdentityUrl());
+                ps.setString(3, cloudIdentity.getMsoId());
+                ps.setString(4, cloudIdentity.getMsoPass());
+                ps.setString(5, cloudIdentity.getAdminTenant());
+                ps.setString(6, cloudIdentity.getMemberRole());
+                ps.setBoolean(7, cloudIdentity.getTenantMetadata());
+                ps.setString(8,
+                        cloudIdentity.getIdentityServerType() != null ? cloudIdentity.getIdentityServerType().name()
+                                : null);
+                ps.setString(9,
+                        cloudIdentity.getIdentityAuthenticationType() != null
+                                ? cloudIdentity.getIdentityAuthenticationType().name()
+                                : null);
+                ps.setString(10, MIGRATION);
+                ps.setString(11, cloudIdentity.getProjectDomainName());
+                ps.setString(12, cloudIdentity.getUserDomainName());
+                ps.setString(13, cloudIdentity.getId());
+                ps.executeUpdate();
             }
         }
     }
@@ -197,60 +185,41 @@ public class CloudConfigMigration implements CustomTaskChange {
     private void migrateCloudSite(Collection<CloudSite> entities, Connection connection) throws SQLException {
         logger.debug("Starting migration for CloudConfig-->CloudSite");
         String insert =
-                "INSERT INTO `cloud_sites` (`ID`, `REGION_ID`, `IDENTITY_SERVICE_ID`, `CLOUD_VERSION`, `CLLI`, `CLOUDIFY_ID`, `PLATFORM`, `ORCHESTRATOR`, `LAST_UPDATED_BY`) "
-                        + "VALUES (?,?,?,?,?,?,?,?,?);";
+                "INSERT INTO cloud_sites (ID, REGION_ID, IDENTITY_SERVICE_ID, CLOUD_VERSION, CLLI, CLOUDIFY_ID, PLATFORM, ORCHESTRATOR, LAST_UPDATED_BY) "
+                        + "SELECT ?,?,?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM cloud_sites WHERE id = ?)";
 
-        try (Statement stmt = connection.createStatement();
-                PreparedStatement ps = connection.prepareStatement(insert)) {
+        try (PreparedStatement ps = connection.prepareStatement(insert)) {
             for (CloudSite cloudSite : entities) {
-                try (ResultSet rows =
-                        stmt.executeQuery("Select count(1) from cloud_sites where id='" + cloudSite.getId() + "'")) {
-                    int count = 0;
-                    while (rows.next()) {
-                        count = rows.getInt(1);
-                    }
-                    if (count == 0) {
-                        ps.setString(1, cloudSite.getId());
-                        ps.setString(2, cloudSite.getRegionId());
-                        ps.setString(3, cloudSite.getIdentityServiceId());
-                        ps.setString(4, cloudSite.getCloudVersion());
-                        ps.setString(5, cloudSite.getClli());
-                        ps.setString(6, cloudSite.getCloudifyId());
-                        ps.setString(7, cloudSite.getPlatform());
-                        ps.setString(8, cloudSite.getOrchestrator());
-                        ps.setString(9, MIGRATION);
-                        ps.executeUpdate();
-                    }
-                }
+                ps.setString(1, cloudSite.getId());
+                ps.setString(2, cloudSite.getRegionId());
+                ps.setString(3, cloudSite.getIdentityServiceId());
+                ps.setString(4, cloudSite.getCloudVersion());
+                ps.setString(5, cloudSite.getClli());
+                ps.setString(6, cloudSite.getCloudifyId());
+                ps.setString(7, cloudSite.getPlatform());
+                ps.setString(8, cloudSite.getOrchestrator());
+                ps.setString(9, MIGRATION);
+                ps.setString(10, cloudSite.getId());
+                ps.executeUpdate();
             }
         }
     }
 
     private void migrateCloudifyManagers(Collection<CloudifyManager> entities, Connection connection)
             throws SQLException {
-        String insert =
-                "INSERT INTO `cloudify_managers` (`ID`, `CLOUDIFY_URL`, `USERNAME`, `PASSWORD`, `VERSION`, `LAST_UPDATED_BY`)"
-                        + " VALUES (?,?,?,?,?,?);";
+        String insert = "INSERT INTO cloudify_managers (ID, CLOUDIFY_URL, USERNAME, PASSWORD, VERSION, LAST_UPDATED_BY)"
+                + " SELECT ?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM cloudify_managers WHERE id = ?)";
 
-        try (Statement stmt = connection.createStatement();
-                PreparedStatement ps = connection.prepareStatement(insert)) {
+        try (PreparedStatement ps = connection.prepareStatement(insert)) {
             for (CloudifyManager cloudifyManager : entities) {
-                try (ResultSet rows = stmt.executeQuery(
-                        "Select count(1) from cloudify_managers where id='" + cloudifyManager.getId() + "'")) {
-                    int count = 0;
-                    while (rows.next()) {
-                        count = rows.getInt(1);
-                    }
-                    if (count == 0) {
-                        ps.setString(1, cloudifyManager.getId());
-                        ps.setString(2, cloudifyManager.getCloudifyUrl());
-                        ps.setString(3, cloudifyManager.getUsername());
-                        ps.setString(4, cloudifyManager.getPassword());
-                        ps.setString(5, cloudifyManager.getVersion());
-                        ps.setString(6, MIGRATION);
-                        ps.executeUpdate();
-                    }
-                }
+                ps.setString(1, cloudifyManager.getId());
+                ps.setString(2, cloudifyManager.getCloudifyUrl());
+                ps.setString(3, cloudifyManager.getUsername());
+                ps.setString(4, cloudifyManager.getPassword());
+                ps.setString(5, cloudifyManager.getVersion());
+                ps.setString(6, MIGRATION);
+                ps.setString(7, cloudifyManager.getId());
+                ps.executeUpdate();
             }
         }
     }

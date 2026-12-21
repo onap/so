@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.9.xsd">
+    <include file="db/catalog/postgresql/changelog.xml"/>
+    <changeSet id="catalog-postgresql-seed-1" author="so-migration">
+        <sqlFile path="db/postgresql/seed.sql"/>
+    </changeSet>
+    <changeSet id="catalog-postgresql-cloud-config-1" author="so-migration">
+        <customChange class="db.migration.CloudConfigMigration"/>
+    </changeSet>
+</databaseChangeLog>

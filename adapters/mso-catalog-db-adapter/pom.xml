@@ -116,6 +116,12 @@
   </dependencyManagement>
   <dependencies>
     <dependency>
+      <groupId>org.onap.so</groupId>
+      <artifactId>postgresql-test-support</artifactId>
+      <version>${project.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
       <groupId>io.swagger.core.v3</groupId>
       <artifactId>swagger-jaxrs2-jakarta</artifactId>
     </dependency>

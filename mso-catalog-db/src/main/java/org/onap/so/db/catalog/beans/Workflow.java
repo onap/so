@@ -10,7 +10,6 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.Lob;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
@@ -52,8 +51,7 @@ public class Workflow implements Serializable {
     @Column(name = "DESCRIPTION")
     private String description;
 
-    @Lob
-    @Column(name = "BODY", columnDefinition = "LONGTEXT")
+    @Column(name = "BODY", length = org.hibernate.Length.LONG32)
     private String body = null;
 
     @Column(name = "RESOURCE_TARGET")

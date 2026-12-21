@@ -29,15 +29,7 @@ import org.springframework.data.rest.core.annotation.RepositoryRestResource;
 @RepositoryRestResource(collectionResourceRel = "networkResource", path = "networkResource")
 public interface NetworkResourceRepository extends JpaRepository<NetworkResource, String> {
 
-    /**
-     * This method will not work for versions greater than 255, as it is utilizing an ip address function to do the
-     * sorting
-     * 
-     * @param modelName
-     * @return
-     */
-    @Query(value = "SELECT * FROM network_resource WHERE MODEL_NAME = ?1 ORDER BY INET_ATON(SUBSTRING_INDEX(CONCAT(MODEL_VERSION,'.0.0.0'),'.',4)) DESC LIMIT 1;",
-            nativeQuery = true)
+    @Query("from NetworkResource e where e.modelName = ?1 order by catalog_version_key(e.modelVersion) desc nulls last, e.modelUUID limit 1")
     NetworkResource findFirstByModelNameOrderByModelVersionDesc(@Param("modelName") String modelName);
 
     NetworkResource findResourceByModelUUID(String modelUUID);
