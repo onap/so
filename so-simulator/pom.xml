@@ -57,6 +57,16 @@
       <groupId>org.citrusframework</groupId>
       <artifactId>citrus-spring-boot-simulator</artifactId>
       <version>${citrus.simulator.version}</version>
+      <exclusions>
+        <exclusion>
+          <groupId>org.citrusframework</groupId>
+          <artifactId>citrus-groovy</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>org.citrusframework</groupId>
+          <artifactId>citrus-validation-groovy</artifactId>
+        </exclusion>
+      </exclusions>
     </dependency>
     <dependency>
       <groupId>org.springframework.ws</groupId>
@@ -66,6 +76,12 @@
       <groupId>org.citrusframework</groupId>
       <artifactId>citrus-simulator-ui</artifactId>
       <version>${citrus.simulator.version}</version>
+      <exclusions>
+        <exclusion>
+          <groupId>org.citrusframework</groupId>
+          <artifactId>citrus-spring-boot-simulator</artifactId>
+        </exclusion>
+      </exclusions>
     </dependency>
     <dependency>
       <groupId>org.onap.so</groupId>

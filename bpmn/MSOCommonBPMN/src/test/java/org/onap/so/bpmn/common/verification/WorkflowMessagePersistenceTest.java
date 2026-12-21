@@ -60,7 +60,6 @@ import org.camunda.bpm.engine.runtime.Execution;
 import org.camunda.bpm.engine.runtime.Job;
 import org.camunda.bpm.engine.runtime.ProcessInstance;
 import org.camunda.bpm.engine.task.Task;
-import org.camunda.bpm.engine.variable.value.ObjectValue;
 import org.junit.Test;
 import org.mockito.MockedConstruction;
 import org.mockito.MockedStatic;
@@ -82,7 +81,7 @@ public class WorkflowMessagePersistenceTest extends WorkflowPersistenceSupport {
         input.put("nullable", null);
         input.put("scope-marker", "parent");
         input.put("original-error", new WorkflowException("BeforeWait", 5100, "Grüße", "prepare"));
-        input.put("trinity-error", legacyErrorResponse());
+        input.put("trinity-error", trinityErrorResponse());
         RollbackData rollback = new RollbackData();
         rollback.put("VNF", "rollbackVnfCreate", "false");
         input.put("rollbackData", rollback);
@@ -108,12 +107,8 @@ public class WorkflowMessagePersistenceTest extends WorkflowPersistenceSupport {
         assertEquals(5100, original.getErrorCode());
         assertEquals("Grüße", original.getErrorMessage());
         assertEquals("prepare", original.getWorkStep());
-        Object legacyError = restored.get("trinity-error");
-        assertEquals("org.codehaus.groovy.runtime.GStringImpl", legacyError.getClass().getName());
-        assertTrue(legacyError.toString().contains("SVC0001"));
-        ObjectValue serialized = engine.getRuntimeService().getVariableTyped(process.getId(), "trinity-error");
-        assertEquals("application/x-java-serialized-object", serialized.getSerializationDataFormat());
-        assertEquals("org.codehaus.groovy.runtime.GStringImpl", serialized.getObjectTypeName());
+        assertEquals(input.get("trinity-error"), restored.get("trinity-error"));
+        assertTrue(((String) restored.get("trinity-error")).contains("SVC0001"));
         assertTrue(restored.get("rollbackData") instanceof RollbackData);
         assertEquals("false", ((RollbackData) restored.get("rollbackData")).get("VNF", "rollbackVnfCreate"));
         assertEquals("parent", engine.getRuntimeService().getVariableLocal(process.getId(), "scope-marker"));
@@ -683,7 +678,7 @@ public class WorkflowMessagePersistenceTest extends WorkflowPersistenceSupport {
                 .processInstanceId(processId).activityId(activity).finished().count());
     }
 
-    private static Object legacyErrorResponse() {
+    private static String trinityErrorResponse() {
         Map<String, Object> variables = new HashMap<>();
         variables.put("prefix", "Compat_");
         variables.put("Compat_err", TrinityExceptionUtil.Error.SVC_GENERAL_SERVICE_ERROR);
@@ -694,8 +689,7 @@ public class WorkflowMessagePersistenceTest extends WorkflowPersistenceSupport {
             return null;
         }).when(execution).setVariable(anyString(), any());
         new TrinityExceptionUtil().buildException(execution);
-        return new org.codehaus.groovy.runtime.GStringImpl(new Object[] {variables.get("Compat_ErrorResponse")},
-                new String[] {"", ""});
+        return (String) variables.get("Compat_ErrorResponse");
     }
 
     private static Map<String, Object> inputs(String correlator) {

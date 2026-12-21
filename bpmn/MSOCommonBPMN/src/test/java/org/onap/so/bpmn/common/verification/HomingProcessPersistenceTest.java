@@ -22,7 +22,6 @@ package org.onap.so.bpmn.common.verification;
 import static com.github.tomakehurst.wiremock.client.WireMock.*;
 import static org.junit.Assert.*;
 import com.github.tomakehurst.wiremock.WireMockServer;
-import java.io.InputStream;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -46,7 +45,6 @@ import org.onap.so.bpmn.core.domain.VnfResource;
 
 public class HomingProcessPersistenceTest extends WorkflowPersistenceSupport {
     private static final String PRODUCTION = "subprocess/BuildingBlock/Homing.bpmn";
-    private static final String LEGACY = "homing/legacy-homing.xml";
     private static final String SNIRO = "SNIROResponse";
     private static final String OOF = "oofResponse";
     private static final String SNIRO_SOLUTION = """
@@ -111,23 +109,22 @@ public class HomingProcessPersistenceTest extends WorkflowPersistenceSupport {
     }
 
     @Test
-    public void legacyDefinitionResumesAfterJavaDefinitionIsDeployedAndEngineRestarts() throws Exception {
-        try (InputStream legacy = getClass().getClassLoader().getResourceAsStream(LEGACY)) {
-            assertNotNull(LEGACY, legacy);
-            engine.getRepositoryService().createDeployment().addInputStream("legacy-homing.bpmn", legacy).deploy();
-        }
-        ProcessInstance legacySniro = start(null, "legacy-sniro");
-        ProcessInstance legacyOof = start("oof", "legacy-oof");
+    public void runningDefinitionResumesAfterRedeploymentAndEngineRestart() {
+        deploy(PRODUCTION);
+        ProcessInstance runningSniro = start(null, "running-sniro");
+        ProcessInstance runningOof = start("oof", "running-oof");
         deploy(PRODUCTION);
         restart();
-        assertNotEquals(legacySniro.getProcessDefinitionId(), engine.getRepositoryService()
-                .createProcessDefinitionQuery().processDefinitionKey("Homing").latestVersion().singleResult().getId());
-        callback(SNIRO, "legacy-sniro", SNIRO_SOLUTION);
-        callback(OOF, "legacy-oof", OOF_SOLUTION);
-        assertSolution(legacySniro, SNIRO_SOLUTION);
-        assertSolution(legacyOof, OOF_SOLUTION);
-        verifyRequest("/sniro", SNIRO, "legacy-sniro", "Basic dGVzdDp0ZXN0");
-        verifyRequest("/oof", OOF, "legacy-oof", "Basic dGVzdDp0ZXN0");
+        String latestDefinitionId = engine.getRepositoryService().createProcessDefinitionQuery()
+                .processDefinitionKey("Homing").latestVersion().singleResult().getId();
+        assertUsesPreviousDefinition(runningSniro, latestDefinitionId);
+        assertUsesPreviousDefinition(runningOof, latestDefinitionId);
+        callback(SNIRO, "running-sniro", SNIRO_SOLUTION);
+        callback(OOF, "running-oof", OOF_SOLUTION);
+        assertSolution(runningSniro, SNIRO_SOLUTION);
+        assertSolution(runningOof, OOF_SOLUTION);
+        verifyRequest("/sniro", SNIRO, "running-sniro", "Basic dGVzdDp0ZXN0");
+        verifyRequest("/oof", OOF, "running-oof", "Basic dGVzdDp0ZXN0");
     }
 
     @Test
@@ -152,6 +149,14 @@ public class HomingProcessPersistenceTest extends WorkflowPersistenceSupport {
 
     private void deploy(String resource) {
         engine.getRepositoryService().createDeployment().addClasspathResource(resource).deploy();
+    }
+
+    private void assertUsesPreviousDefinition(ProcessInstance original, String latestDefinitionId) {
+        ProcessInstance running = engine.getRuntimeService().createProcessInstanceQuery()
+                .processInstanceId(original.getId()).singleResult();
+        assertNotNull(running);
+        assertNotEquals(latestDefinitionId, original.getProcessDefinitionId());
+        assertEquals(original.getProcessDefinitionId(), running.getProcessDefinitionId());
     }
 
     private ProcessInstance start(String route, String requestId) {

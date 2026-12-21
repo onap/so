@@ -35,7 +35,6 @@ import org.camunda.bpm.engine.history.HistoricVariableInstance;
 import org.camunda.bpm.engine.impl.util.ClockUtil;
 import org.camunda.bpm.engine.runtime.Job;
 import org.camunda.bpm.engine.runtime.ProcessInstance;
-import org.codehaus.groovy.runtime.GStringImpl;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -226,29 +225,25 @@ public class SdncAdapterProcessPersistenceTest extends WorkflowPersistenceSuppor
     }
 
     @Test
-    public void restV1AcceptsPersistedGroovyStringsAndTextualCallbackFlags() throws Exception {
+    public void restV1AcceptsTextualCallbackFlagsAfterRestart() throws Exception {
         deployProductionResource("SDNCAdapterRestV1", "SDNCAdapterRestV1");
-        String id = "legacy-types";
-        String request = "{\"SDNCServiceRequest\":{\"sdncRequestId\":\"legacy-types\","
-                + "\"bpNotificationUrl\":\"http://callback.invalid/legacy-types\",\"bpTimeout\":\"PT1M\"}}";
+        String id = "textual-flags";
+        String request = "{\"SDNCServiceRequest\":{\"sdncRequestId\":\"textual-flags\","
+                + "\"bpNotificationUrl\":\"http://callback.invalid/textual-flags\",\"bpTimeout\":\"PT1M\"}}";
         ProcessInstance process = engine.getRuntimeService().startProcessInstanceByKey("SDNCAdapterRestV1", id,
-                Map.of("mso-request-id", legacyText("request-" + id), "mso-service-instance-id", "service-" + id,
-                        "bpmnRequest", request, "failOnCallbackError", ""));
+                Map.of("mso-request-id", "request-" + id, "mso-service-instance-id", "service-" + id, "bpmnRequest",
+                        request, "failOnCallbackError", ""));
         adapter.verify(1, postRequestedFor(urlEqualTo("/sdnc")).withHeader("mso-request-id", equalTo("request-" + id)));
 
         String interim = "{\"SDNCServiceError\":{\"responseCode\":\"500\",\"ackFinalIndicator\":\"N\"}}";
-        callback(id, legacyText(interim));
+        callback(id, interim);
         restart();
-        callback(id, legacyText(response("Y")));
+        callback(id, response("Y"));
         completeAsync(process);
 
         assertEquals(interim, historic(process, "SDNCREST_callback1"));
         assertEquals(response("Y"), historic(process, "WorkflowResponse"));
         assertEquals(Boolean.TRUE, historic(process, "SDNCREST_SuccessIndicator"));
-    }
-
-    private GStringImpl legacyText(String value) {
-        return new GStringImpl(new Object[] {value}, new String[] {"", ""});
     }
 
     @Test
@@ -270,13 +265,12 @@ public class SdncAdapterProcessPersistenceTest extends WorkflowPersistenceSuppor
     }
 
     @Test
-    public void legacySdncDefinitionsResumeAfterJavaDeploymentAndRestart() throws Exception {
-        deployLegacyResource("SDNCAdapterRestV1");
-        deployLegacyResource("SDNCAdapterRestV2");
-        deployLegacyResource("SDNCAdapterV1");
-        ProcessInstance restV1 = start("SDNCAdapterRestV1", "legacy-rest-v1", null);
-        ProcessInstance restV2 = start("SDNCAdapterRestV2", "legacy-rest-v2", null);
-        ProcessInstance soap = startSoap("legacy-soap");
+    public void runningSdncDefinitionsResumeAfterRedeploymentAndRestart() throws Exception {
+        deployProductionResource("SDNCAdapterRestV1", "SDNCAdapterRestV1");
+        deployProductionResource("SDNCAdapterV1", "sdncAdapter");
+        ProcessInstance restV1 = start("SDNCAdapterRestV1", "running-rest-v1", null);
+        ProcessInstance restV2 = start("SDNCAdapterRestV2", "running-rest-v2", null);
+        ProcessInstance soap = startSoap("running-soap");
 
         deployProductionResource("SDNCAdapterRestV1", "SDNCAdapterRestV1");
         deployProductionResource("SDNCAdapterRestV2", "SDNCAdapterRestV2");
@@ -286,12 +280,12 @@ public class SdncAdapterProcessPersistenceTest extends WorkflowPersistenceSuppor
         assertUsesPreviousDefinition(restV2, "SDNCAdapterRestV2");
         assertUsesPreviousDefinition(soap, "sdncAdapter");
 
-        callback("legacy-rest-v1", response("Y"));
+        callback("running-rest-v1", response("Y"));
         completeAsync(restV1);
         assertEquals(response("Y"), historic(restV1, "WorkflowResponse"));
         assertEquals(Boolean.TRUE, historic(restV1, "SDNCREST_SuccessIndicator"));
 
-        callback("legacy-rest-v2", response("Y"));
+        callback("running-rest-v2", response("Y"));
         completeAsync(restV2);
         assertEquals(response("Y"), historic(restV2, "WorkflowResponse"));
         assertEquals(Boolean.TRUE, historic(restV2, "SDNCREST_SuccessIndicator"));
@@ -331,14 +325,6 @@ public class SdncAdapterProcessPersistenceTest extends WorkflowPersistenceSuppor
         assertEquals(Boolean.FALSE, historic(process, "SDNCA_SuccessIndicator"));
         assertThrows(MismatchingMessageCorrelationException.class, () -> soapCallback(process, "Y"));
         adapter.verify(1, postRequestedFor(urlEqualTo("/soap-sdnc")));
-    }
-
-    private void deployLegacyResource(String name) throws Exception {
-        String path = "sdnc/legacy-" + name + ".xml";
-        try (InputStream input = getClass().getClassLoader().getResourceAsStream(path)) {
-            assertNotNull(path, input);
-            engine.getRepositoryService().createDeployment().addInputStream(name + ".bpmn", input).deploy();
-        }
     }
 
     private void assertUsesPreviousDefinition(ProcessInstance process, String processKey) {
