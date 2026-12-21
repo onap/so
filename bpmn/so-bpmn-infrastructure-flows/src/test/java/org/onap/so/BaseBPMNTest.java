@@ -34,9 +34,8 @@ import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.MapPropertySource;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit4.SpringRunner;
 
-@RunWith(SpringRunner.class)
+@RunWith(PostgresSpringRunner.class)
 @SpringBootTest(classes = TestApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 @ContextConfiguration
@@ -73,7 +72,7 @@ public abstract class BaseBPMNTest {
     protected int wireMockPort;
 
     protected void setWorkflowProperties(Map<String, Object> properties) {
-        // A second Spring context would bind another MariaDB to the suite's configured port.
+        // Keep the override local to the shared workflow test context.
         environment.getPropertySources()
                 .addFirst(new MapPropertySource(workflowPropertySource, new HashMap<>(properties)));
     }
