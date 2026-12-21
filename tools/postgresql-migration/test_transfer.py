@@ -3,20 +3,22 @@ import datetime as dt
 import os
 import unittest
 import uuid
+from unittest.mock import Mock, patch
 from zoneinfo import ZoneInfo
 
 import psycopg
 from psycopg import sql
 
-from transfer import CAMUNDA_PROPERTIES, convert, identifiers, validate_camunda_properties, validate_reference, write_batch
+from transfer import CAMUNDA_PROPERTIES, convert, identifiers, source_shape, validate_camunda_properties, validate_reference, write_batch
 
 
 class TransferValueTest(unittest.TestCase):
     def test_decodes_camunda_text_but_preserves_binary_variables(self):
-        self.assertEqual("Grüße", convert("Grüße".encode(), "varchar", "longblob"))
+        text = "Grüße 東京" * 1500
+        self.assertEqual(text, convert(text.encode("utf-8"), "text", "longblob"))
         self.assertEqual(b"\x00\xff", convert(b"\x00\xff", "bytea", "longblob"))
         with self.assertRaises(UnicodeDecodeError):
-            convert(b"\xff", "varchar", "longblob")
+            convert(b"\xff", "text", "longblob")
 
     def test_preserves_instants_and_local_datetimes(self):
         utc_read = dt.datetime(2026, 7, 1, 23, 45)
@@ -50,6 +52,16 @@ class TransferValueTest(unittest.TestCase):
                 ({k: v for k, v in valid.items() if k != "deployment.lock"}, True), (valid, False)):
             with self.subTest(props=props, has_schema=has_schema), self.assertRaises(ValueError):
                 validate_camunda_properties(props, has_schema)
+
+
+class TransferSchemaTest(unittest.TestCase):
+    def test_rejects_narrowed_serializer_column_before_copy(self):
+        target = Mock()
+        target.execute.return_value = [("var_type_", "varchar", 64)]
+        with patch("transfer.maria_rows", side_effect=[[("VAR_TYPE_", "varchar", 255)], [("VAR_TYPE_",)]]):
+            diagnostic = r"act_hi_detail\.var_type_: source allows 255 characters, target allows 64"
+            with self.assertRaisesRegex(ValueError, diagnostic):
+                source_shape(None, target, "act_hi_detail", "ACT_HI_DETAIL")
 
 
 @unittest.skipUnless(os.environ.get("SO_TRANSFER_TEST_REFERENCE_DSN"), "requires an idle Camunda reference")

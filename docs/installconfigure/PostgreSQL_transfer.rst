@@ -81,7 +81,14 @@ Example transfer configuration (TOML)::
     target = "camundabpmn"
     application_timezone = "UTC"
 
-Run from the SO checkout::
+To run the transfer regression tests, point ``SO_TRANSFER_TEST_CATALOG_DSN``
+and ``SO_TRANSFER_TEST_REFERENCE_DSN`` at disposable, migrated CatalogDB and
+Camunda reference databases respectively. The test account must be able to
+clone the Camunda database. Run from the SO checkout::
+
+    python -m unittest discover -s tools/postgresql-migration
+
+Run the transfer from the same checkout::
 
     python tools/postgresql-migration/transfer.py transfer.toml > reconciliation.json
 
@@ -98,6 +105,11 @@ is outside the release changelog. Every service's existing
 catalog row. The transfer does not recalculate application state from watchdog
 records. Identities use the source's next value or one beyond the imported
 maximum, whichever is greater.
+
+Preflight compares the source and target character-column widths before creating
+any target. SO's runtime, history and decision tables use PostgreSQL
+``text`` for Camunda's ``text_`` and ``text2_`` variables. The transfer
+decodes these source values as UTF-8 and copies binary fields unchanged.
 
 The target databases commit independently. A failure can leave earlier
 databases populated. A failed database can retain sequence changes from
@@ -134,19 +146,20 @@ A disposable MariaDB 10.11.5 installation and PostgreSQL 16.16 and 17.11
 targets were tested with Camunda 7.24.0. The catalog matched all 1,058
 release seed rows before adding one site recipe. The test also included
 a large archived Unicode request and a waiting process with a callback,
-a timer, a binary variable and a CLL dispatch.
+a timer, a binary variable and a CLL dispatch. One string variable contained
+6,160 Unicode code points (9,940 UTF-8 bytes).
 
 =================  ======  =============
 Database           Tables  Imported rows
 =================  ======  =============
 CatalogDB              72          1,059
 RequestDB              15              2
-Camunda                51             63
+Camunda                51             78
 =================  ======  =============
 
 The 138 table reports matched on both targets. Copy and reconciliation took
-8.91 seconds on the PostgreSQL 16 fixture and 4.08 seconds on the PostgreSQL
-17 fixture. These are local measurements with 1,124 rows. Backup, restore,
+18.14 seconds on the PostgreSQL 16 fixture and 12.71 seconds on the PostgreSQL
+17 fixture. These are local measurements with 1,139 rows. Backup, restore,
 application startup and operator work are additional to the measured copy.
 
 The imported Camunda engine completed the original process once and allocated

@@ -36,4 +36,15 @@
             <column name="process_instance_id" type="VARCHAR(64)"/>
         </createTable>
     </changeSet>
+    <changeSet id="camunda-so-variable-capacity" author="onap">
+        <comment>Preserve SO variable values and serializer names from the MariaDB schema.</comment>
+        <sql>
+            ALTER TABLE act_ru_variable ALTER COLUMN text_ TYPE text, ALTER COLUMN text2_ TYPE text;
+            ALTER TABLE act_hi_varinst ALTER COLUMN text_ TYPE text, ALTER COLUMN text2_ TYPE text;
+            ALTER TABLE act_hi_detail ALTER COLUMN text_ TYPE text, ALTER COLUMN text2_ TYPE text,
+                ALTER COLUMN var_type_ TYPE varchar(255);
+            ALTER TABLE act_hi_dec_in ALTER COLUMN text_ TYPE text, ALTER COLUMN text2_ TYPE text;
+            ALTER TABLE act_hi_dec_out ALTER COLUMN text_ TYPE text, ALTER COLUMN text2_ TYPE text;
+        </sql>
+    </changeSet>
 </databaseChangeLog>
