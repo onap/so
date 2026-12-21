@@ -24,6 +24,9 @@ import java.io.Closeable;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.sql.Statement;
 import javax.sql.DataSource;
 
 /** A test-owned PostgreSQL cluster with a temporary data directory and an ephemeral port. */
@@ -44,6 +47,14 @@ public final class PostgresDatabase implements Closeable {
 
     public DataSource getDataSource() {
         return server.getPostgresDatabase();
+    }
+
+    public DataSource createDataSource(String name) throws SQLException {
+        try (Connection connection = getDataSource().getConnection();
+                Statement statement = connection.createStatement()) {
+            statement.execute("CREATE DATABASE " + statement.enquoteIdentifier(name, true));
+        }
+        return server.getDatabase("postgres", name);
     }
 
     @Override
