@@ -10,6 +10,7 @@ ONAP SO
    :maxdepth: 1
 
    installconfigure/Install_Configure_SO.rst
+   installconfigure/PostgreSQL_transfer.rst
    architecture/architecture.rst
    api/offered_consumed_apis.rst
    developer_info/developer_information.rst
