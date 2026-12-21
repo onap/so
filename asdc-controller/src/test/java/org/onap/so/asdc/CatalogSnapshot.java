@@ -34,6 +34,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Types;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -65,7 +66,7 @@ public final class CatalogSnapshot {
         List<String> names = new ArrayList<>();
         try (Statement st = connection.createStatement();
                 ResultSet rs = st.executeQuery("SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES "
-                        + "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'BASE TABLE'")) {
+                        + "WHERE TABLE_SCHEMA = current_schema() AND TABLE_TYPE = 'BASE TABLE'")) {
             while (rs.next()) {
                 String name = rs.getString(1);
                 if (!name.toUpperCase().startsWith("DATABASECHANGELOG")) {
@@ -85,6 +86,12 @@ public final class CatalogSnapshot {
                             continue;
                         }
                         String v = rs.getString(c);
+                        if (v != null && md.getColumnTypeName(c).equals("bool")) {
+                            boolean flag = rs.getBoolean(c);
+                            // The source catalog exposed IS_REQUIRED as BIT and other flags as TINYINT.
+                            v = md.getColumnLabel(c).equalsIgnoreCase("IS_REQUIRED") ? Boolean.toString(flag)
+                                    : (flag ? "1" : "0");
+                        }
                         row.append(md.getColumnLabel(c).toUpperCase()).append('=')
                                 .append(v == null ? "<null>"
                                         : v.replace("\\", "\\\\").replace("\n", "\\n").replace("\r", "\\r"))
@@ -132,6 +139,23 @@ public final class CatalogSnapshot {
         assertEquals(
                 "Catalog rows for '" + name
                         + "' changed; if the change is intended, regenerate with -DupdateGolden=true",
-                expected, actual.toString());
+                comparableRows(expected), comparableRows(actual.toString()));
+    }
+
+    // The logical rows are independent of the physical column order in a particular database.
+    private static List<String> comparableRows(String snapshot) {
+        List<String> rows = new ArrayList<>();
+        String table = "";
+        for (String line : snapshot.split("\\n")) {
+            if (line.startsWith("## ")) {
+                table = line;
+            } else {
+                String[] fields = line.substring(0, line.length() - " | ".length()).split(" \\| (?=[A-Z][A-Z0-9_]*=)");
+                Arrays.sort(fields);
+                rows.add(table + " " + String.join(" | ", fields));
+            }
+        }
+        Collections.sort(rows);
+        return rows;
     }
 }

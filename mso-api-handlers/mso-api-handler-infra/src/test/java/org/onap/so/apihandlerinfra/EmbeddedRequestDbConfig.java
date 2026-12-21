@@ -20,12 +20,7 @@
 
 package org.onap.so.apihandlerinfra;
 
-import ch.vorburger.mariadb4j.DBConfigurationBuilder;
-import ch.vorburger.mariadb4j.springframework.MariaDB4jSpringService;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.jdbc.DataSourceBuilder;
-import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.orm.jpa.EntityManagerFactoryBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -37,6 +32,10 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 import jakarta.persistence.EntityManagerFactory;
 import javax.sql.DataSource;
+import java.sql.SQLException;
+import org.onap.so.test.PostgresDatabase;
+import liquibase.integration.spring.SpringLiquibase;
+
 
 @Configuration
 @Profile({"test"})
@@ -45,36 +44,18 @@ import javax.sql.DataSource;
         transactionManagerRef = "requestTransactionManager", basePackages = {"org.onap.so.db.request.data.repository"})
 public class EmbeddedRequestDbConfig {
 
-    @Bean
-    MariaDB4jSpringService mariaDB4jSpringService() {
-        return new MariaDB4jSpringService();
-    }
-
-
     @Bean(name = "requestDataSource")
-    @ConfigurationProperties(prefix = "request.datasource")
-    DataSource dataSource(MariaDB4jSpringService mariaDB4jSpringService,
-            @Value("${mariaDB4j.databaseName2}") String databaseName,
-            @Value("${spring.datasource.username}") String datasourceUsername,
-            @Value("${spring.datasource.password}") String datasourcePassword,
-            @Value("${spring.datasource.driver-class-name}") String datasourceDriver) throws Exception {
-        if (!mariaDB4jSpringService.isRunning()) {
-            mariaDB4jSpringService.start();
-        }
-
-        DBConfigurationBuilder config = mariaDB4jSpringService.getConfiguration();
-
-        // Create database via JDBC to avoid dependency on the mariadb CLI client binary
-        try (java.sql.Connection conn =
-                java.sql.DriverManager.getConnection(config.getURL(""), datasourceUsername, datasourcePassword);
-                java.sql.Statement stmt = conn.createStatement()) {
-            stmt.execute("CREATE DATABASE IF NOT EXISTS `" + databaseName + "`");
-        }
-
-        return DataSourceBuilder.create().username(datasourceUsername).password(datasourcePassword)
-                .url(config.getURL(databaseName)).driverClassName(datasourceDriver).build();
+    DataSource dataSource(PostgresDatabase database) throws SQLException {
+        return database.createDataSource("requestdb");
     }
 
+    @Bean
+    SpringLiquibase requestTestLiquibase(@Qualifier("requestDataSource") DataSource dataSource) {
+        SpringLiquibase migration = new SpringLiquibase();
+        migration.setDataSource(dataSource);
+        migration.setChangeLog("classpath:db/request/test.xml");
+        return migration;
+    }
 
     @Bean(name = "requestEntityManagerFactory")
     public LocalContainerEntityManagerFactoryBean entityManagerFactory(EntityManagerFactoryBuilder builder,
