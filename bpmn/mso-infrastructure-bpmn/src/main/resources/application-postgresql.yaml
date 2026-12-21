@@ -1,0 +1,20 @@
+spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.jpa.JpaRepositoriesAutoConfiguration
+  datasource:
+    hikari:
+      jdbcUrl: jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/camundabpmn
+      driver-class-name: org.postgresql.Driver
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-postgresql.xml
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/camundabpmn
+camunda:
+  bpm:
+    database:
+      type: postgres
+    generic-properties:
+      properties:
+        skipIsolationLevelCheck: false

@@ -35,6 +35,7 @@ import org.openecomp.mso.bpmn.common.workflow.service.WorkflowProcessorException
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Async;
@@ -50,14 +51,13 @@ public class WorkflowProcessor extends ProcessEngineAwareService {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
+    @Value("${camunda.bpm.database.type:mysql}")
+    private String databaseType;
+
     @Transactional
     public Optional<String> startCllDeletion(Map<String, Object> inputVariables, String serviceId) {
         String requestId = getBusinessKey(inputVariables);
-        jdbcTemplate.update("INSERT INTO cll_deletion_service (service_id) VALUES (?)"
-                + " ON DUPLICATE KEY UPDATE service_id = service_id", serviceId);
-        try {
-            jdbcTemplate.update("INSERT INTO cll_deletion_dispatch (request_id) VALUES (?)", requestId);
-        } catch (DuplicateKeyException e) {
+        if (!reserveDispatch(serviceId, requestId)) {
             return Optional.of(jdbcTemplate.queryForObject(
                     "SELECT process_instance_id FROM cll_deletion_dispatch WHERE request_id = ?", String.class,
                     requestId));
@@ -82,6 +82,28 @@ public class WorkflowProcessor extends ProcessEngineAwareService {
         jdbcTemplate.update("UPDATE cll_deletion_dispatch SET process_instance_id = ? WHERE request_id = ?", processId,
                 requestId);
         return Optional.of(processId);
+    }
+
+    private boolean reserveDispatch(String serviceId, String requestId) {
+        if ("postgres".equals(databaseType)) {
+            jdbcTemplate.update(
+                    "INSERT INTO cll_deletion_service (service_id) VALUES (?) ON CONFLICT (service_id) DO NOTHING",
+                    serviceId);
+            // A conflicting insert leaves the existing service row unlocked. Serialize the workflow check and start.
+            jdbcTemplate.queryForObject("SELECT service_id FROM cll_deletion_service WHERE service_id = ? FOR UPDATE",
+                    String.class, serviceId);
+            return jdbcTemplate.update(
+                    "INSERT INTO cll_deletion_dispatch (request_id) VALUES (?) ON CONFLICT (request_id) DO NOTHING",
+                    requestId) == 1;
+        }
+        jdbcTemplate.update("INSERT INTO cll_deletion_service (service_id) VALUES (?)"
+                + " ON DUPLICATE KEY UPDATE service_id = service_id", serviceId);
+        try {
+            jdbcTemplate.update("INSERT INTO cll_deletion_dispatch (request_id) VALUES (?)", requestId);
+            return true;
+        } catch (DuplicateKeyException duplicate) {
+            return false;
+        }
     }
 
     @Async

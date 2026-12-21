@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.9.xsd">
+
+    <preConditions onFail="HALT">
+        <dbms type="postgresql"/>
+    </preConditions>
+
+    <changeSet id="camunda-postgres-empty-baseline" author="onap">
+        <preConditions onFail="HALT" onFailMessage="The PostgreSQL baseline requires an empty Camunda schema">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM information_schema.tables
+                WHERE table_schema = current_schema()
+                  AND table_name NOT IN ('databasechangelog', 'databasechangeloglock')
+            </sqlCheck>
+        </preConditions>
+        <tagDatabase tag="so-camunda-postgres-baseline"/>
+    </changeSet>
+
+    <!-- The engine JAR owns its versioned migrations for engine, history, identity, CMMN and DMN. -->
+    <include file="org/camunda/bpm/engine/db/liquibase/camunda-changelog.xml"/>
+
+    <changeSet id="cll-deletion-dispatch" author="onap">
+        <createTable tableName="cll_deletion_service">
+            <column name="service_id" type="VARCHAR(255)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+        </createTable>
+        <createTable tableName="cll_deletion_dispatch">
+            <column name="request_id" type="VARCHAR(36)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="process_instance_id" type="VARCHAR(64)"/>
+        </createTable>
+    </changeSet>
+</databaseChangeLog>
