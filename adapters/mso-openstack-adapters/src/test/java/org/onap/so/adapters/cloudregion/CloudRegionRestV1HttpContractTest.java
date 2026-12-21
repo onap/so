@@ -50,8 +50,6 @@ public class CloudRegionRestV1HttpContractTest extends BaseRestTestUtils {
     private CloudRestImpl realCloudRestImpl;
     private CloudRestImpl cloudRestImpl;
 
-    // Not @MockitoBean: that gives this class its own application context, whose MariaDB4j collides on the fixed
-    // test port with the shared context of the test classes running in parallel.
     @Before
     public void mockCloudRestImpl() {
         realCloudRestImpl = (CloudRestImpl) ReflectionTestUtils.getField(cloudRegionRestV1, "cloudRestImpl");

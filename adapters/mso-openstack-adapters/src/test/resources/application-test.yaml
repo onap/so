@@ -79,19 +79,13 @@ mso:
     retryMultiplier: 60000
     retrySequence: 1, 1, 2, 3, 5, 8, 13, 20
 spring:
-  datasource:
-    username: root
-    password: password
-    driver-class-name: org.mariadb.jdbc.Driver
-  sql:
-    init:
-      mode: always
+  liquibase:
+    change-log: classpath:db/openstack-test.xml
   jpa:
     generate-ddl: false
     show-sql: false
     hibernate:
       ddl-auto: none
-    database-platform: org.hibernate.dialect.MySQLDialect
   security:
     usercredentials:
     -
@@ -99,12 +93,6 @@ spring:
       password: '$2a$12$Zi3AuYcZoZO/gBQyUtST2.F5N6HqcTtaNci2Et.ufsQhski56srIu'
       role: MSO-Client
 
-mariaDB4j:
-  dataDir:
-  port: 0
-  # Each JVM deletes its base dir on exit, so concurrent JVMs must not share one.
-  baseDir: ${java.io.tmpdir}/MariaDB4j/base-${PID}
-  databaseName: catalogdb
 
 #Actuator
 management:
