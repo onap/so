@@ -59,12 +59,16 @@ import org.junit.rules.ExpectedException;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
+import org.onap.aaiclient.client.aai.entities.uri.AAIResourceUri;
+import org.onap.aaiclient.client.aai.entities.uri.AAIUriFactory;
 import org.onap.aaiclient.client.defaultproperties.DefaultAAIPropertiesImpl;
+import org.onap.aaiclient.client.generated.fluentbuilders.AAIFluentTypeBuilder;
 import org.onap.aaiclient.client.graphinventory.GraphInventoryPatchConverter;
 import org.onap.aaiclient.client.graphinventory.exceptions.GraphInventoryPatchDepthExceededException;
 import org.onap.so.client.ClientBuilderCustomizer;
 import org.onap.so.client.RestClient;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.github.tomakehurst.wiremock.junit.WireMockRule;
 import com.google.common.collect.ImmutableMap;
 
@@ -234,6 +238,25 @@ public class AAIRestClientTest {
         Thread.sleep(1100);
         client.get().readEntity(String.class);
         verify(2, getRequestedFor(urlEqualTo("/cached/aged")));
+    }
+
+    @Test
+    public void uncachedResourceGetReadsCurrentStateWithoutChangingCachedState() {
+        AAIClient client = spy(new AAIClient(AAIVersion.LATEST));
+        doReturn(cachingProperties()).when(client).getRestProperties();
+        AAIResourcesClient resources = new AAIResourcesClient(client);
+        AAIResourceUri pnf = AAIUriFactory.createResourceUri(AAIFluentTypeBuilder.network().pnf("cache-check"));
+        String path = "/aai/" + AAIVersion.LATEST + pnf.build();
+        wireMockRule.stubFor(get(urlPathEqualTo(path)).willReturn(aResponse()
+                .withHeader("Content-Type", "application/json").withBody("{\"resource-version\":\"before\"}")));
+
+        assertEquals("before", resources.get(ObjectNode.class, pnf).orElseThrow().path("resource-version").asText());
+        wireMockRule.stubFor(get(urlPathEqualTo(path)).willReturn(aResponse()
+                .withHeader("Content-Type", "application/json").withBody("{\"resource-version\":\"after\"}")));
+        assertEquals("after",
+                resources.getUncached(ObjectNode.class, pnf).orElseThrow().path("resource-version").asText());
+        assertEquals("before", resources.get(ObjectNode.class, pnf).orElseThrow().path("resource-version").asText());
+        wireMockRule.verify(2, getRequestedFor(urlPathEqualTo(path)));
     }
 
     private AAIProperties cachingProperties() {

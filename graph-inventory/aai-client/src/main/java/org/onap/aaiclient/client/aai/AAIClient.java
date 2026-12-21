@@ -23,11 +23,14 @@ package org.onap.aaiclient.client.aai;
 
 import java.net.URI;
 import jakarta.ws.rs.NotFoundException;
+import jakarta.ws.rs.client.ClientBuilder;
 import jakarta.ws.rs.core.MultivaluedHashMap;
 import jakarta.ws.rs.core.MultivaluedMap;
 import jakarta.ws.rs.core.UriBuilder;
 import org.javatuples.Pair;
+import org.onap.aaiclient.client.aai.entities.uri.AAIResourceUri;
 import org.onap.aaiclient.client.graphinventory.GraphInventoryClient;
+import org.onap.aaiclient.client.graphinventory.entities.uri.HttpAwareUri;
 import org.onap.aaiclient.client.graphinventory.exceptions.GraphInventoryUriComputationException;
 import org.onap.so.client.ClientBuilderCustomizer;
 import org.onap.so.client.RestClient;
@@ -85,6 +88,16 @@ public class AAIClient extends GraphInventoryClient {
             logger.debug("failed to construct A&AI uri", e);
             throw e;
         }
+    }
+
+    RestClient createUncachedClient(AAIResourceUri uri) {
+        URI path = uri instanceof HttpAwareUri ? ((HttpAwareUri) uri).locateAndBuild() : uri.build();
+        return new AAIRestClient(getRestProperties(), constructPath(path), additionalHeaders, clientBuilderCustomizer) {
+            @Override
+            protected ClientBuilder enableCaching(ClientBuilder builder) {
+                return builder;
+            }
+        };
     }
 
     @Override

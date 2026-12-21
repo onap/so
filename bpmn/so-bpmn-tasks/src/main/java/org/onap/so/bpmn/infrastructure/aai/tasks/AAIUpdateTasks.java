@@ -86,7 +86,15 @@ public class AAIUpdateTasks {
      * BPMN access method to update status of Pnf to Assigned in AAI
      */
     public void updateOrchestrationStatusAssignedPnf(BuildingBlockExecution execution) {
-        updateOrchestrationStatusForPnf(execution, OrchestrationStatus.ASSIGNED);
+        try {
+            Pnf pnf = extractPojosForBB.extractByKey(execution, ResourceKey.PNF);
+            ServiceInstance serviceInstance =
+                    extractPojosForBB.extractByKey(execution, ResourceKey.SERVICE_INSTANCE_ID);
+            aaiPnfResources.assignPnf(pnf, serviceInstance);
+        } catch (Exception ex) {
+            logger.error("Exception occurred in AAIUpdateTasks during PNF assignment", ex);
+            exceptionUtil.buildAndThrowWorkflowException(execution, 7000, ex);
+        }
     }
 
     /**
