@@ -187,11 +187,6 @@ sniro:
     headers.minorVersion: 1
     headers.latestVersion: 2
 spring:
-  datasource:
-    username: root
-    password: password
-    driver-class-name: org.mariadb.jdbc.Driver
-    initialize: true
   jpa:
     generate-ddl: false
     show-sql: false
@@ -199,27 +194,20 @@ spring:
       ddl-auto: none
       naming-strategy: org.hibernate.cfg.ImprovedNamingStrategy
       enable-lazy-load-no-trans: true
-    database-platform: org.hibernate.dialect.MySQLDialect
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
 
-mariaDB4j:
-  dataDir:
-  port: 0
-  databaseName: camundabpmn
 
 camunda:
   bpm:
     database:
-      # Camunda 7.23 no longer auto-derives the DB type from the MariaDB product name; pin to mysql.
-      type: mysql
+      type: postgres
+      schema-update: true
     metrics:
       enabled: false
       db-reporter-activate: false
     generic-properties:
       properties:
         enforce-history-time-to-live: false
-        # Camunda 7.23 enforces the DB transaction isolation level (ENGINE-12019); MariaDB defaults to
-        # REPEATABLE_READ but Camunda wants READ_COMMITTED. Skip the check against the embedded test DB.
-        skipIsolationLevelCheck: true
 
 so:
   auth:

@@ -128,6 +128,12 @@
     </dependency>
     <dependency>
       <groupId>org.onap.so</groupId>
+      <artifactId>postgresql-test-support</artifactId>
+      <version>${project.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.onap.so</groupId>
       <artifactId>MSOCommonBPMN</artifactId>
       <version>${project.version}</version>
     </dependency>
@@ -188,11 +194,6 @@
     <dependency>
       <groupId>org.mariadb.jdbc</groupId>
       <artifactId>mariadb-java-client</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>ch.vorburger.mariaDB4j</groupId>
-      <artifactId>mariaDB4j</artifactId>
-      <scope>test</scope>
     </dependency>
     <dependency>
       <groupId>org.onap.so</groupId>
