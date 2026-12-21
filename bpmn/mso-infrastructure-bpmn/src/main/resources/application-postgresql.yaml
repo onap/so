@@ -6,6 +6,8 @@ spring:
   datasource:
     hikari:
       jdbcUrl: jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/camundabpmn
+      username: ${DB_USERNAME:${DB_ADMIN_USERNAME}}
+      password: ${DB_PASSWORD:${DB_ADMIN_PASSWORD}}
       driver-class-name: org.postgresql.Driver
       transaction-isolation: TRANSACTION_READ_COMMITTED
   liquibase:

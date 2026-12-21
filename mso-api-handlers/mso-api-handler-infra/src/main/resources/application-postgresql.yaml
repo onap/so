@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    hikari:
+      jdbc-url: jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/catalogdb
+      driver-class-name: org.postgresql.Driver
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+request:
+  datasource:
+    hikari:
+      jdbc-url: jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/requestdb
+      driver-class-name: org.postgresql.Driver

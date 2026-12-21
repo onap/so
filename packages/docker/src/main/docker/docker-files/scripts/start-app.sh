@@ -7,8 +7,12 @@ if [ -z "$APP" ]; then
 	exit 1
 fi
 
-if [ ! -z "$DB_HOST" -a -z "$DB_PORT" ]; then
-	export DB_PORT=3306
+if [ -n "$DB_HOST" ] && [ -z "$DB_PORT" ]; then
+	profiles=$(printf '%s,%s' "${ACTIVE_PROFILE:-${SPRING_PROFILES_ACTIVE:-}}" "${SPRING_PROFILES_INCLUDE:-}" | tr -d '[:space:]')
+	case ",$profiles," in
+		*,postgresql,*) export DB_PORT=5432 ;;
+		*) export DB_PORT=3306 ;;
+	esac
 fi
 
 if [ -z "${CONFIG_PATH}" ]; then

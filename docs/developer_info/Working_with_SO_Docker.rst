@@ -5,6 +5,32 @@
 Working with SO Docker
 ======================
 
+Start the core services with PostgreSQL
+---------------------------------------
+
+The API handler, SDC controller, OpenStack adapter, catalog adapter, request
+adapter and BPMN engine accept the Spring profile ``postgresql``. Set
+``SPRING_PROFILES_INCLUDE=postgresql`` alongside the deployment's active
+profiles. Set ``DB_HOST`` to the PostgreSQL service. The container entrypoint
+defaults ``DB_PORT`` to 5432 for this profile and honors an explicit port.
+
+Create the three UTF-8 databases ``catalogdb``, ``requestdb`` and
+``camundabpmn``. Supply the runtime role through ``DB_USERNAME`` and
+``DB_PASSWORD``. The catalog adapter, request adapter and BPMN engine use
+``DB_ADMIN_USERNAME`` and ``DB_ADMIN_PASSWORD`` for Liquibase migrations.
+Grant the runtime role access to the resulting tables and sequences, including
+objects created by future migrations. Start the two database adapters before
+the consumers. The API handler and SDC controller each need both catalog and
+request database access.
+
+A mounted ``override.yaml`` takes precedence over the packaged profiles.
+Configure all eight Hikari pools across these six services with
+``org.postgresql.Driver`` and URLs of the form
+``jdbc:postgresql://HOST:PORT/DATABASE``. The OOM fresh-install overlay
+``kubernetes/onap/resources/overrides/so-postgresql.yaml`` provisions the
+databases and selects these settings. Use compatible images for all six
+services when testing the overlay.
+
 Verify that docker images are built
 ------------------------------------
 

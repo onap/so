@@ -58,7 +58,6 @@ public class Application {
 
     public static void main(String[] args) {
         SpringApplication.run(Application.class, args);
-        System.getProperties().setProperty("mso.db", "MARIADB");
 
         System.getProperties().setProperty("server.name", "Springboot");
         setLogsDir();

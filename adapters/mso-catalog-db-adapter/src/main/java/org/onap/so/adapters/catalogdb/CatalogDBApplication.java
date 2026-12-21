@@ -46,7 +46,6 @@ public class CatalogDBApplication {
     public static void main(String[] args) {
         SpringApplication.run(CatalogDBApplication.class, args);
         java.security.Security.setProperty("networkaddress.cache.ttl", "10");
-        System.getProperties().setProperty("mso.db", "MARIADB");
         System.getProperties().setProperty("server.name", "Springboot");
         setLogsDir();
     }

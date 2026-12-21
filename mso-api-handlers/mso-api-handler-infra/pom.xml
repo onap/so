@@ -27,6 +27,11 @@
   </dependencyManagement>
   <dependencies>
     <dependency>
+      <groupId>org.postgresql</groupId>
+      <artifactId>postgresql</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+    <dependency>
       <groupId>org.onap.so.common.clients</groupId>
       <artifactId>clients</artifactId>
       <version>${project.version}</version>
