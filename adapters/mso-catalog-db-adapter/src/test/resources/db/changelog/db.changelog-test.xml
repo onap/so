@@ -6,10 +6,10 @@
                         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.9.xsd">
 
     <!-- Include all production migrations -->
-    <include file="db/changelog/db.changelog-master.xml"/>
+    <include file="db/changelog/db.changelog-postgresql.xml"/>
 
     <!-- Test data (equivalent to Flyway afterMigrate.sql) -->
-    <changeSet id="test-afterMigrate" author="so-test" runAlways="true">
+    <changeSet id="test-afterMigrate" author="so-test">
         <sqlFile path="db/migration/afterMigrate.sql" relativeToChangelogFile="false"/>
     </changeSet>
 

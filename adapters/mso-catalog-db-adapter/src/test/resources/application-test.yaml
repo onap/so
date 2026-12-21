@@ -11,24 +11,20 @@ mso:
         endpoint: http://localhost:${wiremock.server.port}
 
 spring:
-  datasource:
-    username: root
-    password: password
-    driver-class-name: org.mariadb.jdbc.Driver
-    data: classpath*:data.sql
   liquibase:
+    # Liquibase uses the context-owned @LiquibaseDataSource.
+    url: ""
+    user: ""
+    password: ""
     change-log: classpath:db/changelog/db.changelog-test.xml
-    user: root
-    password: password
   jpa:
     generate-ddl: false
     show-sql: false
     hibernate:
-      dialect: org.hibernate.dialect.MySQLDialect
-      storage_engine: innodb
+      dialect: org.hibernate.dialect.PostgreSQLDialect
       naming-strategy: org.hibernate.cfg.ImprovedNamingStrategy
       enable-lazy-load-no-trans: true
-      database-platform: org.hibernate.dialect.MySQLDialect
+      database-platform: org.hibernate.dialect.PostgreSQLDialect
       ddl-auto: validate
   security:
     usercredentials:
@@ -44,12 +40,6 @@ spring:
       username: mso_admin
       password: '$2a$12$tidKuu.h88E2nuL95pTVY.ZOYMN/1dp29A9b1o.0GFDsVVSYlMkHa'
       role: ACTUATOR
-mariaDB4j:
-  dataDir:
-  port: 0
-  # Each JVM deletes its base dir on exit, so concurrent JVMs must not share one.
-  baseDir: ${java.io.tmpdir}/MariaDB4j/base-${PID}
-  databaseName: catalogdb
 
 server:
     port: ${wiremock.server.port}

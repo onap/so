@@ -11,13 +11,8 @@ mso:
         endpoint: "http://localhost:"
 
 spring:
-  datasource:
-    username: root
-    password: password
-    driver-class-name: org.mariadb.jdbc.Driver
-  sql:
-    init:
-      mode: always
+  liquibase:
+    change-log: classpath:db/catalog-test.xml
   jpa:
     generate-ddl: false
     show-sql: true
@@ -25,7 +20,7 @@ spring:
       ddl-auto: none
       naming-strategy: org.hibernate.cfg.ImprovedNamingStrategy
       enable-lazy-load-no-trans: true
-    database-platform: org.hibernate.dialect.MySQLDialect
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
   security:
     usercredentials:
     -
@@ -40,12 +35,6 @@ spring:
       username: mso_admin
       password: '$2a$12$tidKuu.h88E2nuL95pTVY.ZOYMN/1dp29A9b1o.0GFDsVVSYlMkHa'
       role: ACTUATOR
-mariaDB4j:
-  dataDir:
-  port: 0
-  # Each JVM deletes its base dir on exit, so concurrent JVMs must not share one.
-  baseDir: ${java.io.tmpdir}/MariaDB4j/base-${PID}
-  databaseName: catalog_db
 
 server:
     port: 8080
