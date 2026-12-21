@@ -22,6 +22,8 @@ package org.onap.so.test;
 import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
 import java.io.Closeable;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import javax.sql.DataSource;
 
 /** A test-owned PostgreSQL cluster with a temporary data directory and an ephemeral port. */
@@ -33,8 +35,11 @@ public final class PostgresDatabase implements Closeable {
     }
 
     public static PostgresDatabase start() throws IOException {
-        return new PostgresDatabase(EmbeddedPostgres.builder().setServerConfig("listen_addresses", "127.0.0.1")
-                .setServerConfig("timezone", "UTC").setLocaleConfig("encoding", "UTF8").start());
+        Path parent = Files.createDirectories(Path.of("target", "postgresql-test-data"));
+        Path directory = Files.createTempDirectory(parent, "database-").toAbsolutePath();
+        return new PostgresDatabase(EmbeddedPostgres.builder().setDataDirectory(directory).setCleanDataDirectory(true)
+                .setServerConfig("listen_addresses", "127.0.0.1").setServerConfig("timezone", "UTC")
+                .setLocaleConfig("encoding", "UTF8").start());
     }
 
     public DataSource getDataSource() {
