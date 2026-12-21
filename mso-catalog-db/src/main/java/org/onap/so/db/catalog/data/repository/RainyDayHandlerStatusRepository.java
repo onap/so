@@ -29,12 +29,13 @@ import org.springframework.data.rest.core.annotation.RepositoryRestResource;
 @RepositoryRestResource(collectionResourceRel = "rainy_day_handler_macro", path = "rainy_day_handler_macro")
 public interface RainyDayHandlerStatusRepository extends JpaRepository<RainyDayHandlerStatus, Integer> {
 
-    @Query(value = "SELECT * FROM rainy_day_handler_macro WHERE (FLOW_NAME = :flowName ) AND SERVICE_TYPE IN (:serviceType ,'*') "
-            + " AND VNF_TYPE IN ( :vnfType , '*') AND ERROR_CODE IN (:errorCode  ,'*') AND WORK_STEP IN (:workStep , '*' ) "
-            + " AND ( :errorMessage REGEXP rainy_day_handler_macro.REG_EX_ERROR_MESSAGE OR REG_EX_ERROR_MESSAGE = '*') "
-            + " AND SERVICE_ROLE IN ( :serviceRole , '*') "
-            + " ORDER BY CASE WHEN :errorMessage REGEXP REG_EX_ERROR_MESSAGE THEN 0 WHEN ERROR_CODE != '*' THEN 1 WHEN VNF_TYPE != '*' THEN 2 WHEN SERVICE_TYPE != '*' THEN 3 WHEN SERVICE_ROLE != '*' THEN 4 ELSE 5 END LIMIT 1;",
-            nativeQuery = true)
+    @Query("from RainyDayHandlerStatus r where r.flowName = :flowName and r.serviceType in (:serviceType, '*') "
+            + "and r.vnfType in (:vnfType, '*') and r.errorCode in (:errorCode, '*') and r.workStep in (:workStep, '*') "
+            + "and (r.errorMessage = '*' or catalog_error_matches(:errorMessage, r.errorMessage)) "
+            + "and r.serviceRole in (:serviceRole, '*') order by case "
+            + "when catalog_error_matches(:errorMessage, r.errorMessage) then 0 when r.errorCode <> '*' then 1 "
+            + "when r.vnfType <> '*' then 2 when r.serviceType <> '*' then 3 when r.serviceRole <> '*' then 4 "
+            + "else 5 end, r.id limit 1")
     RainyDayHandlerStatus findRainyDayHandler(@Param("flowName") String flowName,
             @Param("serviceType") String serviceType, @Param("vnfType") String vnfType,
             @Param("errorCode") String errorCode, @Param("workStep") String workStep,

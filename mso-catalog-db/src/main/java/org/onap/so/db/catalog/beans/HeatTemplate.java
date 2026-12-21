@@ -32,7 +32,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
-import jakarta.persistence.Lob;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
@@ -60,8 +59,7 @@ public class HeatTemplate implements Serializable {
     @Column(name = "NAME", length = 200)
     private String templateName;
 
-    @Lob
-    @Column(name = "BODY", columnDefinition = "LONGTEXT")
+    @Column(name = "BODY", length = org.hibernate.Length.LONG32)
     private String templateBody = null;
 
     @Column(name = "TIMEOUT_MINUTES", length = 20)

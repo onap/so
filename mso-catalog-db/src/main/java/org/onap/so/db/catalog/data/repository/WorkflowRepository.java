@@ -46,7 +46,7 @@ public interface WorkflowRepository extends JpaRepository<Workflow, Integer> {
      * @param vnfResourceModelUUID UUID
      * @return List of Workflow
      */
-    @Query(value = "select b.* from vnf_resource_to_workflow a join workflow b where a.WORKFLOW_ID = b.ID and a.VNF_RESOURCE_MODEL_UUID = ?1",
+    @Query(value = "select b.* from vnf_resource_to_workflow a join workflow b on a.WORKFLOW_ID = b.ID where a.VNF_RESOURCE_MODEL_UUID = ?1",
             nativeQuery = true)
     List<Workflow> findWorkflowByVnfModelUUID(String vnfResourceModelUUID);
 
@@ -59,7 +59,7 @@ public interface WorkflowRepository extends JpaRepository<Workflow, Integer> {
      * @param pnfResourceModelUUID UUID
      * @return List of Workflow
      */
-    @Query(value = "select b.* from pnf_resource_to_workflow a join workflow b where a.WORKFLOW_ID = b.ID and a.PNF_RESOURCE_MODEL_UUID = ?1",
+    @Query(value = "select b.* from pnf_resource_to_workflow a join workflow b on a.WORKFLOW_ID = b.ID where a.PNF_RESOURCE_MODEL_UUID = ?1",
             nativeQuery = true)
     List<Workflow> findWorkflowByPnfModelUUID(String pnfResourceModelUUID);
 }

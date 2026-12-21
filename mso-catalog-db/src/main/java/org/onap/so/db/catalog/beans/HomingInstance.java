@@ -62,7 +62,7 @@ public class HomingInstance {
 
     @JsonProperty("oof_directives")
     @BusinessKey
-    @Column(name = "OOF_DIRECTIVES", columnDefinition = "LONGTEXT")
+    @Column(name = "OOF_DIRECTIVES", length = org.hibernate.Length.LONG32)
     private String oofDirectives;
 
     @Transient

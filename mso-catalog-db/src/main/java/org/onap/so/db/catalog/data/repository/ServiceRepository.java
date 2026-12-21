@@ -34,26 +34,10 @@ public interface ServiceRepository extends JpaRepository<Service, String> {
 
     Service findOneByModelName(String modelName);
 
-    /**
-     * This method will not work for versions greater than 255, as it is utilizing an ip address function to do the
-     * sorting
-     * 
-     * @param modelName
-     * @return
-     */
-    @Query(value = "SELECT * FROM service WHERE MODEL_NAME = ?1 ORDER BY INET_ATON(SUBSTRING_INDEX(CONCAT(MODEL_VERSION,'.0.0.0'),'.',4)) DESC LIMIT 1;",
-            nativeQuery = true)
+    @Query("from Service e where e.modelName = ?1 order by catalog_version_key(e.modelVersion) desc nulls last, e.modelUUID limit 1")
     Service findFirstByModelNameOrderByModelVersionDesc(String modelName);
 
-    /**
-     * This method will not work for versions greater than 255, as it is utilizing an ip address function to do the
-     * sorting
-     * 
-     * @param modelName
-     * @return
-     */
-    @Query(value = "SELECT * FROM service WHERE MODEL_NAME = ?1 ORDER BY INET_ATON(SUBSTRING_INDEX(CONCAT(MODEL_VERSION,'.0.0.0'),'.',4)) DESC LIMIT 1;",
-            nativeQuery = true)
+    @Query("from Service e where e.modelName = ?1 order by catalog_version_key(e.modelVersion) desc nulls last, e.modelUUID limit 1")
     Service findByModelNameOrderByModelVersionDesc(String modelName);
 
     Service findOneByModelNameAndModelVersion(String modelName, String modelVersion);
@@ -62,53 +46,21 @@ public interface ServiceRepository extends JpaRepository<Service, String> {
 
     Service findByServiceType(String serviceType);
 
-    /**
-     * This method will not work for versions greater than 255, as it is utilizing an ip address function to do the
-     * sorting
-     * 
-     * @param modelUUID
-     * @return
-     */
-    @Query(value = "SELECT * FROM service WHERE MODEL_UUID = ?1 ORDER BY INET_ATON(SUBSTRING_INDEX(CONCAT(MODEL_VERSION,'.0.0.0'),'.',4)) DESC LIMIT 1;",
-            nativeQuery = true)
+    @Query("from Service e where e.modelUUID = ?1")
     Service findFirstOneByModelUUIDOrderByModelVersionDesc(String modelUUID);
 
-    /**
-     * This method will not work for versions greater than 255, as it is utilizing an ip address function to do the
-     * sorting
-     * 
-     * @param modelUUID
-     * @return
-     */
-    @Query(value = "SELECT * FROM service WHERE MODEL_UUID = ?1 ORDER BY INET_ATON(SUBSTRING_INDEX(CONCAT(MODEL_VERSION,'.0.0.0'),'.',4)) DESC LIMIT 1;",
-            nativeQuery = true)
+    @Query("from Service e where e.modelUUID = ?1")
     Service findOneByModelUUIDOrderByModelVersionDesc(String modelUUID);
 
     Service findFirstByModelVersionAndModelInvariantUUID(String modelVersion, String modelInvariantUUID);
 
-    /**
-     * This method will not work for versions greater than 255, as it is utilizing an ip address function to do the
-     * sorting
-     * 
-     * @param modelInvariantUUID
-     * @return
-     */
-    @Query(value = "SELECT * FROM service WHERE MODEL_INVARIANT_UUID = ?1 ORDER BY INET_ATON(SUBSTRING_INDEX(CONCAT(MODEL_VERSION,'.0.0.0'),'.',4)) DESC LIMIT 1;",
-            nativeQuery = true)
+    @Query("from Service e where e.modelInvariantUUID = ?1 order by catalog_version_key(e.modelVersion) desc nulls last, e.modelUUID limit 1")
     Service findFirstByModelInvariantUUIDOrderByModelVersionDesc(String modelInvariantUUID);
 
     List<Service> findByModelUUID(String modelUUID);
 
     Service findOneByModelUUID(String modelUUID);
 
-    /**
-     * This method will not work for versions greater than 255, as it is utilizing an ip address function to do the
-     * sorting
-     * 
-     * @param modelInvariantUUID
-     * @return
-     */
-    @Query(value = "SELECT * FROM service WHERE MODEL_INVARIANT_UUID = ?1 ORDER BY INET_ATON(SUBSTRING_INDEX(CONCAT(MODEL_VERSION,'.0.0.0'),'.',4)) DESC;",
-            nativeQuery = true)
+    @Query("from Service e where e.modelInvariantUUID = ?1 order by catalog_version_key(e.modelVersion) desc nulls last, e.modelUUID")
     List<Service> findByModelInvariantUUIDOrderByModelVersionDesc(String modelInvariantUUID);
 }

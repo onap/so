@@ -26,7 +26,6 @@ import java.util.Date;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
-import jakarta.persistence.Lob;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.persistence.Temporal;
@@ -54,8 +53,7 @@ public class HeatEnvironment implements Serializable {
     @Column(name = "DESCRIPTION")
     private String description = null;
 
-    @Lob
-    @Column(name = "BODY", columnDefinition = "LONGTEXT")
+    @Column(name = "BODY", length = org.hibernate.Length.LONG32)
     private String environment = null;
 
     @Column(name = "ARTIFACT_CHECKSUM")

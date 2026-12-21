@@ -51,7 +51,7 @@ public class ServiceArtifact implements Serializable {
     @Column(name = "DESCRIPTION")
     private String description;
 
-    @Column(name = "CONTENT", columnDefinition = "LONGTEXT")
+    @Column(name = "CONTENT", length = org.hibernate.Length.LONG32)
     private String content;
 
     @Column(name = "CHECKSUM")
