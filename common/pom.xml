@@ -13,5 +13,6 @@
     <module>logger</module>
     <module>clients</module>
     <module>common</module>
+    <module>postgresql-test-support</module>
   </modules>
 </project>
