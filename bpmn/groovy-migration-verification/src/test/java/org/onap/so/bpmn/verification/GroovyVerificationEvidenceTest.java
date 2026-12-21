@@ -452,7 +452,7 @@ public class GroovyVerificationEvidenceTest {
     public void ownedDatabaseDirectoriesMustBeEmptyAfterTestForksExit() throws Exception {
         Path module = temporary.newFolder("module").toPath();
         assertTrue(remainingTestDatabases(module).isEmpty());
-        Path databases = module.resolve("target/groovy-migration-mariadb");
+        Path databases = module.resolve("target/postgresql-test-data");
         Files.createDirectories(databases);
         assertTrue(remainingTestDatabases(module).isEmpty());
 
@@ -477,7 +477,7 @@ public class GroovyVerificationEvidenceTest {
     }
 
     static List<String> remainingTestDatabases(Path directory) throws IOException {
-        Path databases = directory.resolve("target/groovy-migration-mariadb");
+        Path databases = directory.resolve("target/postgresql-test-data");
         if (!Files.isDirectory(databases)) {
             return new ArrayList<>();
         }

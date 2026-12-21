@@ -39,7 +39,7 @@ import javax.sql.DataSource;
 @EnableJpaRepositories(entityManagerFactoryRef = "requestEntityManagerFactory",
         transactionManagerRef = "requestTransactionManager", basePackages = {"org.onap.so.db.request.data.repository"})
 @Profile({"test"})
-public class InfraEmbeddedMariaDbConfig {
+public class InfraTestRequestDbConfig {
 
     @Primary
     @Bean(name = "requestEntityManagerFactory")
