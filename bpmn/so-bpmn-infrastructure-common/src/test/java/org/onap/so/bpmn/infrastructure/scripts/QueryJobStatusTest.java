@@ -37,8 +37,6 @@ import java.util.HashMap;
 import java.util.Map;
 import org.camunda.bpm.engine.delegate.BpmnError;
 import org.camunda.bpm.engine.delegate.DelegateExecution;
-import org.codehaus.groovy.runtime.GStringImpl;
-import org.codehaus.groovy.runtime.InvokerHelper;
 import org.json.JSONObject;
 import org.junit.Before;
 import org.junit.Test;
@@ -94,9 +92,9 @@ public class QueryJobStatusTest {
     }
 
     @Test
-    public void legacyInterpolatedJsonIsAccepted() {
-        variables.put("esrInfo", new GStringImpl(new Object[] {false}, new String[] {"{\"enabled\":", "}"}));
-        variables.put("serviceInfo", new GStringImpl(new Object[] {0}, new String[] {"{\"count\":", "}"}));
+    public void jsonCharSequencesAreAccepted() {
+        variables.put("esrInfo", new StringBuilder("{\"enabled\":false}"));
+        variables.put("serviceInfo", new StringBuilder("{\"count\":0}"));
 
         script.preProcessRequest(execution);
 
@@ -142,12 +140,12 @@ public class QueryJobStatusTest {
     }
 
     @Test
-    public void legacyGroovyCallersCanCustomizeProcessorProperties() {
+    public void processorPropertiesCanBeCustomized() {
         ExceptionUtil handler = mock(ExceptionUtil.class);
         JsonUtils jsonUtil = new JsonUtils();
-        InvokerHelper.setProperty(script, "exceptionUtil", handler);
-        InvokerHelper.setProperty(script, "jsonUtil", jsonUtil);
-        assertSame(jsonUtil, InvokerHelper.getProperty(script, "jsonUtil"));
+        script.setExceptionUtil(handler);
+        script.setJsonUtil(jsonUtil);
+        assertSame(jsonUtil, script.getJsonUtil());
         variables.put("esrInfo", "not-json");
 
         script.preProcessRequest(execution);

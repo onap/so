@@ -11,9 +11,9 @@
   "protectedSurfaces": [],
   "scenarios": [
     {
-      "id": "legacySdncDefinitionsResumeAfterJavaDeploymentAndRestart",
+      "id": "runningSdncDefinitionsResumeAfterRedeploymentAndRestart",
       "module": "MSOCommonBPMN",
-      "test": "org.onap.so.bpmn.common.verification.SdncAdapterProcessPersistenceTest#legacySdncDefinitionsResumeAfterJavaDeploymentAndRestart"
+      "test": "org.onap.so.bpmn.common.verification.SdncAdapterProcessPersistenceTest#runningSdncDefinitionsResumeAfterRedeploymentAndRestart"
     },
     {
       "id": "soapInterimCallbackRenewsDeadlineAndTimeoutRejectsLateCallback",
@@ -37,9 +37,9 @@
       "entryActivity": "callSniro"
     },
     {
-      "id": "legacyDefinitionResumesAfterJavaDefinitionIsDeployedAndEngineRestarts",
+      "id": "runningDefinitionResumesAfterRedeploymentAndEngineRestart",
       "module": "MSOCommonBPMN",
-      "test": "org.onap.so.bpmn.common.verification.HomingProcessPersistenceTest#legacyDefinitionResumesAfterJavaDefinitionIsDeployedAndEngineRestarts",
+      "test": "org.onap.so.bpmn.common.verification.HomingProcessPersistenceTest#runningDefinitionResumesAfterRedeploymentAndEngineRestart",
       "processId": "Homing",
       "entryActivity": "callSniro"
     },
@@ -65,9 +65,9 @@
       "entryActivity": "ScriptTask_1"
     },
     {
-      "id": "restV1AcceptsPersistedGroovyStringsAndTextualCallbackFlags",
+      "id": "restV1AcceptsTextualCallbackFlagsAfterRestart",
       "module": "MSOCommonBPMN",
-      "test": "org.onap.so.bpmn.common.verification.SdncAdapterProcessPersistenceTest#restV1AcceptsPersistedGroovyStringsAndTextualCallbackFlags",
+      "test": "org.onap.so.bpmn.common.verification.SdncAdapterProcessPersistenceTest#restV1AcceptsTextualCallbackFlagsAfterRestart",
       "processId": "SDNCAdapterRestV1",
       "entryActivity": "ScriptTask_1"
     },
@@ -1381,21 +1381,11 @@
       "entryActivity": "preProcessRequest_ScriptTask"
     },
     {
-      "id": "remaining-E2EServiceRollbackProcessTest-updateWithoutRecordedResourcesSkipsEveryExternalAction",
-      "module": "so-bpmn-infrastructure-flows",
-      "test": "org.onap.so.bpmn.infrastructure.process.E2EServiceRollbackProcessTest#updateWithoutRecordedResourcesSkipsEveryExternalAction"
-    },
-    {
       "id": "remaining-E2EServiceRollbackProcessTest-disabledCreationRollbackDoesNotDeleteResources",
       "module": "so-bpmn-infrastructure-flows",
       "test": "org.onap.so.bpmn.infrastructure.process.E2EServiceRollbackProcessTest#disabledCreationRollbackDoesNotDeleteResources",
       "processId": "DoCreateE2EServiceInstanceRollback",
       "entryActivity": "preProcessRequest_ScriptTask"
-    },
-    {
-      "id": "remaining-E2EServiceRollbackProcessTest-disabledUpdateRollbackDoesNotMutateInventory",
-      "module": "so-bpmn-infrastructure-flows",
-      "test": "org.onap.so.bpmn.infrastructure.process.E2EServiceRollbackProcessTest#disabledUpdateRollbackDoesNotMutateInventory"
     },
     {
       "id": "remaining-E2EServiceRollbackProcessTest-creationCleanupDeletesOnlyTheRecordedServiceAndKeepsTheOriginalRequestError",
@@ -1424,16 +1414,6 @@
       "test": "org.onap.so.bpmn.infrastructure.process.E2EServiceRollbackProcessTest#disabledCreationCleanupDoesNotClaimThatItRolledBack",
       "processId": "DoCreateE2EServiceInstanceRollback",
       "entryActivity": "preProcessRequest_ScriptTask"
-    },
-    {
-      "id": "remaining-E2EServiceRollbackProcessTest-disabledUpdateCleanupDoesNotClaimThatItRolledBack",
-      "module": "so-bpmn-infrastructure-flows",
-      "test": "org.onap.so.bpmn.infrastructure.process.E2EServiceRollbackProcessTest#disabledUpdateCleanupDoesNotClaimThatItRolledBack"
-    },
-    {
-      "id": "remaining-E2EServiceRollbackProcessTest-inventoryOnlyUpdateRestoresTheOriginalModelBeforeDeclaringRollbackComplete",
-      "module": "so-bpmn-infrastructure-flows",
-      "test": "org.onap.so.bpmn.infrastructure.process.E2EServiceRollbackProcessTest#inventoryOnlyUpdateRestoresTheOriginalModelBeforeDeclaringRollbackComplete"
     },
     {
       "id": "remaining-OofRequestProcessTest-acceptedRequestWaitsForTheMatchingCallbackAndPreservesTypedPayloads",

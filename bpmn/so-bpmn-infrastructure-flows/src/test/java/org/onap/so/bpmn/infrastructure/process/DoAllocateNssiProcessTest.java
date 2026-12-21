@@ -67,6 +67,7 @@ import org.onap.so.beans.nsmf.SliceTaskParamsAdapter;
 import org.onap.so.beans.nsmf.SliceProfileAdapter;
 import org.onap.so.beans.nsmf.oof.SubnetType;
 import org.onap.so.bpmn.core.WorkflowException;
+import org.onap.so.bpmn.infrastructure.scripts.DoAllocateNSSI;
 import org.springframework.beans.factory.annotation.Autowired;
 
 public class DoAllocateNssiProcessTest extends BaseBPMNTest {
@@ -185,20 +186,18 @@ public class DoAllocateNssiProcessTest extends BaseBPMNTest {
     }
 
     @Test
-    public void pausedLegacyDefinitionCanStillModifyAnExistingNssiAfterNewDeployment() {
-        // Recreate the legacy script entry point behind a wait state so its definition stays pinned on resume.
-        Deployment legacy = repositoryService.createDeployment()
-                .addModelInstance("LegacyDoAllocateNSSI.bpmn",
-                        Bpmn.createExecutableProcess(PROCESS).startEvent().userTask("pauseBeforeAllocation")
-                                .scriptTask("ScriptTask_0n2z0z7").scriptFormat("groovy")
-                                .scriptText("import org.onap.so.bpmn.infrastructure.scripts.DoAllocateNSSI\n"
-                                        + "new DoAllocateNSSI().preProcessRequest(execution)")
-                                .endEvent().done())
-                .deploy();
+    public void pausedDefinitionCanStillModifyAnExistingNssiAfterRedeployment() {
+        // Place the production delegate after a wait state so an instance can resume after redeployment.
+        Deployment initial =
+                repositoryService.createDeployment()
+                        .addModelInstance("PausedDoAllocateNSSI.bpmn", Bpmn.createExecutableProcess(PROCESS)
+                                .startEvent().userTask("pauseBeforeAllocation").serviceTask("ScriptTask_0n2z0z7")
+                                .camundaClass(DoAllocateNSSI.PreProcessRequest.class.getName()).endEvent().done())
+                        .deploy();
         Deployment replacement = null;
         try {
             ProcessDefinition original =
-                    repositoryService.createProcessDefinitionQuery().deploymentId(legacy.getId()).singleResult();
+                    repositoryService.createProcessDefinitionQuery().deploymentId(initial.getId()).singleResult();
             Map<String, Object> input = inputs(SubnetType.CN, true);
             input.put("isNSIOptionAvailable", "true");
             ProcessInstance process = runtimeService.startProcessInstanceById(original.getId(), input);
@@ -224,7 +223,7 @@ public class DoAllocateNssiProcessTest extends BaseBPMNTest {
             if (replacement != null) {
                 repositoryService.deleteDeployment(replacement.getId(), true);
             }
-            repositoryService.deleteDeployment(legacy.getId(), true);
+            repositoryService.deleteDeployment(initial.getId(), true);
         }
     }
 

@@ -24,10 +24,14 @@ import static org.junit.Assert.assertEquals;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import org.camunda.bpm.engine.delegate.DelegateExecution;
+import org.camunda.bpm.engine.delegate.JavaDelegate;
 import org.camunda.bpm.engine.test.Deployment;
 import org.camunda.bpm.engine.variable.impl.VariableMapImpl;
 import org.junit.Ignore;
 import org.junit.Test;
+import org.onap.so.bpmn.common.workflow.context.WorkflowCallbackResponse;
+import org.onap.so.bpmn.common.workflow.context.WorkflowContextHolder;
 import org.onap.so.bpmn.common.workflow.context.WorkflowResponse;
 import org.onap.so.bpmn.common.workflow.service.WorkflowAsyncResource;
 
@@ -82,5 +86,16 @@ public class WorkflowAsyncResourceTest extends WorkflowTest {
         workflowResource.startProcessInstanceByKey(processKey, variableMap);
     }
 
-
+    public static class SendResponse implements JavaDelegate {
+        @Override
+        public void execute(DelegateExecution execution) {
+            WorkflowCallbackResponse callback = new WorkflowCallbackResponse();
+            callback.setStatusCode(200);
+            callback.setMessage("Success");
+            callback.setResponse("Received the request, the process is getting executed, request message"
+                    + execution.getVariable("testAsyncRequestMsg"));
+            WorkflowContextHolder.getInstance().processCallback("testAsyncProcess", execution.getProcessInstanceId(),
+                    (String) execution.getVariable("mso-request-id"), callback);
+        }
+    }
 }

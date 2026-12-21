@@ -27,7 +27,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import java.util.Collections;
 import org.camunda.bpm.engine.delegate.DelegateExecution;
-import org.codehaus.groovy.runtime.InvokerHelper;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
 import org.onap.so.bpmn.core.domain.ModelInfo;
@@ -38,10 +37,10 @@ import org.onap.so.bpmn.mock.FileUtil;
 
 public class DecomposeServiceTest {
     @Test
-    public void preprocessingUsesThePrefixSetByALegacyGroovyCaller() {
+    public void preprocessingUsesTheConfiguredPrefix() {
         DecomposeService processor = new DecomposeService();
-        assertThat(InvokerHelper.getProperty(processor, "Prefix")).isEqualTo("DDS_");
-        InvokerHelper.setProperty(processor, "Prefix", "LEGACY_");
+        assertThat(processor.getPrefix()).isEqualTo("DDS_");
+        processor.setPrefix("CUSTOM_");
         DelegateExecution execution = mock(DelegateExecution.class);
         when(execution.getVariable("so.auth.username")).thenReturn("test-user");
         when(execution.getVariable("so.auth.password")).thenReturn("test-password");
@@ -49,7 +48,7 @@ public class DecomposeServiceTest {
 
         processor.preProcessRequest(execution);
 
-        verify(execution).setVariable("prefix", "LEGACY_");
+        verify(execution).setVariable("prefix", "CUSTOM_");
     }
 
     @Test
