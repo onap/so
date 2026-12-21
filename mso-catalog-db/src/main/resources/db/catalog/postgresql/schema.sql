@@ -7,7 +7,7 @@ CREATE TABLE activity_spec (
     name varchar(200) COLLATE catalog_ci NOT NULL,
     description varchar(1200) COLLATE catalog_ci NOT NULL,
     version double precision NOT NULL,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     PRIMARY KEY (id),
     UNIQUE (name, version)
 );
@@ -25,7 +25,7 @@ CREATE TABLE activity_spec_parameters (
     type varchar(200) COLLATE catalog_ci NOT NULL,
     direction varchar(200) COLLATE catalog_ci,
     description varchar(1200) COLLATE catalog_ci,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     PRIMARY KEY (id),
     UNIQUE (name, direction)
 );
@@ -62,7 +62,7 @@ CREATE TABLE allotted_resource (
     tosca_node_type varchar(200) COLLATE catalog_ci,
     subcategory varchar(200) COLLATE catalog_ci,
     description varchar(1200) COLLATE catalog_ci,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     PRIMARY KEY (model_uuid)
 );
 
@@ -80,7 +80,7 @@ CREATE TABLE allotted_resource_customization (
     min_instances integer,
     max_instances integer,
     ar_model_uuid varchar(200) COLLATE catalog_ci NOT NULL,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     resource_input varchar(20000) COLLATE catalog_ci,
     PRIMARY KEY (model_customization_uuid)
 );
@@ -101,7 +101,7 @@ CREATE TABLE ar_recipe (
     orchestration_uri varchar(200) COLLATE catalog_ci NOT NULL,
     ar_param_xsd varchar(200) COLLATE catalog_ci,
     recipe_timeout integer,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     PRIMARY KEY (id),
     UNIQUE (model_name, action, version_str)
 );
@@ -143,8 +143,8 @@ CREATE TABLE cloud_sites (
     platform varchar(50) COLLATE catalog_ci,
     orchestrator varchar(50) COLLATE catalog_ci,
     last_updated_by varchar(120) COLLATE catalog_ci,
-    creation_timestamp timestamp(0) with time zone DEFAULT CURRENT_TIMESTAMP,
-    update_timestamp timestamp(0) with time zone DEFAULT CURRENT_TIMESTAMP,
+    creation_timestamp timestamp(0) with time zone DEFAULT date_trunc('second', statement_timestamp()),
+    update_timestamp timestamp(0) with time zone DEFAULT date_trunc('second', statement_timestamp()),
     support_fabric boolean DEFAULT true NOT NULL,
     cloud_owner varchar(255) COLLATE catalog_ci,
     PRIMARY KEY (id)
@@ -157,8 +157,8 @@ CREATE TABLE cloudify_managers (
     password varchar(255) COLLATE catalog_ci,
     version varchar(20) COLLATE catalog_ci,
     last_updated_by varchar(120) COLLATE catalog_ci,
-    creation_timestamp timestamp(0) with time zone DEFAULT CURRENT_TIMESTAMP,
-    update_timestamp timestamp(0) with time zone DEFAULT CURRENT_TIMESTAMP,
+    creation_timestamp timestamp(0) with time zone DEFAULT date_trunc('second', statement_timestamp()),
+    update_timestamp timestamp(0) with time zone DEFAULT date_trunc('second', statement_timestamp()),
     PRIMARY KEY (id)
 );
 
@@ -169,7 +169,7 @@ CREATE TABLE collection_network_resource_customization (
     network_type varchar(45) COLLATE catalog_ci,
     network_role varchar(200) COLLATE catalog_ci,
     network_scope varchar(45) COLLATE catalog_ci,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     network_resource_model_uuid varchar(200) COLLATE catalog_ci NOT NULL,
     instance_group_model_uuid varchar(200) COLLATE catalog_ci,
     crc_model_customization_uuid varchar(200) COLLATE catalog_ci NOT NULL,
@@ -183,7 +183,7 @@ CREATE TABLE collection_resource (
     model_version varchar(20) COLLATE catalog_ci NOT NULL,
     tosca_node_type varchar(200) COLLATE catalog_ci NOT NULL,
     description varchar(1200) COLLATE catalog_ci,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     PRIMARY KEY (model_uuid)
 );
 
@@ -194,7 +194,7 @@ CREATE TABLE collection_resource_customization (
     object_type varchar(200) COLLATE catalog_ci NOT NULL,
     function varchar(200) COLLATE catalog_ci,
     collection_resource_type varchar(200) COLLATE catalog_ci,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     cr_model_uuid varchar(200) COLLATE catalog_ci NOT NULL,
     PRIMARY KEY (model_customization_uuid)
 );
@@ -211,7 +211,7 @@ CREATE TABLE collection_resource_instance_group_customization (
     function varchar(200) COLLATE catalog_ci,
     description varchar(1200) COLLATE catalog_ci,
     subinterface_network_quantity integer,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     PRIMARY KEY (collection_resource_customization_model_uuid, instance_group_model_uuid)
 );
 
@@ -222,7 +222,7 @@ CREATE TABLE configuration (
     model_name varchar(200) COLLATE catalog_ci NOT NULL,
     tosca_node_type varchar(200) COLLATE catalog_ci NOT NULL,
     description varchar(1200) COLLATE catalog_ci,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     PRIMARY KEY (model_uuid)
 );
 
@@ -233,7 +233,7 @@ CREATE TABLE configuration_customization (
     configuration_type varchar(200) COLLATE catalog_ci,
     configuration_role varchar(200) COLLATE catalog_ci,
     configuration_function varchar(200) COLLATE catalog_ci,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     configuration_model_uuid varchar(200) COLLATE catalog_ci NOT NULL,
     service_proxy_customization_model_customization_uuid varchar(200) COLLATE catalog_ci,
     configuration_customization_model_customization_id integer,
@@ -257,7 +257,7 @@ CREATE TABLE cvnfc_configuration_customization (
     configuration_role varchar(200) COLLATE catalog_ci,
     configuration_function varchar(200) COLLATE catalog_ci,
     policy_name varchar(200) COLLATE catalog_ci,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     configuration_model_uuid varchar(200) COLLATE catalog_ci NOT NULL,
     cvnfc_customization_id integer NOT NULL,
     PRIMARY KEY (id)
@@ -275,7 +275,7 @@ CREATE TABLE cvnfc_customization (
     description varchar(1200) COLLATE catalog_ci,
     nfc_function varchar(200) COLLATE catalog_ci,
     nfc_naming_code varchar(200) COLLATE catalog_ci,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     vnfc_cust_model_customization_uuid varchar(200) COLLATE catalog_ci,
     vf_module_customization_id integer NOT NULL,
     PRIMARY KEY (id)
@@ -298,7 +298,7 @@ CREATE TABLE heat_environment (
     description varchar(1200) COLLATE catalog_ci,
     body text COLLATE catalog_ci NOT NULL,
     artifact_checksum varchar(200) COLLATE catalog_ci DEFAULT 'MANUAL RECORD' NOT NULL,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     PRIMARY KEY (artifact_uuid)
 );
 
@@ -309,7 +309,7 @@ CREATE TABLE heat_files (
     description varchar(1200) COLLATE catalog_ci,
     body text COLLATE catalog_ci NOT NULL,
     artifact_checksum varchar(200) COLLATE catalog_ci DEFAULT 'MANUAL RECORD' NOT NULL,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     PRIMARY KEY (artifact_uuid)
 );
 
@@ -328,7 +328,7 @@ CREATE TABLE heat_template (
     body text COLLATE catalog_ci NOT NULL,
     timeout_minutes integer,
     artifact_checksum varchar(200) COLLATE catalog_ci DEFAULT 'MANUAL RECORD' NOT NULL,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     PRIMARY KEY (artifact_uuid)
 );
 
@@ -360,8 +360,8 @@ CREATE TABLE identity_services (
     identity_server_type varchar(50) COLLATE catalog_ci,
     identity_authentication_type varchar(50) COLLATE catalog_ci,
     last_updated_by varchar(120) COLLATE catalog_ci,
-    creation_timestamp timestamp(0) with time zone DEFAULT CURRENT_TIMESTAMP,
-    update_timestamp timestamp(0) with time zone DEFAULT CURRENT_TIMESTAMP,
+    creation_timestamp timestamp(0) with time zone DEFAULT date_trunc('second', statement_timestamp()),
+    update_timestamp timestamp(0) with time zone DEFAULT date_trunc('second', statement_timestamp()),
     project_domain_name varchar(255) COLLATE catalog_ci,
     user_domain_name varchar(255) COLLATE catalog_ci,
     admin_project_domain_name varchar(255) COLLATE catalog_ci DEFAULT 'Default' NOT NULL,
@@ -376,7 +376,7 @@ CREATE TABLE instance_group (
     tosca_node_type varchar(200) COLLATE catalog_ci,
     role varchar(200) COLLATE catalog_ci NOT NULL,
     object_type varchar(200) COLLATE catalog_ci NOT NULL,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     cr_model_uuid varchar(200) COLLATE catalog_ci,
     instance_group_type varchar(200) COLLATE catalog_ci NOT NULL,
     PRIMARY KEY (model_uuid)
@@ -391,7 +391,7 @@ CREATE TABLE model (
     model_type varchar(20) COLLATE catalog_ci,
     model_version varchar(20) COLLATE catalog_ci,
     model_version_id varchar(40) COLLATE catalog_ci,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     recipe integer,
     PRIMARY KEY (id),
     UNIQUE (model_type, model_version_id)
@@ -406,7 +406,7 @@ CREATE TABLE model_recipe (
     orchestration_uri varchar(20) COLLATE catalog_ci,
     model_param_xsd varchar(20) COLLATE catalog_ci,
     recipe_timeout integer,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     PRIMARY KEY (id),
     UNIQUE (model_id, action)
 );
@@ -420,7 +420,7 @@ CREATE TABLE network_recipe (
     network_param_xsd varchar(2048) COLLATE catalog_ci,
     recipe_timeout integer,
     service_type varchar(45) COLLATE catalog_ci,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     version_str varchar(20) COLLATE catalog_ci NOT NULL,
     resource_category varchar(200) COLLATE catalog_ci,
     resource_sub_category varchar(200) COLLATE catalog_ci,
@@ -440,7 +440,7 @@ CREATE TABLE network_resource (
     aic_version_min varchar(20) COLLATE catalog_ci,
     aic_version_max varchar(20) COLLATE catalog_ci,
     orchestration_mode varchar(20) COLLATE catalog_ci DEFAULT 'HEAT' NOT NULL,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     resource_category varchar(200) COLLATE catalog_ci,
     resource_sub_category varchar(200) COLLATE catalog_ci,
     PRIMARY KEY (model_uuid)
@@ -453,7 +453,7 @@ CREATE TABLE network_resource_customization (
     network_type varchar(45) COLLATE catalog_ci,
     network_role varchar(200) COLLATE catalog_ci,
     network_scope varchar(45) COLLATE catalog_ci,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     network_resource_model_uuid varchar(200) COLLATE catalog_ci NOT NULL,
     resource_input varchar(20000) COLLATE catalog_ci,
     PRIMARY KEY (model_customization_uuid)
@@ -513,7 +513,7 @@ CREATE TABLE orchestration_status_state_transition_directive (
 CREATE TABLE pnf_resource (
     orchestration_mode varchar(20) COLLATE catalog_ci,
     description varchar(1200) COLLATE catalog_ci,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     model_uuid varchar(200) COLLATE catalog_ci NOT NULL,
     model_invariant_uuid varchar(200) COLLATE catalog_ci,
     model_version varchar(20) COLLATE catalog_ci NOT NULL,
@@ -531,7 +531,7 @@ CREATE TABLE pnf_resource_customization (
     nf_role varchar(200) COLLATE catalog_ci,
     nf_function varchar(200) COLLATE catalog_ci,
     nf_naming_code varchar(200) COLLATE catalog_ci,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     pnf_resource_model_uuid varchar(200) COLLATE catalog_ci NOT NULL,
     multi_stage_design varchar(20) COLLATE catalog_ci,
     resource_input varchar(2000) COLLATE catalog_ci,
@@ -563,8 +563,8 @@ CREATE TABLE processing_flags (
     value varchar(200) COLLATE catalog_ci NOT NULL,
     endpoint varchar(200) COLLATE catalog_ci NOT NULL,
     description text COLLATE catalog_ci NOT NULL,
-    creation_timestamp timestamp(0) with time zone DEFAULT CURRENT_TIMESTAMP,
-    update_timestamp timestamp(0) with time zone DEFAULT CURRENT_TIMESTAMP,
+    creation_timestamp timestamp(0) with time zone DEFAULT date_trunc('second', statement_timestamp()),
+    update_timestamp timestamp(0) with time zone DEFAULT date_trunc('second', statement_timestamp()),
     PRIMARY KEY (id),
     UNIQUE (flag)
 );
@@ -589,7 +589,7 @@ CREATE TABLE service (
     model_invariant_uuid varchar(200) COLLATE catalog_ci NOT NULL,
     model_version varchar(20) COLLATE catalog_ci NOT NULL,
     description varchar(1200) COLLATE catalog_ci,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     tosca_csar_artifact_uuid varchar(200) COLLATE catalog_ci,
     service_type varchar(200) COLLATE catalog_ci,
     service_role varchar(200) COLLATE catalog_ci,
@@ -616,7 +616,7 @@ CREATE TABLE service_artifact (
     description varchar(200) COLLATE catalog_ci,
     content text COLLATE catalog_ci,
     checksum varchar(200) COLLATE catalog_ci,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()),
     service_model_uuid varchar(200) COLLATE catalog_ci NOT NULL,
     PRIMARY KEY (artifact_uuid)
 );
@@ -639,7 +639,7 @@ CREATE TABLE service_proxy_customization (
     tosca_node_type varchar(200) COLLATE catalog_ci NOT NULL,
     description varchar(1200) COLLATE catalog_ci,
     source_service_model_uuid varchar(200) COLLATE catalog_ci NOT NULL,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     PRIMARY KEY (model_customization_uuid)
 );
 
@@ -658,7 +658,7 @@ CREATE TABLE service_recipe (
     service_param_xsd varchar(2048) COLLATE catalog_ci,
     recipe_timeout integer,
     service_timeout_interim integer,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     service_model_uuid varchar(200) COLLATE catalog_ci NOT NULL,
     PRIMARY KEY (id),
     UNIQUE (service_model_uuid, action)
@@ -679,7 +679,7 @@ CREATE TABLE tosca_csar (
     description varchar(1200) COLLATE catalog_ci,
     artifact_checksum varchar(200) COLLATE catalog_ci NOT NULL,
     url varchar(200) COLLATE catalog_ci NOT NULL,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     PRIMARY KEY (artifact_uuid)
 );
 
@@ -693,7 +693,7 @@ CREATE TABLE user_parameters (
     is_required boolean NOT NULL,
     max_length integer,
     allowable_chars varchar(200) COLLATE catalog_ci,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     PRIMARY KEY (id),
     UNIQUE (name)
 );
@@ -707,7 +707,7 @@ CREATE TABLE vf_module (
     is_base boolean NOT NULL,
     heat_template_artifact_uuid varchar(200) COLLATE catalog_ci,
     vol_heat_template_artifact_uuid varchar(200) COLLATE catalog_ci,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     vnf_resource_model_uuid varchar(200) COLLATE catalog_ci NOT NULL,
     PRIMARY KEY (model_uuid, vnf_resource_model_uuid)
 );
@@ -722,7 +722,7 @@ CREATE TABLE vf_module_customization (
     availability_zone_count integer,
     heat_environment_artifact_uuid varchar(200) COLLATE catalog_ci,
     vol_environment_artifact_uuid varchar(200) COLLATE catalog_ci,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     vf_module_model_uuid varchar(200) COLLATE catalog_ci NOT NULL,
     vnf_resource_customization_id integer NOT NULL,
     skip_post_instantiation_configuration boolean DEFAULT true NOT NULL,
@@ -740,7 +740,7 @@ CREATE TABLE vnf_components (
     component_type varchar(20) COLLATE catalog_ci NOT NULL,
     heat_template_id integer,
     heat_environment_id integer,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     PRIMARY KEY (vnf_id, component_type)
 );
 
@@ -755,7 +755,7 @@ CREATE TABLE vnf_components_recipe (
     orchestration_uri varchar(256) COLLATE catalog_ci NOT NULL,
     vnf_component_param_xsd varchar(2048) COLLATE catalog_ci,
     recipe_timeout integer,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()),
     vf_module_model_uuid varchar(200) COLLATE catalog_ci,
     PRIMARY KEY (id),
     UNIQUE (vf_module_model_uuid, vnf_component_type, action, version)
@@ -771,7 +771,7 @@ CREATE TABLE vnf_recipe (
     orchestration_uri varchar(256) COLLATE catalog_ci NOT NULL,
     vnf_param_xsd varchar(2048) COLLATE catalog_ci,
     recipe_timeout integer,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()),
     vf_module_id varchar(100) COLLATE catalog_ci,
     PRIMARY KEY (id),
     UNIQUE (vf_module_id, action, version_str)
@@ -780,7 +780,7 @@ CREATE TABLE vnf_recipe (
 CREATE TABLE vnf_resource (
     orchestration_mode varchar(20) COLLATE catalog_ci DEFAULT 'HEAT' NOT NULL,
     description varchar(1200) COLLATE catalog_ci,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     model_uuid varchar(200) COLLATE catalog_ci NOT NULL,
     aic_version_min varchar(20) COLLATE catalog_ci,
     aic_version_max varchar(20) COLLATE catalog_ci,
@@ -806,7 +806,7 @@ CREATE TABLE vnf_resource_customization (
     nf_function varchar(200) COLLATE catalog_ci,
     nf_naming_code varchar(200) COLLATE catalog_ci,
     multi_stage_design varchar(20) COLLATE catalog_ci,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     vnf_resource_model_uuid varchar(200) COLLATE catalog_ci NOT NULL,
     service_model_uuid varchar(200) COLLATE catalog_ci NOT NULL,
     resource_input varchar(20000) COLLATE catalog_ci,
@@ -837,7 +837,7 @@ CREATE TABLE vnfc_customization (
     model_name varchar(200) COLLATE catalog_ci NOT NULL,
     tosca_node_type varchar(200) COLLATE catalog_ci NOT NULL,
     description varchar(1200) COLLATE catalog_ci,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     resource_input varchar(20000) COLLATE catalog_ci,
     vnfc_instance_group_customization_id integer,
     PRIMARY KEY (model_customization_uuid)
@@ -848,7 +848,7 @@ CREATE TABLE vnfc_instance_group_customization (
     instance_group_model_uuid varchar(200) COLLATE catalog_ci NOT NULL,
     function varchar(200) COLLATE catalog_ci,
     description varchar(1200) COLLATE catalog_ci,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     vnf_resource_customization_id integer NOT NULL,
     PRIMARY KEY (id)
 );
@@ -866,7 +866,7 @@ CREATE TABLE workflow (
     source varchar(200) COLLATE catalog_ci NOT NULL,
     timeout_minutes integer,
     artifact_checksum varchar(200) COLLATE catalog_ci DEFAULT 'MANUAL RECORD' NOT NULL,
-    creation_timestamp timestamp(0) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()) NOT NULL,
     PRIMARY KEY (id),
     UNIQUE (artifact_uuid, name, version, source)
 );

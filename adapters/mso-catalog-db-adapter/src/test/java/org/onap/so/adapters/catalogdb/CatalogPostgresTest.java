@@ -22,6 +22,8 @@ package org.onap.so.adapters.catalogdb;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
+import java.sql.Connection;
+import java.sql.Statement;
 import javax.sql.DataSource;
 import liquibase.integration.spring.SpringLiquibase;
 import org.junit.Test;
@@ -46,7 +48,12 @@ public class CatalogPostgresTest {
 
     @Test
     public void installsEffectiveCatalogAndPreservesSiteDataOnRestart() throws Exception {
-        try (PostgresDatabase db = PostgresDatabase.start()) {
+        try (PostgresDatabase db = PostgresDatabase.start();
+                Connection writer = db.getDataSource().getConnection();
+                Statement statement = writer.createStatement()) {
+            // The transaction predates schema installation, as a long-running SO transaction can.
+            writer.setAutoCommit(false);
+            statement.execute("select transaction_timestamp()");
             DataSource source = db.getDataSource();
             SpringLiquibase migration = new SpringLiquibase();
             migration.setDataSource(source);
@@ -72,8 +79,22 @@ public class CatalogPostgresTest {
             migration.afterPropertiesSet();
             assertEquals(554, count(sql, "insert into service_recipe (action, orchestration_uri, service_model_uuid) "
                     + "select 'site-only', '/site/workflow', min(model_uuid) from service returning id"));
+            assertStatementTime(statement, "insert into processing_flags(flag,value,endpoint,description) "
+                    + "values ('clock','on','local','test') returning creation_timestamp");
+            assertStatementTime(statement,
+                    "update processing_flags set value='off' where flag='clock' returning update_timestamp");
+            writer.rollback();
             exerciseRepositories(source, sql);
             assertEquals(1, count(sql, "select count(*) from service_recipe where description = 'operator override'"));
+        }
+    }
+
+    private void assertStatementTime(Statement statement, String writeReturningTimestamp) throws Exception {
+        String query = "with written(ts) as (" + writeReturningTimestamp
+                + ") select ts = date_trunc('second', statement_timestamp()) from written";
+        try (var result = statement.executeQuery(query)) {
+            assertTrue(result.next());
+            assertTrue("MariaDB stamps the statement's whole second", result.getBoolean(1));
         }
     }
 

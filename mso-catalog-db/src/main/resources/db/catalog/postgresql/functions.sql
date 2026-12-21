@@ -4,7 +4,7 @@ LANGUAGE plpgsql AS $$
 BEGIN
     IF NEW.update_timestamp IS NOT DISTINCT FROM OLD.update_timestamp
         AND NEW::text COLLATE "C" IS DISTINCT FROM OLD::text COLLATE "C" THEN
-        NEW.update_timestamp := statement_timestamp();
+        NEW.update_timestamp := date_trunc('second', statement_timestamp());
     END IF;
     RETURN NEW;
 END;
