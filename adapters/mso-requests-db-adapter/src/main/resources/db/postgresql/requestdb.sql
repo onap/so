@@ -1,0 +1,334 @@
+-- Fresh RequestDB as of the MariaDB V8.4 migration. No application seed rows.
+-- Preserve case-insensitive key lookups in databases created with a deterministic default collation.
+CREATE COLLATION request_ci (provider = icu, locale = 'sv-u-ks-level1', deterministic = false);
+
+CREATE TABLE shedlock (
+    name varchar(64) COLLATE request_ci NOT NULL,
+    lock_until timestamp(3) with time zone,
+    locked_at timestamp(3) with time zone,
+    locked_by varchar(255) COLLATE request_ci,
+    PRIMARY KEY (name)
+);
+
+CREATE TABLE activate_operational_env_per_distributionid_status (
+    distribution_id varchar(45) COLLATE request_ci NOT NULL,
+    distribution_id_status varchar(45) COLLATE request_ci,
+    distribution_id_error_reason varchar(250) COLLATE request_ci,
+    create_time timestamp(0) without time zone NOT NULL DEFAULT date_trunc('second', statement_timestamp()),
+    modify_time timestamp(0) without time zone,
+    operational_env_id varchar(45) COLLATE request_ci NOT NULL,
+    service_model_version_id varchar(45) COLLATE request_ci NOT NULL,
+    request_id varchar(45) COLLATE request_ci NOT NULL,
+    PRIMARY KEY (distribution_id)
+);
+
+CREATE TABLE activate_operational_env_service_model_distribution_status (
+    operational_env_id varchar(45) COLLATE request_ci NOT NULL,
+    service_model_version_id varchar(45) COLLATE request_ci NOT NULL,
+    request_id varchar(45) COLLATE request_ci NOT NULL,
+    service_mod_ver_final_distr_status varchar(45) COLLATE request_ci,
+    recovery_action varchar(30) COLLATE request_ci,
+    retry_count_left integer,
+    workload_context varchar(80) COLLATE request_ci NOT NULL,
+    create_time timestamp(0) without time zone NOT NULL DEFAULT date_trunc('second', statement_timestamp()),
+    modify_time timestamp(0) without time zone,
+    vnf_operational_env_id varchar(45) COLLATE request_ci NOT NULL,
+    PRIMARY KEY (operational_env_id, service_model_version_id, request_id)
+);
+
+CREATE TABLE archived_infra_requests (
+    request_id varchar(45) COLLATE request_ci NOT NULL,
+    client_request_id varchar(45) COLLATE request_ci,
+    request_status varchar(25) COLLATE request_ci,
+    status_message text COLLATE request_ci,
+    progress bigint,
+    start_time timestamp(0) without time zone,
+    end_time timestamp(0) without time zone,
+    source varchar(45) COLLATE request_ci,
+    vnf_id varchar(45) COLLATE request_ci,
+    vnf_name varchar(80) COLLATE request_ci,
+    vnf_type varchar(200) COLLATE request_ci,
+    service_type varchar(45) COLLATE request_ci,
+    aic_node_clli varchar(50) COLLATE request_ci,
+    tenant_id varchar(45) COLLATE request_ci,
+    vnf_params text COLLATE request_ci,
+    vnf_outputs text COLLATE request_ci,
+    request_body text COLLATE request_ci,
+    response_body text COLLATE request_ci,
+    last_modified_by varchar(100) COLLATE request_ci,
+    modify_time timestamp(0) without time zone,
+    volume_group_id varchar(45) COLLATE request_ci,
+    volume_group_name varchar(45) COLLATE request_ci,
+    vf_module_id varchar(45) COLLATE request_ci,
+    vf_module_name varchar(200) COLLATE request_ci,
+    vf_module_model_name varchar(200) COLLATE request_ci,
+    cloud_region varchar(50) COLLATE request_ci,
+    callback_url varchar(200) COLLATE request_ci,
+    correlator varchar(80) COLLATE request_ci,
+    network_id varchar(45) COLLATE request_ci,
+    network_name varchar(80) COLLATE request_ci,
+    network_type varchar(80) COLLATE request_ci,
+    request_scope varchar(45) COLLATE request_ci NOT NULL DEFAULT 'unknown',
+    request_action varchar(45) COLLATE request_ci NOT NULL DEFAULT 'unknown',
+    service_instance_id varchar(45) COLLATE request_ci,
+    service_instance_name varchar(80) COLLATE request_ci,
+    requestor_id varchar(50) COLLATE request_ci,
+    configuration_id varchar(45) COLLATE request_ci,
+    configuration_name varchar(200) COLLATE request_ci,
+    operational_env_id varchar(45) COLLATE request_ci,
+    operational_env_name varchar(200) COLLATE request_ci,
+    request_url varchar(500) COLLATE request_ci,
+    rollback_status_message text COLLATE request_ci,
+    flow_status text COLLATE request_ci,
+    retry_status_message text COLLATE request_ci,
+    instance_group_id varchar(45) COLLATE request_ci,
+    instance_group_name varchar(200) COLLATE request_ci,
+    original_request_id varchar(45) COLLATE request_ci,
+    ext_system_error_source varchar(80) COLLATE request_ci,
+    rollback_ext_system_error_source varchar(80) COLLATE request_ci,
+    pnf_id varchar(45) COLLATE request_ci,
+    pnf_name varchar(45) COLLATE request_ci,
+    tenant_name varchar(200) COLLATE request_ci,
+    product_family_name varchar(200) COLLATE request_ci,
+    resource_status_message text COLLATE request_ci,
+    workflow_name varchar(200) COLLATE request_ci,
+    operation_name varchar(200) COLLATE request_ci,
+    PRIMARY KEY (request_id),
+    CONSTRAINT uk_client_request_id UNIQUE (client_request_id)
+);
+
+CREATE TABLE cloud_api_requests (
+    id integer GENERATED BY DEFAULT AS IDENTITY,
+    request_body text COLLATE request_ci NOT NULL,
+    cloud_identifier varchar(200) COLLATE request_ci,
+    so_request_id varchar(45) COLLATE request_ci NOT NULL,
+    create_time timestamp(0) without time zone NOT NULL DEFAULT date_trunc('second', statement_timestamp()),
+    PRIMARY KEY (id)
+);
+
+CREATE TABLE infra_active_requests (
+    request_id varchar(45) COLLATE request_ci NOT NULL,
+    client_request_id varchar(45) COLLATE request_ci,
+    request_status varchar(25) COLLATE request_ci,
+    status_message text COLLATE request_ci,
+    progress bigint,
+    start_time timestamp(0) without time zone,
+    end_time timestamp(0) without time zone,
+    source varchar(45) COLLATE request_ci,
+    vnf_id varchar(45) COLLATE request_ci,
+    vnf_name varchar(80) COLLATE request_ci,
+    vnf_type varchar(200) COLLATE request_ci,
+    service_type varchar(45) COLLATE request_ci,
+    aic_node_clli varchar(50) COLLATE request_ci,
+    tenant_id varchar(45) COLLATE request_ci,
+    vnf_params text COLLATE request_ci,
+    vnf_outputs text COLLATE request_ci,
+    request_body text COLLATE request_ci,
+    response_body text COLLATE request_ci,
+    last_modified_by varchar(100) COLLATE request_ci,
+    modify_time timestamp(0) without time zone,
+    volume_group_id varchar(45) COLLATE request_ci,
+    volume_group_name varchar(45) COLLATE request_ci,
+    vf_module_id varchar(45) COLLATE request_ci,
+    vf_module_name varchar(200) COLLATE request_ci,
+    vf_module_model_name varchar(200) COLLATE request_ci,
+    cloud_region varchar(50) COLLATE request_ci,
+    callback_url varchar(200) COLLATE request_ci,
+    correlator varchar(80) COLLATE request_ci,
+    network_id varchar(45) COLLATE request_ci,
+    network_name varchar(80) COLLATE request_ci,
+    network_type varchar(80) COLLATE request_ci,
+    request_scope varchar(50) COLLATE request_ci NOT NULL,
+    request_action varchar(45) COLLATE request_ci NOT NULL DEFAULT 'unknown',
+    service_instance_id varchar(45) COLLATE request_ci,
+    service_instance_name varchar(80) COLLATE request_ci,
+    requestor_id varchar(50) COLLATE request_ci,
+    configuration_id varchar(45) COLLATE request_ci,
+    configuration_name varchar(200) COLLATE request_ci,
+    operational_env_id varchar(45) COLLATE request_ci,
+    operational_env_name varchar(200) COLLATE request_ci,
+    request_url varchar(500) COLLATE request_ci,
+    rollback_status_message text COLLATE request_ci,
+    flow_status text COLLATE request_ci,
+    retry_status_message text COLLATE request_ci,
+    instance_group_id varchar(45) COLLATE request_ci,
+    instance_group_name varchar(200) COLLATE request_ci,
+    original_request_id varchar(45) COLLATE request_ci,
+    ext_system_error_source varchar(80) COLLATE request_ci,
+    rollback_ext_system_error_source varchar(80) COLLATE request_ci,
+    pnf_id varchar(45) COLLATE request_ci,
+    pnf_name varchar(45) COLLATE request_ci,
+    tenant_name varchar(200) COLLATE request_ci,
+    product_family_name varchar(200) COLLATE request_ci,
+    resource_status_message text COLLATE request_ci,
+    workflow_name varchar(200) COLLATE request_ci,
+    operation_name varchar(200) COLLATE request_ci,
+    PRIMARY KEY (request_id),
+    CONSTRAINT uk_bhu6w8p7wvur4pin0gjw2d5ak UNIQUE (client_request_id)
+);
+
+CREATE TABLE instance_nfvo_mapping (
+    instance_id varchar(256) COLLATE request_ci NOT NULL,
+    nfvo_name varchar(256) COLLATE request_ci,
+    endpoint varchar(256) COLLATE request_ci,
+    username varchar(256) COLLATE request_ci,
+    password varchar(256) COLLATE request_ci,
+    api_root varchar(256) COLLATE request_ci,
+    job_id varchar(256) COLLATE request_ci,
+    PRIMARY KEY (instance_id)
+);
+
+CREATE TABLE operation_status (
+    service_id varchar(255) COLLATE request_ci NOT NULL,
+    operation_id varchar(255) COLLATE request_ci NOT NULL,
+    service_name varchar(255) COLLATE request_ci,
+    operation_type varchar(255) COLLATE request_ci,
+    user_id varchar(255) COLLATE request_ci,
+    result varchar(255) COLLATE request_ci,
+    operation_content varchar(255) COLLATE request_ci,
+    progress varchar(255) COLLATE request_ci,
+    reason varchar(255) COLLATE request_ci,
+    operate_at timestamp(0) without time zone,
+    finished_at timestamp(0) without time zone,
+    PRIMARY KEY (service_id, operation_id)
+);
+
+CREATE TABLE orchestration_task (
+    task_id varchar(200) COLLATE request_ci NOT NULL,
+    request_id varchar(200) COLLATE request_ci NOT NULL,
+    name varchar(200) COLLATE request_ci NOT NULL,
+    created_time timestamp(0) without time zone NOT NULL DEFAULT date_trunc('second', statement_timestamp()),
+    status varchar(200) COLLATE request_ci NOT NULL,
+    is_manual varchar(20) COLLATE request_ci NOT NULL,
+    params varchar(20000) COLLATE request_ci,
+    PRIMARY KEY (task_id)
+);
+
+CREATE TABLE request_processing_data (
+    id integer GENERATED BY DEFAULT AS IDENTITY,
+    so_request_id varchar(50) COLLATE request_ci NOT NULL,
+    grouping_id varchar(100) COLLATE request_ci,
+    name varchar(200) COLLATE request_ci NOT NULL,
+    value text COLLATE request_ci,
+    tag varchar(200) COLLATE request_ci NOT NULL,
+    create_time timestamp(0) without time zone NOT NULL DEFAULT date_trunc('second', statement_timestamp()),
+    is_data_internal boolean NOT NULL DEFAULT FALSE,
+    PRIMARY KEY (id),
+    CONSTRAINT uk_request_processing_data UNIQUE (so_request_id, grouping_id, tag, name)
+);
+
+CREATE TABLE resource_operation_status (
+    service_id varchar(255) COLLATE request_ci NOT NULL,
+    operation_id varchar(255) COLLATE request_ci NOT NULL,
+    resource_template_uuid varchar(255) COLLATE request_ci NOT NULL,
+    oper_type varchar(255) COLLATE request_ci,
+    resource_instance_id varchar(255) COLLATE request_ci,
+    job_id varchar(255) COLLATE request_ci,
+    status varchar(255) COLLATE request_ci,
+    progress varchar(255) COLLATE request_ci,
+    error_code varchar(255) COLLATE request_ci,
+    status_descripotion varchar(255) COLLATE request_ci,
+    PRIMARY KEY (service_id, operation_id, resource_template_uuid)
+);
+
+CREATE TABLE site_status (
+    site_name varchar(255) COLLATE request_ci NOT NULL,
+    status boolean,
+    creation_timestamp timestamp(0) without time zone DEFAULT date_trunc('second', statement_timestamp()),
+    PRIMARY KEY (site_name)
+);
+
+CREATE TABLE watchdog_distributionid_status (
+    distribution_id varchar(45) COLLATE request_ci NOT NULL,
+    distribution_id_status varchar(45) COLLATE request_ci,
+    create_time timestamp(0) without time zone NOT NULL DEFAULT date_trunc('second', statement_timestamp()),
+    modify_time timestamp(0) without time zone,
+    lock_version integer NOT NULL,
+    PRIMARY KEY (distribution_id)
+);
+
+CREATE TABLE watchdog_per_component_distribution_status (
+    distribution_id varchar(45) COLLATE request_ci NOT NULL,
+    component_name varchar(45) COLLATE request_ci NOT NULL,
+    component_distribution_status varchar(45) COLLATE request_ci,
+    create_time timestamp(0) without time zone NOT NULL DEFAULT date_trunc('second', statement_timestamp()),
+    modify_time timestamp(0) without time zone,
+    PRIMARY KEY (distribution_id, component_name)
+);
+
+CREATE TABLE watchdog_service_mod_ver_id_lookup (
+    distribution_id varchar(45) COLLATE request_ci NOT NULL,
+    service_model_version_id varchar(45) COLLATE request_ci NOT NULL,
+    distribution_notification text COLLATE request_ci,
+    consumer_id varchar(200) COLLATE request_ci,
+    create_time timestamp(0) without time zone NOT NULL DEFAULT date_trunc('second', statement_timestamp()),
+    modify_time timestamp(0) with time zone,
+    PRIMARY KEY (distribution_id)
+);
+
+CREATE INDEX fk_activate_op_env_per_distributionid_status__aoesmds1_idx ON activate_operational_env_per_distributionid_status (operational_env_id, service_model_version_id, request_id);
+CREATE INDEX fk_cloud_api_req_infra_requests ON cloud_api_requests (so_request_id);
+CREATE INDEX infra_active_requests__service_instance_id_idx ON infra_active_requests (service_instance_id);
+CREATE INDEX infra_active_requests__service_instance_name_idx ON infra_active_requests (service_instance_name);
+CREATE INDEX infra_active_requests__vnf_id_idx ON infra_active_requests (vnf_id);
+CREATE INDEX infra_active_requests__vnf_name_name_idx ON infra_active_requests (vnf_name);
+CREATE INDEX infra_active_requests__vf_module_id_idx ON infra_active_requests (vf_module_id);
+CREATE INDEX infra_active_requests__vf_module_name_idx ON infra_active_requests (vf_module_name);
+CREATE INDEX infra_active_requests__volume_group_id_idx ON infra_active_requests (volume_group_id);
+CREATE INDEX infra_active_requests__volume_group_name_idx ON infra_active_requests (volume_group_name);
+CREATE INDEX infra_active_requests__network_id_idx ON infra_active_requests (network_id);
+CREATE INDEX infra_active_requests__network_name_idx ON infra_active_requests (network_name);
+CREATE INDEX infra_active_requests__configuration_id_idx ON infra_active_requests (configuration_id);
+CREATE INDEX infra_active_requests__configuration_name_idx ON infra_active_requests (configuration_name);
+CREATE INDEX infra_active_requests__instance_group_id_idx ON infra_active_requests (instance_group_id);
+CREATE INDEX infra_active_requests__instance_group_name_idx ON infra_active_requests (instance_group_name);
+CREATE INDEX infra_active_requests__tenant_id_idx ON infra_active_requests (tenant_id);
+CREATE INDEX infra_active_requests__request_scope_idx ON infra_active_requests (request_scope);
+CREATE INDEX infra_active_requests__requestor_id_idx ON infra_active_requests (requestor_id);
+CREATE INDEX infra_active_requests__start_time_idx ON infra_active_requests (start_time);
+CREATE INDEX infra_active_requests__end_time_idx ON infra_active_requests (end_time);
+CREATE INDEX infra_active_requests__cloud_region_idx ON infra_active_requests (cloud_region);
+CREATE INDEX watchdog_service_mod_ver_id_lookup_serv_mod_ver_id_idx ON watchdog_service_mod_ver_id_lookup (service_model_version_id);
+
+ALTER TABLE activate_operational_env_per_distributionid_status
+    ADD constraint fk_activate_op_env_per_distributionid_status__aoesmds1 foreign key (operational_env_id, service_model_version_id, request_id) references activate_operational_env_service_model_distribution_status (operational_env_id, service_model_version_id, request_id) on delete cascade on update cascade;
+
+ALTER TABLE cloud_api_requests
+    ADD constraint fk_cloud_api_req_infra_requests foreign key (so_request_id) references infra_active_requests (request_id);
+
+ALTER TABLE watchdog_per_component_distribution_status
+    ADD constraint fk_watchdog_component_distribution_status_watchdog_distributi1 foreign key (distribution_id) references watchdog_distributionid_status (distribution_id) on delete cascade on update cascade;
+
+CREATE FUNCTION touch_creation_timestamp() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    NEW.creation_timestamp := date_trunc('second', statement_timestamp());
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER touch_creation_timestamp BEFORE UPDATE ON site_status
+    FOR EACH ROW WHEN (OLD.* IS DISTINCT FROM NEW.* AND OLD.creation_timestamp IS NOT DISTINCT FROM NEW.creation_timestamp)
+    EXECUTE FUNCTION touch_creation_timestamp();
+
+CREATE FUNCTION touch_modify_time() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    NEW.modify_time := date_trunc('second', statement_timestamp());
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER touch_modify_time BEFORE UPDATE ON activate_operational_env_per_distributionid_status
+    FOR EACH ROW WHEN (OLD.* IS DISTINCT FROM NEW.* AND OLD.modify_time IS NOT DISTINCT FROM NEW.modify_time)
+    EXECUTE FUNCTION touch_modify_time();
+
+CREATE TRIGGER touch_modify_time BEFORE UPDATE ON activate_operational_env_service_model_distribution_status
+    FOR EACH ROW WHEN (OLD.* IS DISTINCT FROM NEW.* AND OLD.modify_time IS NOT DISTINCT FROM NEW.modify_time)
+    EXECUTE FUNCTION touch_modify_time();
+
+CREATE TRIGGER touch_modify_time BEFORE UPDATE ON watchdog_distributionid_status
+    FOR EACH ROW WHEN (OLD.* IS DISTINCT FROM NEW.* AND OLD.modify_time IS NOT DISTINCT FROM NEW.modify_time)
+    EXECUTE FUNCTION touch_modify_time();
+
+CREATE TRIGGER touch_modify_time BEFORE UPDATE ON watchdog_per_component_distribution_status
+    FOR EACH ROW WHEN (OLD.* IS DISTINCT FROM NEW.* AND OLD.modify_time IS NOT DISTINCT FROM NEW.modify_time)
+    EXECUTE FUNCTION touch_modify_time();

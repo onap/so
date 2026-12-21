@@ -83,7 +83,7 @@ public class WatchdogDistributionStatusRepositoryTest extends BaseTest {
                 mock(WatchdogDistributionStatusRepository.class, CALLS_REAL_METHODS);
         DataIntegrityViolationException failure = new DataIntegrityViolationException("column cannot be null");
         doReturn(Optional.empty()).when(racingRepository).findById(DISTRIBUTION_ID);
-        doThrow(failure).when(racingRepository).saveAndFlush(any(WatchdogDistributionStatus.class));
+        doThrow(failure).when(racingRepository).insertDistribution(DISTRIBUTION_ID);
 
         assertSame(failure, assertThrows(DataIntegrityViolationException.class,
                 () -> racingRepository.findOrCreate(DISTRIBUTION_ID)));
@@ -94,7 +94,7 @@ public class WatchdogDistributionStatusRepositoryTest extends BaseTest {
                 mock(WatchdogDistributionStatusRepository.class, CALLS_REAL_METHODS);
         WatchdogDistributionStatus insertedByOtherThread = new WatchdogDistributionStatus(DISTRIBUTION_ID);
         doReturn(Optional.empty(), Optional.of(insertedByOtherThread)).when(racingRepository).findById(DISTRIBUTION_ID);
-        doThrow(insertFailure).when(racingRepository).saveAndFlush(any(WatchdogDistributionStatus.class));
+        doThrow(insertFailure).when(racingRepository).insertDistribution(DISTRIBUTION_ID);
 
         assertSame(insertedByOtherThread, racingRepository.findOrCreate(DISTRIBUTION_ID));
         verify(racingRepository, never()).save(any(WatchdogDistributionStatus.class));

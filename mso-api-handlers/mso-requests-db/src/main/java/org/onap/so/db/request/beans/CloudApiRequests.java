@@ -24,6 +24,7 @@ package org.onap.so.db.request.beans;
 import java.io.Serializable;
 import java.util.Date;
 import jakarta.persistence.Column;
+import org.hibernate.Length;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -74,7 +75,7 @@ public class CloudApiRequests implements Serializable {
     @Column(name = "CLOUD_IDENTIFIER")
     private String cloudIdentifier;
 
-    @Column(name = "REQUEST_BODY", columnDefinition = "LONGTEXT")
+    @Column(name = "REQUEST_BODY", length = Length.LONG32)
     private String requestBody;
 
     @Column(name = "CREATE_TIME", insertable = false, updatable = false)

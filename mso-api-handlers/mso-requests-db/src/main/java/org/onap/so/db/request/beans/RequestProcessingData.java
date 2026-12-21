@@ -23,6 +23,7 @@ package org.onap.so.db.request.beans;
 import java.io.Serializable;
 import java.util.Date;
 import jakarta.persistence.Column;
+import org.hibernate.Length;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -74,7 +75,7 @@ public class RequestProcessingData implements Serializable {
     @Column(name = "NAME", length = 200)
     private String name;
 
-    @Column(name = "VALUE", columnDefinition = "LONGTEXT")
+    @Column(name = "VALUE", length = Length.LONG32)
     private String value;
 
     @BusinessKey

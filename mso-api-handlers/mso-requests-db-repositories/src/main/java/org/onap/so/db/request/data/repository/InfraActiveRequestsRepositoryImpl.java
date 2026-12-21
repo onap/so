@@ -106,10 +106,7 @@ public class InfraActiveRequestsRepositoryImpl implements InfraActiveRequestsRep
     @Override
     public boolean healthCheck() {
 
-        final Query query = entityManager.createNativeQuery(" show tables ");
-
-        final List<?> list = query.getResultList();
-
+        entityManager.createNativeQuery("select 1").getSingleResult();
         return true;
     }
 

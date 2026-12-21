@@ -26,12 +26,26 @@ import org.onap.so.db.request.beans.WatchdogDistributionStatus;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.data.rest.core.annotation.RepositoryRestResource;
+import org.springframework.data.rest.core.annotation.RestResource;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 @RepositoryRestResource(collectionResourceRel = "watchdogDistributionStatus", path = "watchdogDistributionStatus")
 public interface WatchdogDistributionStatusRepository extends JpaRepository<WatchdogDistributionStatus, String> {
 
     public WatchdogDistributionStatus findOneByDistributionId(String distributionId);
+
+    @RestResource(exported = false)
+    @Modifying
+    @Transactional(transactionManager = "requestTransactionManager", propagation = Propagation.REQUIRES_NEW)
+    @Query(value = "insert into watchdog_distributionid_status "
+            + "(distribution_id, create_time, modify_time, lock_version) values (:id, current_timestamp, current_timestamp, 0)",
+            nativeQuery = true)
+    void insertDistribution(@Param("id") String distributionId);
 
     /**
      * Returns the status row of the distribution, creating it if it does not exist yet.
@@ -39,19 +53,21 @@ public interface WatchdogDistributionStatusRepository extends JpaRepository<Watc
      * The SDC notification thread and the SDC status thread both create this row, and another component's
      * COMPONENT_DONE_OK can arrive before SO has stored the notification. The thread that loses the insert gets a
      * duplicate key, which MariaDB with innodb_snapshot_isolation reports as "Record has changed since last read"
-     * (1020), so it reads the row the other thread created instead. Must not be called inside a transaction, because
-     * the failed insert marks it rollback-only.
+     * (1020). Use an insert-only transaction so the losing caller neither overwrites the committed status nor marks its
+     * own transaction rollback-only. A fresh read also sees the winner under snapshot isolation.
      */
+    @Transactional(transactionManager = "requestTransactionManager", propagation = Propagation.NOT_SUPPORTED)
     default WatchdogDistributionStatus findOrCreate(String distributionId) {
         Optional<WatchdogDistributionStatus> existing = findById(distributionId);
         if (existing.isPresent()) {
             return existing.get();
         }
         try {
-            return saveAndFlush(new WatchdogDistributionStatus(distributionId));
+            insertDistribution(distributionId);
         } catch (DataIntegrityViolationException | PessimisticLockingFailureException e) {
             return findById(distributionId).orElseThrow(() -> e);
         }
+        return findById(distributionId).orElseThrow();
     }
 
 }

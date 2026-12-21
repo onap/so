@@ -37,6 +37,9 @@ import org.onap.logging.filter.base.ScheduledTaskException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -47,6 +50,13 @@ import net.javacrumbs.shedlock.core.SchedulerLock;
 public class ArchiveInfraRequestsScheduler {
 
     private static Logger logger = LoggerFactory.getLogger(ArchiveInfraRequestsScheduler.class);
+
+    private final TransactionTemplate archiveTransaction;
+
+    public ArchiveInfraRequestsScheduler(@Qualifier("requestTransactionManager") PlatformTransactionManager manager) {
+        archiveTransaction = new TransactionTemplate(manager);
+    }
+
 
     @Autowired
     private InfraActiveRequestsRepository infraActiveRepo;
@@ -155,10 +165,12 @@ public class ArchiveInfraRequestsScheduler {
             }
         }
 
-        logger.info("Creating archivedInfraRequest records: {}", newArchivedReqs.size());
-        archivedInfraRepo.saveAll(newArchivedReqs);
+        archiveTransaction.executeWithoutResult(status -> {
+            logger.info("Creating archivedInfraRequest records: {}", newArchivedReqs.size());
+            archivedInfraRepo.saveAll(newArchivedReqs);
 
-        logger.info("Deleting InfraActiveRequest records: {}", oldInfraReqs.size());
-        infraActiveRepo.deleteAll(oldInfraReqs);
+            logger.info("Deleting InfraActiveRequest records: {}", oldInfraReqs.size());
+            infraActiveRepo.deleteAll(oldInfraReqs);
+        });
     }
 }
