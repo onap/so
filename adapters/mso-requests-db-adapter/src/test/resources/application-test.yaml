@@ -17,34 +17,19 @@ mso:
     archived:
       period: 0
 spring:
-  datasource:
-    username: root
-    password: password
-    driver-class-name: org.mariadb.jdbc.Driver
-    initialize: true
   sql:
     init:
       mode: never
   liquibase:
     change-log: classpath:db/changelog/db.changelog-test.xml
-    user: root
-    password: password
+    url: ""
+    user: ""
+    password: ""
   jpa:
     generate-ddl: false
     show-sql: false
     hibernate:
-      # 'none', not 'validate': the schema is authoritatively created by the same Liquibase
-      # migrations used in production, and repository tests exercise the entity mappings against it.
-      # Hibernate 6.6 (Spring Boot 3.5) schema-validation is incompatible with this module's
-      # hand-rolled multi-datasource EntityManagerFactory + embedded MariaDB4j: it reports every
-      # Liquibase-created table as "missing" even though JDBC metadata finds them (catalog=<db>,
-      # schema=null). The sibling catalog-db-adapter, which lets Boot auto-configure its EMF,
-      # validates the same style of entities fine — so this is a test-EMF/Hibernate-6.6 quirk, not a
-      # mapping defect. Production is unaffected (real MariaDB, pre-existing schema).
-      ddl-auto: none
-      naming-strategy: org.hibernate.cfg.ImprovedNamingStrategy
-      enable-lazy-load-no-trans: true
-    database-platform: org.hibernate.dialect.MySQLDialect
+      ddl-auto: validate
   security:
     usercredentials:
     -
@@ -55,13 +40,6 @@ spring:
       username: mso_admin
       password: '$2a$12$tidKuu.h88E2nuL95pTVY.ZOYMN/1dp29A9b1o.0GFDsVVSYlMkHa'
       role: ACTUATOR
-mariaDB4j:
-  dataDir:
-  port: 0
-  # Each JVM deletes its base dir on exit, so concurrent JVMs must not share one.
-  baseDir: ${java.io.tmpdir}/MariaDB4j/base-${PID}
-  databaseName: requestdb
-
 management:
   endpoints:
     web:

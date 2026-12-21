@@ -5,10 +5,5 @@
     xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
                         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.9.xsd">
 
-    <preConditions>
-        <dbms type="postgresql"/>
-    </preConditions>
-    <changeSet id="postgresql-requestdb-baseline" author="so-migration">
-        <sqlFile path="../postgresql/requestdb.sql" relativeToChangelogFile="true" splitStatements="false"/>
-    </changeSet>
+    <include file="db/request/postgresql/changelog.xml"/>
 </databaseChangeLog>

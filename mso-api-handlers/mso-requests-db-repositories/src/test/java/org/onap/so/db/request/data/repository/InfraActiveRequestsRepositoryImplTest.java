@@ -114,7 +114,7 @@ public class InfraActiveRequestsRepositoryImplTest {
     @Test
     public void test_GetInfraActiveRequestsData_withLikeRequestID() {
         final Map<String, String[]> values = new HashMap<>();
-        values.put(REQUEST_ID, new String[] {QueryOperationType.LIKE.name(), "00032ab7"});
+        values.put(REQUEST_ID, new String[] {QueryOperationType.LIKE.name(), "00032À_7"});
         final List<InfraActiveRequests> actualRequests =
                 objUnderTest.getInfraActiveRequests(values, START_TIME_IN_MILISEC, END_TIME_IN_MILISEC, 1);
         assertFalse(actualRequests.isEmpty());

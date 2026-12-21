@@ -20,8 +20,11 @@
 package org.onap.so.db.request.data.repository;
 
 import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
+import org.hibernate.dialect.PostgreSQLDialect;
+import org.hibernate.query.sqm.NodeBuilder;
 
 /**
  * @author waqas.ikram@ericsson.com
@@ -50,9 +53,25 @@ public enum QueryOperationType {
         @Override
         public <T> Predicate getPredicate(final CriteriaBuilder criteriaBuilder, final Root<T> tableRoot,
                 final String key, final String value) {
-            return criteriaBuilder.like(tableRoot.get(key), "%" + value + "%");
+            String pattern = "%" + value + "%";
+            if (criteriaBuilder instanceof NodeBuilder) {
+                NodeBuilder builder = (NodeBuilder) criteriaBuilder;
+                if (builder.getSessionFactory().getJdbcServices().getDialect() instanceof PostgreSQLDialect) {
+                    return builder.like(searchKey(builder, tableRoot.get(key)),
+                            searchKey(builder, builder.value(pattern)));
+                }
+            }
+            return criteriaBuilder.like(tableRoot.get(key), pattern);
         }
     };
+
+    // PostgreSQL 16 requires a deterministic collation for LIKE. Fold the Latin-1 equivalences of the
+    // source latin1_swedish_ci on both operands and compare the results bytewise. % and _ stay wildcards.
+    private static Expression<String> searchKey(NodeBuilder builder, Expression<String> text) {
+        return builder.sql(
+                "translate(lower(? collate request_ci), 'àáâãçðèéêëìíîïñòóôõùúûüý[æ]' || chr(92),'aaaacdeeeeiiiinoooouuuyyåäöä') collate \"C\"",
+                String.class, text);
+    }
 
     public static QueryOperationType getQueryOperationType(final String type) {
         for (final QueryOperationType queryOperationType : QueryOperationType.values()) {

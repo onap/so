@@ -50,6 +50,7 @@ public class OperationalEnvServiceModelStatusTest {
         status.setRequestId("request-id-1");
         status.setOperationalEnvId("oper-env-id-1");
         status.setServiceModelVersionId("service-model-ver-id-1");
+        status.setWorkloadContext("DEFAULT");
         status.setVnfOperationalEnvId("vnf-oper-env-id-1");
         status.setRetryCount(0);
 
@@ -68,6 +69,7 @@ public class OperationalEnvServiceModelStatusTest {
         status3.setRequestId("request-id-2");
         status3.setOperationalEnvId("oper-env-id-1");
         status3.setServiceModelVersionId("service-model-ver-id-2");
+        status3.setWorkloadContext("DEFAULT");
         status3.setVnfOperationalEnvId("vnf-oper-env-id-2");
         status3.setRetryCount(2);
 

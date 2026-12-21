@@ -25,7 +25,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.rest.core.annotation.RepositoryRestResource;
 
 @RepositoryRestResource(collectionResourceRel = "siteStatus", path = "siteStatus")
-public interface SiteStatusRepository extends JpaRepository<SiteStatus, String> {
+public interface SiteStatusRepository extends JpaRepository<SiteStatus, String>, SiteStatusPages {
     SiteStatus findOneBySiteName(String siteName);
 
 }

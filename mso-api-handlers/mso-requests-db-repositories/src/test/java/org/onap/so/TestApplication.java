@@ -29,7 +29,6 @@ import org.springframework.context.annotation.Profile;
 public class TestApplication {
     public static void main(String... args) {
         SpringApplication.run(TestApplication.class, args);
-        System.getProperties().setProperty("mso.db", "MARIADB");
         System.getProperties().setProperty("server.name", "Springboot");
     }
 }
