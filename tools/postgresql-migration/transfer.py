@@ -29,12 +29,12 @@ SUPPORTED_MAJORS = (16, 17)
 TARGET_HISTORY = {
     "catalogdb": "a846363d6ffd77587e016d061f18b6fc54a1e20596144913d7c4a8df49bd48ed",
     "requestdb": "1181f2f2c12e71d56fdcae33c5bc128331d5e7fc81774f7faf2661949238e73a",
-    "camundabpmn": "0b5dc326e51bc2bda4605fab3dd69293aa3f695bbb1566d71afe71ed857a9b06",
+    "camundabpmn": "954f22ea9e3f2d49168c6b56cf4425edb9438aef9b68926110f330dcd35f9aee",
 }
 TARGET_SCHEMA = {
     "catalogdb": "383ed04958e5baf5d9357faa7389994676cca747b1db6a31044c5840cd9d206e",
     "requestdb": "6cd551fd4deb9849eb33b6211364b04a7cd59ffb6cbe175ea0d34a9d9884b459",
-    "camundabpmn": "6c60c98e12b134d4f5c44123fef55f5ef7d882f4b3df15a8850cce17321b1f8b",
+    "camundabpmn": "eeec6b5ccc13fd18e57605e52d9a19d2274501a981f5cf23695a7d8bd8aeef19",
 }
 # These three tables are populated from the installation's cloud configuration at bootstrap.
 CONFIGURED_CATALOG_TABLES = {"cloud_sites", "cloudify_managers", "identity_services"}
@@ -49,7 +49,7 @@ TYPE_MAPPING = {
     "datetime": {"timestamp"},
     "double": {"float8"},
     "int": {"int4"},
-    "longblob": {"bytea", "varchar"},
+    "longblob": {"bytea", "text"},
     "longtext": {"text"},
     "timestamp": {"timestamp", "timestamptz"},
     "tinyint": {"bool"},
@@ -209,12 +209,13 @@ def table_mapping(source, target):
 
 def source_shape(source, target, table, original):
     source_columns = maria_rows(source, """
-        SELECT column_name, data_type FROM information_schema.columns WHERE table_schema = DATABASE()
+        SELECT column_name, data_type, character_maximum_length FROM information_schema.columns WHERE table_schema = DATABASE()
         AND BINARY table_name = %s ORDER BY ordinal_position""", (original,))
     columns = [r[0].lower() for r in source_columns]
-    types = dict(target.execute("""
-        SELECT column_name, udt_name FROM information_schema.columns
-        WHERE table_schema = 'public' AND table_name = %s""", (table,)))
+    target_columns = {name: (kind, width) for name, kind, width in target.execute("""
+        SELECT column_name, udt_name, character_maximum_length FROM information_schema.columns
+        WHERE table_schema = 'public' AND table_name = %s""", (table,))}
+    types = {name: kind for name, (kind, _) in target_columns.items()}
     if len(set(columns)) != len(columns) or set(columns) != types.keys():
         raise ValueError(f"{table}: source and target columns differ: {sorted(set(columns) ^ types.keys())}")
     key = [r[0].lower() for r in maria_rows(source, """
@@ -222,10 +223,15 @@ def source_shape(source, target, table, original):
         AND BINARY table_name = %s AND index_name = 'PRIMARY' ORDER BY seq_in_index""", (original,))]
     if not key:
         raise ValueError(f"{table}: missing source primary key")
-    source_types = {name.lower(): kind for name, kind in source_columns}
-    for col, kind in source_types.items():
-        if types[col] not in TYPE_MAPPING.get(kind, set()):
-            raise ValueError(f"{table}.{col}: unsupported conversion from {kind} to {types[col]}")
+    source_types = {}
+    for name, kind, source_width in source_columns:
+        col = name.lower()
+        target_kind, target_width = target_columns[col]
+        if target_kind not in TYPE_MAPPING.get(kind, set()):
+            raise ValueError(f"{table}.{col}: unsupported conversion from {kind} to {target_kind}")
+        if source_width is not None and target_width is not None and target_width < source_width:
+            raise ValueError(f"{table}.{col}: source allows {source_width} characters, target allows {target_width}")
+        source_types[col] = kind
     return [r[0] for r in source_columns], columns, types, key, source_types
 
 
@@ -251,7 +257,7 @@ def convert(value, target_type, source_type=None, app_zone=None):
                 raise ValueError("ambiguous application-local timestamp during clock overlap")
             return local.replace(tzinfo=None)
     # Camunda stores its text and text2 variable fields as LONG BLOB on MariaDB.
-    if source_type == "longblob" and target_type == "varchar":
+    if source_type == "longblob" and target_type == "text":
         return value.decode("utf-8", errors="strict")
     return value
 
@@ -357,12 +363,10 @@ def restore_identity(target, table, source_next):
     target.execute("SELECT setval(pg_get_serial_sequence(%s,%s),%s,false)", ("public." + table, column, next_id))
 
 
-def copy_database(source, target, role, app_zone):
+def copy_database(source, target, role, app_zone, mapping, shapes):
     target.execute("SET LOCAL TIME ZONE 'UTC'")
     target.execute("SET LOCAL search_path = pg_catalog, public")
     required_keys = validate_reference(target, role)
-    mapping = table_mapping(source, target)
-    shapes = {name: source_shape(source, target, name, original) for name, (original, _) in mapping.items()}
     foreign_keys = target.execute("""
         SELECT rel.relname, con.conname FROM pg_constraint con JOIN pg_class rel ON rel.oid=con.conrelid
         WHERE con.connamespace='public'::regnamespace AND con.contype='f' AND NOT con.condeferrable
@@ -402,6 +406,7 @@ def transfer(config):
         sources = {}
         admins = {}
         zones = {}
+        layouts = {}
         for role, settings in config.items():
             zones[role] = ZoneInfo(settings["application_timezone"])
             sources[role] = stack.enter_context(pymysql.connect(
@@ -415,13 +420,18 @@ def transfer(config):
                 raise ValueError(f"{role}: target database already exists; supply a new database name")
             with psycopg.connect(settings["admin_dsn"], dbname=settings["reference"]) as reference:
                 validate_reference(reference, role)
-                table_mapping(sources[role], reference)
+                source = sources[role]
+                mapping = table_mapping(source, reference)
+                shapes = {table: source_shape(source, reference, table, original)
+                          for table, (original, _) in mapping.items()}
+                layouts[role] = mapping, shapes
         for role, settings in config.items():
             # CREATE DATABASE fails atomically if the name was claimed. Never write to an existing database.
             admins[role].execute(sql.SQL("CREATE DATABASE {} TEMPLATE {}").format(
                 sql.Identifier(settings["target"]), sql.Identifier(settings["reference"])))
             with psycopg.connect(settings["admin_dsn"], dbname=settings["target"]) as target:
-                report[role] = copy_database(sources[role], target, role, zones[role])
+                mapping, shapes = layouts[role]
+                report[role] = copy_database(sources[role], target, role, zones[role], mapping, shapes)
             print(f"{role}: validated {len(report[role])} tables in {settings['target']}", file=sys.stderr)
     return report
 

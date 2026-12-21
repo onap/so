@@ -36,6 +36,10 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import liquibase.integration.spring.SpringLiquibase;
 import org.camunda.bpm.engine.ProcessEngine;
+import org.camunda.bpm.engine.impl.cfg.AbstractProcessEnginePlugin;
+import org.camunda.bpm.engine.impl.cfg.ProcessEngineConfigurationImpl;
+import org.camunda.bpm.engine.impl.cfg.ProcessEnginePlugin;
+import org.camunda.bpm.engine.impl.variable.serializer.StringValueSerializer;
 import org.camunda.bpm.spring.boot.starter.CamundaBpmAutoConfiguration;
 import org.camunda.bpm.model.bpmn.Bpmn;
 import org.junit.Test;
@@ -53,26 +57,39 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 public class PostgresEngineTest {
+    private static final class LongNamedStringSerializer extends StringValueSerializer {
+        @Override
+        public String getName() {
+            return LongNamedStringSerializer.class.getName();
+        }
+    }
+
     @Test
     public void rollbackReplayAndResumeAfterRestart() throws Exception {
         try (PostgresDatabase database = PostgresDatabase.start();
                 Connection connection = database.getDataSource().getConnection()) {
             assertThat(connection.getMetaData().getDatabaseMajorVersion()).isEqualTo(16);
-            ApplicationContextRunner application =
-                    new ApplicationContextRunner().withInitializer(new ConfigDataApplicationContextInitializer())
-                            .withConfiguration(AutoConfigurations.of(ConfigurationPropertiesAutoConfiguration.class,
-                                    LiquibaseAutoConfiguration.class, JdbcTemplateAutoConfiguration.class,
-                                    CamundaBpmAutoConfiguration.class))
-                            .withUserConfiguration(CamundaDBConfig.class, WorkflowProcessor.class).withPropertyValues(
-                                    "spring.profiles.active=postgresql", "camunda.bpm.job-execution.enabled=false",
-                                    "camunda.bpm.auto-deployment-enabled=false", "camunda.bpm.history-level=full",
-                                    "camunda.bpm.process-engine-name=postgresEngineTest",
-                                    "DB_ADMIN_USERNAME=" + connection.getMetaData().getUserName(), "DB_ADMIN_PASSWORD=",
-                                    "spring.datasource.hikari.jdbcUrl=" + connection.getMetaData().getURL(),
-                                    "spring.liquibase.url=" + connection.getMetaData().getURL());
+            ApplicationContextRunner application = new ApplicationContextRunner()
+                    .withInitializer(new ConfigDataApplicationContextInitializer())
+                    .withConfiguration(AutoConfigurations.of(ConfigurationPropertiesAutoConfiguration.class,
+                            LiquibaseAutoConfiguration.class, JdbcTemplateAutoConfiguration.class,
+                            CamundaBpmAutoConfiguration.class))
+                    .withBean(ProcessEnginePlugin.class, () -> new AbstractProcessEnginePlugin() {
+                        @Override
+                        public void preInit(ProcessEngineConfigurationImpl configuration) {
+                            configuration.setCustomPreVariableSerializers(List.of(new LongNamedStringSerializer()));
+                        }
+                    }).withUserConfiguration(CamundaDBConfig.class, WorkflowProcessor.class)
+                    .withPropertyValues("spring.profiles.active=postgresql", "camunda.bpm.job-execution.enabled=false",
+                            "camunda.bpm.auto-deployment-enabled=false", "camunda.bpm.history-level=full",
+                            "camunda.bpm.process-engine-name=postgresEngineTest",
+                            "DB_ADMIN_USERNAME=" + connection.getMetaData().getUserName(), "DB_ADMIN_PASSWORD=",
+                            "spring.datasource.hikari.jdbcUrl=" + connection.getMetaData().getURL(),
+                            "spring.liquibase.url=" + connection.getMetaData().getURL());
 
             String request = UUID.randomUUID().toString();
-            byte[] payload = {0, -1, 42};
+            byte[] payload = { 0, -1, 42 };
+            String longModel = "Δοκιμή-模組-🙂".repeat(700);
             application.run(context -> {
                 assertThat(context).hasNotFailed().hasSingleBean(SpringLiquibase.class);
                 PlatformTransactionManager transactions = context.getBean(PlatformTransactionManager.class);
@@ -96,12 +113,13 @@ public class PostgresEngineTest {
 
                 List<Optional<String>> replay = race(processor, "first", request, request);
                 assertThat(replay.get(0)).isPresent().isEqualTo(replay.get(1));
-                List<Optional<String>> competing =
-                        race(processor, "other", UUID.randomUUID().toString(), UUID.randomUUID().toString());
+                List<Optional<String>> competing = race(processor, "other", UUID.randomUUID().toString(),
+                        UUID.randomUUID().toString());
                 assertThat(competing.get(0).isPresent()).isNotEqualTo(competing.get(1).isPresent());
                 String id = engine.getRuntimeService().createProcessInstanceQuery().processInstanceBusinessKey(request)
                         .singleResult().getId();
                 engine.getRuntimeService().setVariable(id, "payload", payload);
+                engine.getRuntimeService().setVariable(id, "modelJson", longModel);
                 runJob(engine, id);
             });
 
@@ -115,10 +133,16 @@ public class PostgresEngineTest {
                         request);
                 ProcessEngine engine = context.getBean(ProcessEngine.class);
                 assertThat((byte[]) engine.getRuntimeService().getVariable(id, "payload")).containsExactly(payload);
+                assertThat(engine.getRuntimeService().getVariable(id, "modelJson")).isEqualTo(longModel);
                 runJob(engine, id);
                 engine.getRuntimeService().createMessageCorrelation("cllCallback").processInstanceId(id).correlate();
                 assertThat(engine.getHistoryService().createHistoricProcessInstanceQuery().processInstanceId(id)
                         .finished().count()).isEqualTo(1);
+                assertThat(engine.getHistoryService().createHistoricVariableInstanceQuery().processInstanceId(id)
+                        .variableName("modelJson").singleResult().getValue()).isEqualTo(longModel);
+                assertThat(
+                        jdbc.queryForObject("SELECT var_type_ FROM act_hi_detail WHERE proc_inst_id_ = ? AND name_ = ?",
+                                String.class, id, "modelJson")).isEqualTo(LongNamedStringSerializer.class.getName());
             });
         }
     }
