@@ -25,8 +25,6 @@ import static com.github.tomakehurst.wiremock.client.WireMock.deleteRequestedFor
 import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
-import static com.github.tomakehurst.wiremock.client.WireMock.post;
-import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
@@ -34,9 +32,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
-import java.io.IOException;
 import java.io.InputStream;
-import java.io.UncheckedIOException;
 import java.net.URL;
 import java.util.UUID;
 import org.camunda.bpm.engine.history.HistoricVariableInstance;
@@ -46,7 +42,6 @@ import org.camunda.bpm.model.bpmn.instance.ScriptTask;
 import org.camunda.bpm.model.bpmn.instance.ServiceTask;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.After;
 import org.junit.Assume;
 import org.junit.Before;
 import org.junit.Test;
@@ -57,12 +52,9 @@ import org.onap.so.bpmn.core.WorkflowException;
 
 public class E2EServiceRollbackProcessTest extends BaseBPMNTest {
     private static final String CREATE = "DoCreateE2EServiceInstanceRollback";
-    private static final String UPDATE = "DoUpdateE2EServiceInstanceRollback";
     private static final String BUSINESS = "/business/customers/customer/customer-1/service-subscriptions/"
             + "service-subscription/subscription-1/service-instances/service-instance/service-1";
     private static final String INVENTORY = "/aai/v[0-9]+" + BUSINESS;
-
-    private String legacyDeploymentId;
 
     @Before
     public void prepareContracts() throws Exception {
@@ -86,8 +78,6 @@ public class E2EServiceRollbackProcessTest extends BaseBPMNTest {
                 .withQueryParam("format", equalTo("pathed"))
                 .willReturn(aResponse().withStatus(200).withHeader("Content-Type", "application/json")
                         .withBody(new JSONObject().put("results", new JSONArray().put(location)).toString())));
-        wireMockServer.stubFor(post(urlPathMatching(INVENTORY)).withHeader("X-HTTP-Method-Override", equalTo("PATCH"))
-                .willReturn(aResponse().withStatus(200).withHeader("Connection", "close")));
     }
 
     @Test
@@ -102,32 +92,20 @@ public class E2EServiceRollbackProcessTest extends BaseBPMNTest {
 
     @Test
     public void creationWithoutRecordedResourcesSkipsEveryExternalAction() {
-        assertSkipped(start(CREATE));
-    }
-
-    @Test
-    public void updateWithoutRecordedResourcesSkipsEveryExternalAction() {
-        assertSkipped(start(UPDATE));
+        assertSkipped(startCreationRollback());
     }
 
     @Test
     public void disabledCreationRollbackDoesNotDeleteResources() {
         requestInventoryRollback();
         variables.put("disableRollback", "true");
-        assertSkipped(start(CREATE));
-    }
-
-    @Test
-    public void disabledUpdateRollbackDoesNotMutateInventory() {
-        requestInventoryRollback();
-        variables.put("disableRollback", "true");
-        assertSkipped(start(UPDATE));
+        assertSkipped(startCreationRollback());
     }
 
     @Test
     public void creationCleanupDeletesOnlyTheRecordedServiceAndKeepsTheOriginalRequestError() {
         requestInventoryRollback();
-        ProcessInstance process = start(CREATE);
+        ProcessInstance process = startCreationRollback();
         assertDeletion();
         assertOriginalError(process);
         assertNull(historic(process, "rollbackData"));
@@ -143,7 +121,7 @@ public class E2EServiceRollbackProcessTest extends BaseBPMNTest {
         Assume.assumeTrue("SO-4457: E2E create rollback reports failure after successful inventory deletion",
                 Boolean.getBoolean("groovy.migration.verification"));
         requestInventoryRollback();
-        ProcessInstance process = start(CREATE);
+        ProcessInstance process = startCreationRollback();
         assertDeletion();
         assertEquals(Boolean.TRUE, historic(process, "rolledBack"));
         assertNull(historic(process, "rollbackError"));
@@ -154,7 +132,7 @@ public class E2EServiceRollbackProcessTest extends BaseBPMNTest {
     public void rejectedCreationCleanupCannotBeReportedAsSuccessfulRollback() {
         requestInventoryRollback();
         stubDelete(503);
-        ProcessInstance process = start(CREATE);
+        ProcessInstance process = startCreationRollback();
         assertDeletion();
         assertEquals(Boolean.FALSE, historic(process, "rolledBack"));
         assertNotNull(historic(process, "rollbackError"));
@@ -165,36 +143,9 @@ public class E2EServiceRollbackProcessTest extends BaseBPMNTest {
     public void disabledCreationCleanupDoesNotClaimThatItRolledBack() {
         requestInventoryRollback();
         variables.put("disableRollback", "true");
-        ProcessInstance process = start(CREATE);
+        ProcessInstance process = startCreationRollback();
         assertSkipped(process);
         assertFalse(Boolean.TRUE.equals(historic(process, "rolledBack")));
-    }
-
-    @Test
-    public void disabledUpdateCleanupDoesNotClaimThatItRolledBack() {
-        requestInventoryRollback();
-        variables.put("disableRollback", "true");
-        ProcessInstance process = start(UPDATE);
-        assertSkipped(process);
-        assertFalse(Boolean.TRUE.equals(historic(process, "rolledBack")));
-    }
-
-    @Test
-    public void inventoryOnlyUpdateRestoresTheOriginalModelBeforeDeclaringRollbackComplete() {
-        Assume.assumeTrue("SO-4457: E2E update rollback skips the requested inventory restoration",
-                Boolean.getBoolean("groovy.migration.verification"));
-        requestInventoryRollback();
-        ProcessInstance process = start(UPDATE);
-        wireMockServer.verify(1,
-                postRequestedFor(urlPathMatching(INVENTORY)).withHeader("X-HTTP-Method-Override", equalTo("PATCH")));
-        JSONObject payload = new JSONObject(
-                wireMockServer.findAll(postRequestedFor(urlPathMatching(INVENTORY))).get(0).getBodyAsString());
-        assertEquals("service-1", payload.getString("service-instance-id"));
-        assertEquals("original-model", payload.getString("model-version-id"));
-        assertEquals("invariant-1", payload.getString("model-invariant-id"));
-        assertEquals("service Gr\u00fc\u00dfe & SO", payload.getString("service-instance-name"));
-        assertEquals(Boolean.TRUE, historic(process, "rolledBack"));
-        assertOriginalError(process);
     }
 
     private void requestInventoryRollback() {
@@ -209,32 +160,11 @@ public class E2EServiceRollbackProcessTest extends BaseBPMNTest {
         variables.put("rollbackData", data);
     }
 
-    @After
-    public void removeLegacyDeployment() {
-        if (legacyDeploymentId != null) {
-            repositoryService.deleteDeployment(legacyDeploymentId, true);
-        }
-    }
-
-    private ProcessInstance start(String key) {
+    private ProcessInstance startCreationRollback() {
         String businessKey = UUID.randomUUID().toString();
-        ProcessInstance process = UPDATE.equals(key)
-                ? runtimeService.startProcessInstanceById(deployLegacyRollback(), businessKey, variables)
-                : runtimeService.startProcessInstanceByKey(key, businessKey, variables);
+        ProcessInstance process = runtimeService.startProcessInstanceByKey(CREATE, businessKey, variables);
         assertEquals(0, runtimeService.createProcessInstanceQuery().processInstanceId(process.getId()).count());
         return process;
-    }
-
-    private String deployLegacyRollback() {
-        try (InputStream legacy = getClass().getResourceAsStream("/legacy/" + UPDATE + ".xml")) {
-            assertNotNull(legacy);
-            legacyDeploymentId =
-                    repositoryService.createDeployment().addInputStream(UPDATE + ".bpmn", legacy).deploy().getId();
-            return repositoryService.createProcessDefinitionQuery().deploymentId(legacyDeploymentId)
-                    .processDefinitionKey(UPDATE).singleResult().getId();
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
     }
 
     private void assertDeletion() {

@@ -188,11 +188,6 @@
       <scope>test</scope>
     </dependency>
     <dependency>
-      <groupId>org.codehaus.groovy</groupId>
-      <artifactId>groovy-jsr223</artifactId>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
       <groupId>org.onap.so</groupId>
       <artifactId>client-cds</artifactId>
       <version>${project.version}</version>

@@ -479,6 +479,23 @@
             </configuration>
           </execution>
           <execution>
+            <id>ban-groovy-dependencies</id>
+            <goals>
+              <goal>enforce</goal>
+            </goals>
+            <configuration>
+              <rules>
+                <bannedDependencies>
+                  <excludes>
+                    <exclude>org.apache.groovy</exclude>
+                    <exclude>org.codehaus.groovy</exclude>
+                  </excludes>
+                  <searchTransitive>true</searchTransitive>
+                </bannedDependencies>
+              </rules>
+            </configuration>
+          </execution>
+          <execution>
             <!-- Surfaces dependency-convergence drift: an explicit pin resolving a
                  managed dependency below the version something else requests (the
                  class of split that produced duplicate kafka-clients / jersey /
@@ -886,11 +903,6 @@
         <groupId>jakarta.xml.ws</groupId>
         <artifactId>jakarta.xml.ws-api</artifactId>
         <version>4.0.3</version>
-      </dependency>
-      <dependency>
-        <groupId>org.codehaus.groovy</groupId>
-        <artifactId>groovy-jsr223</artifactId>
-        <version>3.0.21</version>
       </dependency>
       <dependency>
         <groupId>org.springframework.boot</groupId>

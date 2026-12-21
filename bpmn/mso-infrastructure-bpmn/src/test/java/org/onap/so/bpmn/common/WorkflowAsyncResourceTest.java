@@ -21,66 +21,77 @@
 package org.onap.so.bpmn.common;
 
 import static org.junit.Assert.assertEquals;
-import java.util.HashMap;
+import static org.junit.Assert.assertNotNull;
 import java.util.Map;
 import java.util.UUID;
-import org.camunda.bpm.engine.test.Deployment;
-import org.camunda.bpm.engine.variable.impl.VariableMapImpl;
-import org.junit.Ignore;
+import org.camunda.bpm.engine.ProcessEngine;
+import org.camunda.bpm.engine.ProcessEngineConfiguration;
+import org.camunda.bpm.engine.delegate.DelegateExecution;
+import org.camunda.bpm.engine.delegate.JavaDelegate;
+import org.camunda.bpm.engine.impl.cfg.ProcessEngineConfigurationImpl;
+import org.camunda.bpm.engine.runtime.Job;
+import org.camunda.bpm.engine.runtime.ProcessInstance;
 import org.junit.Test;
+import org.onap.so.bpmn.common.workflow.context.WorkflowCallbackResponse;
+import org.onap.so.bpmn.common.workflow.context.WorkflowContext;
+import org.onap.so.bpmn.common.workflow.context.WorkflowContextHolder;
 import org.onap.so.bpmn.common.workflow.context.WorkflowResponse;
-import org.onap.so.bpmn.common.workflow.service.WorkflowAsyncResource;
 
-@Ignore
-public class WorkflowAsyncResourceTest extends WorkflowTest {
+public class WorkflowAsyncResourceTest {
 
     @Test
-    @Deployment(resources = {"testAsyncResource.bpmn"})
-    public void asyncRequestSuccess() throws InterruptedException {
-        // it can be any request which asynchronously processed by the workflow
-        String request =
-                "<aetgt:CreateTenantRequest xmlns:aetgt=\"http://org.onap/so/workflow/schema/v1\" xmlns:sdncadapterworkflow=\"http://org.onap/so/workflow/schema/v1\" xmlns:ns5=\"http://org.onap/so/request/types/v1\">  <msoservtypes:service-information xmlns:msoservtypes=\"http://org.onap/so/request/types/v1\">    <msoservtypes:service-type>SDN-ETHERNET-INTERNET</msoservtypes:service-type>    <msoservtypes:service-instance-id>HI/VLXM/950604//SW_INTERNET</msoservtypes:service-instance-id>    <msoservtypes:subscriber-name>SubName01</msoservtypes:subscriber-name> </msoservtypes:service-information> </aetgt:CreateTenantRequest>";
+    public void asyncRequestSuccess() {
+        String requestId = UUID.randomUUID().toString();
+        String request = "<request>async payload</request>";
+        ProcessEngineConfigurationImpl configuration = (ProcessEngineConfigurationImpl) ProcessEngineConfiguration
+                .createStandaloneInMemProcessEngineConfiguration();
+        configuration.setProcessEngineName("async-" + requestId);
+        configuration.setJdbcUrl("jdbc:h2:mem:async-" + requestId);
+        configuration.setJobExecutorActivate(false);
+        configuration.setHistory(ProcessEngineConfiguration.HISTORY_FULL);
+        configuration.setHistoryTimeToLive("180");
+        ProcessEngine engine = configuration.buildProcessEngine();
+        try {
+            engine.getRepositoryService().createDeployment().addClasspathResource("testAsyncResource.bpmn").deploy();
+            ProcessInstance process = engine.getRuntimeService().startProcessInstanceByMessage("testAsyncRequestMsg",
+                    Map.of("mso-request-id", requestId, "testAsyncRequestMsg", request));
+            String processId = process.getId();
 
-        Map<String, String> variables = new HashMap<>();
-        variables.put("testAsyncRequestMsg", request);
-        variables.put("mso-request-id", UUID.randomUUID().toString());
-        variables.put("mso-service-request-timeout", "5");
+            WorkflowContextHolder contextHolder = WorkflowContextHolder.getInstance();
+            WorkflowContext context = contextHolder.getWorkflowContext(requestId);
+            assertNotNull("Expected a callback before the continuation", context);
+            contextHolder.remove(context);
+            WorkflowResponse response = context.getWorkflowResponse();
+            assertEquals(processId, response.getProcessInstanceID());
+            assertEquals(200, response.getMessageCode());
+            assertEquals("Success", response.getMessage());
+            assertEquals("Received the request, the process is getting executed, request message" + request,
+                    response.getResponse());
 
-        WorkflowResponse workflowResponse =
-                BPMNUtil.executeAsyncWorkflow(processEngineRule, "testAsyncProcess", variables);
-        assertEquals(
-                "Received the request, the process is getting executed, request message<aetgt:CreateTenantRequest xmlns:aetgt=\"http://org.onap/so/workflow/schema/v1\" xmlns:sdncadapterworkflow=\"http://org.onap/so/workflow/schema/v1\" xmlns:ns5=\"http://org.onap/so/request/types/v1\">  <msoservtypes:service-information xmlns:msoservtypes=\"http://org.onap/so/request/types/v1\">    <msoservtypes:service-type>SDN-ETHERNET-INTERNET</msoservtypes:service-type>    <msoservtypes:service-instance-id>HI/VLXM/950604//SW_INTERNET</msoservtypes:service-instance-id>    <msoservtypes:subscriber-name>SubName01</msoservtypes:subscriber-name> </msoservtypes:service-information> </aetgt:CreateTenantRequest>",
-                workflowResponse.getResponse());
-        assertEquals(200, workflowResponse.getMessageCode());
+            Job continuation =
+                    engine.getManagementService().createJobQuery().processInstanceId(processId).singleResult();
+            assertNotNull("Expected an asynchronous continuation", continuation);
+            engine.getManagementService().executeJob(continuation.getId());
+
+            assertEquals(1, engine.getHistoryService().createHistoricProcessInstanceQuery().processInstanceId(processId)
+                    .finished().count());
+            assertEquals(Boolean.TRUE, engine.getHistoryService().createHistoricVariableInstanceQuery()
+                    .processInstanceId(processId).variableName("completed").singleResult().getValue());
+        } finally {
+            engine.close();
+        }
     }
 
-    private void executeWorkflow(String request, String requestId, String processKey) {
-        WorkflowAsyncResource workflowResource = new WorkflowAsyncResource();
-        VariableMapImpl variableMap = new VariableMapImpl();
-
-        Map<String, Object> variableValueType = new HashMap<>();
-
-        Map<String, Object> requestMsg = new HashMap<>();
-        requestMsg.put("value", request);
-        requestMsg.put("type", "String");
-
-        Map<String, Object> msorequestId = new HashMap<>();
-        msorequestId.put("type", "String");
-        msorequestId.put("value", requestId);
-
-        Map<String, Object> timeout = new HashMap<>();
-        timeout.put("type", "String");
-        timeout.put("value", "5");
-
-        variableValueType.put("testAsyncRequestMsg", requestMsg);
-        variableValueType.put("mso-request-id", msorequestId);
-        variableValueType.put("mso-service-request-timeout", timeout);
-
-        variableMap.put("variables", variableValueType);
-
-        workflowResource.setProcessEngineServices4junit(processEngineRule);
-        workflowResource.startProcessInstanceByKey(processKey, variableMap);
+    public static class SendResponse implements JavaDelegate {
+        @Override
+        public void execute(DelegateExecution execution) {
+            WorkflowCallbackResponse callback = new WorkflowCallbackResponse();
+            callback.setStatusCode(200);
+            callback.setMessage("Success");
+            callback.setResponse("Received the request, the process is getting executed, request message"
+                    + execution.getVariable("testAsyncRequestMsg"));
+            WorkflowContextHolder.getInstance().processCallback("testAsyncProcess", execution.getProcessInstanceId(),
+                    (String) execution.getVariable("mso-request-id"), callback);
+        }
     }
-
-
 }
