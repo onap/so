@@ -22,6 +22,7 @@
 package org.onap.aaiclient.client.aai;
 
 import java.util.Optional;
+import jakarta.ws.rs.NotFoundException;
 import org.onap.aai.domain.yang.Relationship;
 import org.onap.aaiclient.client.aai.entities.AAIEdgeLabel;
 import org.onap.aaiclient.client.aai.entities.AAIResultWrapper;
@@ -60,6 +61,20 @@ public class AAIResourcesClient extends
     public AAIResourcesClient(AAIVersion version, ClientBuilderCustomizer clientBuilderCustomizer) {
         super(new AAIClient(version, clientBuilderCustomizer));
         aaiClient = (AAIClient) super.client;
+    }
+
+    /**
+     * Reads the current resource without consulting or populating the optional client cache.
+     */
+    public <T> Optional<T> getUncached(Class<T> clazz, AAIResourceUri uri) {
+        try {
+            return aaiClient.createUncachedClient(uri).get(clazz);
+        } catch (NotFoundException e) {
+            if (getRestProperties().mapNotFoundToEmpty()) {
+                return Optional.empty();
+            }
+            throw e;
+        }
     }
 
     @Override

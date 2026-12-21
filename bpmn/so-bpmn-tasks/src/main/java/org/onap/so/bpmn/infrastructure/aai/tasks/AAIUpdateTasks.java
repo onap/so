@@ -25,13 +25,16 @@
 
 package org.onap.so.bpmn.infrastructure.aai.tasks;
 
+import static org.onap.so.bpmn.infrastructure.workflow.tasks.WorkflowActionConstants.CREATE_INSTANCE;
 import org.onap.so.adapters.nwrest.CreateNetworkResponse;
 import org.onap.so.adapters.nwrest.UpdateNetworkResponse;
 import org.onap.so.bpmn.common.BuildingBlockExecution;
 import org.onap.so.bpmn.servicedecomposition.bbobjects.*;
 import org.onap.so.bpmn.servicedecomposition.entities.GeneralBuildingBlock;
 import org.onap.so.bpmn.servicedecomposition.entities.ResourceKey;
+import org.onap.so.bpmn.servicedecomposition.generalobjects.RequestContext;
 import org.onap.so.bpmn.servicedecomposition.tasks.ExtractPojosForBB;
+import org.onap.so.client.exception.BBObjectNotFoundException;
 import org.onap.so.client.exception.ExceptionBuilder;
 import org.onap.so.client.orchestration.*;
 import org.onap.so.db.catalog.beans.OrchestrationStatus;
@@ -86,7 +89,15 @@ public class AAIUpdateTasks {
      * BPMN access method to update status of Pnf to Assigned in AAI
      */
     public void updateOrchestrationStatusAssignedPnf(BuildingBlockExecution execution) {
-        updateOrchestrationStatusForPnf(execution, OrchestrationStatus.ASSIGNED);
+        try {
+            Pnf pnf = extractPojosForBB.extractByKey(execution, ResourceKey.PNF);
+            ServiceInstance serviceInstance =
+                    extractPojosForBB.extractByKey(execution, ResourceKey.SERVICE_INSTANCE_ID);
+            aaiPnfResources.assignPnf(pnf, serviceInstance);
+        } catch (Exception ex) {
+            logger.error("Exception occurred in AAIUpdateTasks during PNF assignment", ex);
+            exceptionUtil.buildAndThrowWorkflowException(execution, 7000, ex);
+        }
     }
 
     /**
@@ -101,6 +112,19 @@ public class AAIUpdateTasks {
      */
     public void updateOrchestrationStatusActivePnf(BuildingBlockExecution execution) {
         updateOrchestrationStatusForPnf(execution, OrchestrationStatus.ACTIVE);
+    }
+
+    public boolean isPnfRegistrationComplete(BuildingBlockExecution execution) {
+        try {
+            if (isCreateRequest(execution)) {
+                Pnf pnf = extractPojosForBB.extractByKey(execution, ResourceKey.PNF);
+                return reconcilePnfStatus(execution, pnf, OrchestrationStatus.REGISTERED, OrchestrationStatus.ACTIVE);
+            }
+        } catch (Exception ex) {
+            logger.error("Exception occurred in AAIUpdateTasks while checking PNF registration", ex);
+            exceptionUtil.buildAndThrowWorkflowException(execution, 7000, ex);
+        }
+        return false;
     }
 
     /**
@@ -606,11 +630,26 @@ public class AAIUpdateTasks {
     private void updateOrchestrationStatusForPnf(BuildingBlockExecution execution, OrchestrationStatus status) {
         try {
             Pnf pnf = extractPojosForBB.extractByKey(execution, ResourceKey.PNF);
+            if (status == OrchestrationStatus.ACTIVE && isCreateRequest(execution)
+                    && reconcilePnfStatus(execution, pnf, status)) {
+                return;
+            }
             aaiPnfResources.updateOrchestrationStatusPnf(pnf, status);
         } catch (Exception ex) {
             logger.error("Exception occurred in AAIUpdateTasks during update Orchestration Status to {}", status, ex);
             exceptionUtil.buildAndThrowWorkflowException(execution, 7000, ex);
         }
+    }
+
+    private boolean isCreateRequest(BuildingBlockExecution execution) {
+        RequestContext context = execution.getGeneralBuildingBlock().getRequestContext();
+        return context != null && CREATE_INSTANCE.equalsIgnoreCase(context.getAction());
+    }
+
+    private boolean reconcilePnfStatus(BuildingBlockExecution execution, Pnf pnf, OrchestrationStatus... statuses)
+            throws BBObjectNotFoundException {
+        ServiceInstance serviceInstance = extractPojosForBB.extractByKey(execution, ResourceKey.SERVICE_INSTANCE_ID);
+        return aaiPnfResources.reconcilePnfStatus(pnf, serviceInstance, statuses);
     }
 
     private void updateOrchestrationStatusForVnf(BuildingBlockExecution execution, OrchestrationStatus status) {

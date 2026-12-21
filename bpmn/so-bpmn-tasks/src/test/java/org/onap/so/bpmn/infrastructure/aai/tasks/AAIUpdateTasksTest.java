@@ -178,18 +178,16 @@ public class AAIUpdateTasksTest extends TestDataSetup {
     @Test
     public void updateOrchestrationStatusAssignedPnfTest() throws Exception {
         Pnf pnf = preparePnfAndExtractForPnf();
-        doNothing().when(aaiPnfResources).updateOrchestrationStatusPnf(pnf, OrchestrationStatus.ASSIGNED);
 
         aaiUpdateTasks.updateOrchestrationStatusAssignedPnf(execution);
 
-        verify(aaiPnfResources, times(1)).updateOrchestrationStatusPnf(pnf, OrchestrationStatus.ASSIGNED);
+        verify(aaiPnfResources).assignPnf(pnf, serviceInstance);
     }
 
     @Test
     public void updateOrchestrationStatusAssignedPnfExceptionTest() throws Exception {
         Pnf pnf = preparePnfAndExtractForPnf();
-        doThrow(RuntimeException.class).when(aaiPnfResources).updateOrchestrationStatusPnf(pnf,
-                OrchestrationStatus.ASSIGNED);
+        doThrow(RuntimeException.class).when(aaiPnfResources).assignPnf(pnf, serviceInstance);
 
         expectedException.expect(BpmnError.class);
         aaiUpdateTasks.updateOrchestrationStatusAssignedPnf(execution);
