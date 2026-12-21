@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.9.xsd">
+    <preConditions onFail="HALT">
+        <dbms type="postgresql"/>
+    </preConditions>
+    <include file="db/catalog/postgresql/changelog.xml"/>
+    <changeSet id="catalog-test-data" author="so-test">
+        <sqlFile path="data.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+</databaseChangeLog>

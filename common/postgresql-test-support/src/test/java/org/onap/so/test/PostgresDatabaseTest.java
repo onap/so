@@ -55,6 +55,20 @@ public class PostgresDatabaseTest {
         }
     }
 
+    @Test
+    public void createsIsolatedNamedDatabasesOnOneServer() throws Exception {
+        try (PostgresDatabase server = PostgresDatabase.start()) {
+            DataSource catalog = server.createDataSource("catalogdb");
+            DataSource requests = server.createDataSource("requestdb");
+            try (Connection connection = catalog.getConnection(); Statement statement = connection.createStatement()) {
+                statement.executeUpdate("CREATE TABLE catalog_only (id integer)");
+            }
+            assertEquals(1, scalar(catalog, "SELECT (current_database() = 'catalogdb')::integer"));
+            assertEquals(1, scalar(requests,
+                    "SELECT (current_database() = 'requestdb' AND to_regclass('catalog_only') IS NULL)::integer"));
+        }
+    }
+
     private static int scalar(DataSource source, String sql) throws SQLException {
         try (Connection connection = source.getConnection();
                 Statement statement = connection.createStatement();

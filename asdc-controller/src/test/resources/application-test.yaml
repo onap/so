@@ -3,44 +3,23 @@
 server-port: 8080
 ssl-enable: false
 
-
-
 spring:
-  datasource:
-    username: root
-    password: password
-    driver-class-name: org.mariadb.jdbc.Driver
   sql:
     init:
-      mode: always
+      mode: never
   jpa:
     generate-ddl: false
     show-sql: true
     hibernate:
-      ddl-auto: none
+      ddl-auto: validate
       naming-strategy: org.hibernate.cfg.ImprovedNamingStrategy
       enable-lazy-load-no-trans: true
-    database-platform: org.hibernate.dialect.MySQLDialect
   security:
     usercredentials:
     -
       username: test
       password: '$2a$12$Zi3AuYcZoZO/gBQyUtST2.F5N6HqcTtaNci2Et.ufsQhski56srIu'
       role: Asdc-Client
-
-mariaDB4j:
-  dataDir:
-  port: 0
-  # Each JVM deletes its base dir on exit, so concurrent JVMs must not share one.
-  baseDir: ${java.io.tmpdir}/MariaDB4j/base-${PID}
-  databaseName: catalogdb
-  databaseName2: requestdb
-
-request:
-  datasource:
-    username: root
-    password: password
-    driver-class-name: org.mariadb.jdbc.Driver
 
 
 #Actuator
